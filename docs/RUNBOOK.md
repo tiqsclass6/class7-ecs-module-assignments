@@ -161,7 +161,7 @@ It does the following, in order:
 3. Pushes it with a UTC timestamp tag, for example `:20261115143005`.
 4. Deploys `infra/lab02.yaml`.
 
-CloudFormation then creates the following:
+CloudFormation then creates the stack's 28 resources (listed by type in the [**README**](../README.md#cloudformation-resources-28)), including:
 
 - the VPC and subnets;
 - the NAT gateway;

@@ -78,6 +78,23 @@ Each request runs a new `financial` COBOL process through the Python adapter (`a
 
 ---
 
+### **CloudFormation resources (28)**
+
+The stack `seir-lab02-cobol` creates 28 resources. Deleting the stack removes all of them.
+
+| Area                | Count  | Resources (logical IDs)                                                                                                                                      |
+|---------------------|--------|--------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **Networking**      | 15     | `VPC`, `InternetGateway`, `IGWAttachment`, 4 subnets (`PublicA`, `PublicB`, `PrivateA`, `PrivateB`), 2 route tables, 2 default routes, 4 subnet associations |
+| **NAT**             | 2      | `NatEip` (Elastic IP), `NatGateway`                                                                                                                          |
+| **Security groups** | 2      | `AlbSg` (port 80 from `AllowedCidr` only), `TaskSg` (port 8080 from `AlbSg` only)                                                                            |
+| **Load balancing**  | 3      | `ALB`, `Listener` (HTTP 80), `TargetGroup` (type `ip`, health check `GET /ready`)                                                                            |
+| **ECS**             | 3      | `Cluster`, `TaskDefinition`, `Service` (desired count 2, Fargate)                                                                                            |
+| **IAM**             | 1      | `ExecutionRole` (pull from ECR, write logs)                                                                                                                  |
+| **Logging**         | 2      | `LogsKey` (KMS key), `Logs` (encrypted log group)                                                                                                            |
+| **Total**           | **28** | All created by `infra/lab02.yaml`; the ECR repository is created separately by `deploy.sh`                                                                   |
+
+---
+
 ## **Lab Requirements**
 
 | Item                        | Used? | Version / notes                                                                                             |
@@ -172,7 +189,7 @@ seir_lab02_cobol_ecs/
 │       ├── step7_write_incident_report.py           # 7. Write incident_report.md
 │       └── test_adapter.py                          # Offline unit tests for adapter input validation
 ├── infra/
-│   └── lab02.yaml                                   # CloudFormation: VPC, NAT, ALB, target group, ECS service, logs, KMS
+│   └── lab02.yaml                                   # CloudFormation template: 28 resources (VPC, NAT, ALB, ECS, IAM, logs, KMS)
 ├── scripts/
 │   ├── cleanup.sh                                   # Deletes the stack and the ECR repository
 │   ├── deploy.sh                                    # ECR repo, build, push timestamped tag, CloudFormation deploy
@@ -250,7 +267,7 @@ aws sts get-caller-identity
 bash scripts/deploy.sh 2>&1 | tee evidence/03_deploy.txt
 ```
 
-The script creates the ECR repository if needed, builds a new `linux/amd64` image, pushes it with a timestamp tag, and deploys `infra/lab02.yaml`. CloudFormation then creates the networking, NAT gateway, ALB, target group, execution role, KMS-encrypted log group, ECS cluster, task definition and two-task service. Stack completion does not guarantee both targets are healthy yet, so verify next. Re-running `deploy.sh` rolls out a new image and task definition.
+The script creates the ECR repository if needed, builds a new `linux/amd64` image, pushes it with a timestamp tag, and deploys `infra/lab02.yaml`. CloudFormation then creates the stack's 28 resources (see [**CloudFormation resources**](#cloudformation-resources-28)): the networking, NAT gateway, ALB, target group, execution role, KMS-encrypted log group, ECS cluster, task definition and two-task service. Stack completion does not guarantee both targets are healthy yet, so verify next. Re-running `deploy.sh` rolls out a new image and task definition.
 
 ---
 
@@ -418,7 +435,7 @@ The surviving task `7383597e...` in us-east-1a stayed healthy throughout, so the
 bash scripts/cleanup.sh 2>&1 | tee evidence/07_cleanup.txt    # type DELETE when asked
 ```
 
-`cleanup.sh` deletes the CloudFormation stack, which removes the ECS service and tasks, ALB, target group, NAT gateway, Elastic IP, VPC, IAM role and log group. It then deletes the ECR repository **with `--force`**, including every image in it, so never reuse that repository for another module. Deleting the stack also schedules the stack's KMS log key for deletion after a 7-day waiting period.
+`cleanup.sh` deletes the CloudFormation stack, which removes all 28 of its resources, including the ECS service and tasks, ALB, target group, NAT gateway, Elastic IP, VPC, IAM role and log group. It then deletes the ECR repository **with `--force`**, including every image in it, so never reuse that repository for another module. Deleting the stack also schedules the stack's KMS log key for deletion after a 7-day waiting period.
 
 Confirm nothing billable is left:
 
