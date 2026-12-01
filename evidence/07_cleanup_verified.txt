@@ -1,0 +1,20 @@
+Cleanup verification for the 2026-11-28 run (region us-east-1)
+Checked 2026-12-01T05:47:15Z with read-only AWS API calls (account ID redacted).
+
+CloudFormation ListStacks (StackStatusFilter=DELETE_COMPLETE), stack seir-lab02-cobol:
+  created 2026-11-15T20:31:11Z  deleted 2026-11-15T21:05:44Z  DELETE_COMPLETE   (earlier run, screenshots)
+  created 2026-11-22T20:09:03Z  deleted 2026-11-24T03:03:12Z  DELETE_COMPLETE   (earlier run)
+  created 2026-11-28T01:29:27Z  deleted 2026-11-28T03:27:48Z  DELETE_COMPLETE   (this run)
+
+CloudFormation DescribeStacks seir-lab02-cobol:
+  ValidationError: Stack with id seir-lab02-cobol does not exist
+
+ECR DescribeRepositories seir-lab02-cobol:
+  RepositoryNotFoundException: The repository with name 'seir-lab02-cobol' does not exist in the registry with id 'XXXXXXXXXXXX'
+
+EC2 DescribeNatGateways (state pending/available):  0 NAT gateways
+EC2 DescribeAddresses:                               0 Elastic IPs
+ELBv2 DescribeLoadBalancers:                         0 load balancers
+ECS ListClusters:                                    0 clusters
+
+Result: nothing billable from this lab remains in us-east-1.

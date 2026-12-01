@@ -1,0 +1,3 @@
+Deleting stack seir-lab02-cobol and ECR repository seir-lab02-cobol in us-east-1.
+Type DELETE to continue: 
+aws: [ERROR]: An error occurred (RepositoryNotFoundException) when calling the DeleteRepository operation: The repository with name 'seir-lab02-cobol' does not exist in the registry with id 'XXXXXXXXXXXX'

@@ -1,0 +1,5 @@
+{"status": "alive"}
+{"status": "ready"}
+{"interest": "100.00", "total": "1100.00", "currency": "USD", "method": "simple"}
+{"monthly_payment": "100.00", "currency": "USD"}
+{"decision": "APPROVED", "posted": false}

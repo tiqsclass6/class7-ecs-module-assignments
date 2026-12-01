@@ -1,0 +1,15 @@
+2026-11-28T01:39:30.868000+00:00 ecs/cobol-adapter/7383597ef4404ffbad09250a1254f71f {"event": "http", "remote": "10.72.1.152", "line": "\"POST /v1/interest HTTP/1.1\" 200 -"}
+2026-11-28T01:39:31.143000+00:00 ecs/cobol-adapter/7383597ef4404ffbad09250a1254f71f {"event": "http", "remote": "10.72.1.152", "line": "\"POST /v1/loan-payment HTTP/1.1\" 200 -"}
+2026-11-28T01:39:31.418000+00:00 ecs/cobol-adapter/5aaa2fcba57e4e209d84ed533fb58830 {"event": "http", "remote": "10.72.1.152", "line": "\"POST /v1/transfer/validate HTTP/1.1\" 200 -"}
+2026-11-28T01:39:31.694000+00:00 ecs/cobol-adapter/7383597ef4404ffbad09250a1254f71f {"event": "http", "remote": "10.72.1.152", "line": "\"GET /v1/info HTTP/1.1\" 200 -"}
+2026-11-28T01:39:31.956000+00:00 ecs/cobol-adapter/5aaa2fcba57e4e209d84ed533fb58830 {"event": "http", "remote": "10.72.1.152", "line": "\"GET /v1/info HTTP/1.1\" 200 -"}
+2026-11-28T01:39:32.233000+00:00 ecs/cobol-adapter/5aaa2fcba57e4e209d84ed533fb58830 {"event": "http", "remote": "10.72.1.152", "line": "\"GET /v1/info HTTP/1.1\" 200 -"}
+2026-11-28T01:39:32.537000+00:00 ecs/cobol-adapter/7383597ef4404ffbad09250a1254f71f {"event": "http", "remote": "10.72.1.152", "line": "\"GET /v1/info HTTP/1.1\" 200 -"}
+2026-11-28T01:39:32.810000+00:00 ecs/cobol-adapter/5aaa2fcba57e4e209d84ed533fb58830 {"event": "http", "remote": "10.72.1.152", "line": "\"GET /v1/info HTTP/1.1\" 200 -"}
+2026-11-28T01:39:33.147000+00:00 ecs/cobol-adapter/7383597ef4404ffbad09250a1254f71f {"event": "http", "remote": "10.72.1.152", "line": "\"GET /v1/info HTTP/1.1\" 200 -"}
+2026-11-28T01:39:33.415000+00:00 ecs/cobol-adapter/7383597ef4404ffbad09250a1254f71f {"event": "http", "remote": "10.72.1.152", "line": "\"GET /v1/info HTTP/1.1\" 200 -"}
+2026-11-28T01:39:33.680000+00:00 ecs/cobol-adapter/5aaa2fcba57e4e209d84ed533fb58830 {"event": "http", "remote": "10.72.1.152", "line": "\"GET /v1/info HTTP/1.1\" 200 -"}
+2026-11-28T01:39:33.951000+00:00 ecs/cobol-adapter/5aaa2fcba57e4e209d84ed533fb58830 {"event": "http", "remote": "10.72.1.152", "line": "\"GET /v1/info HTTP/1.1\" 200 -"}
+2026-11-28T01:39:34.221000+00:00 ecs/cobol-adapter/7383597ef4404ffbad09250a1254f71f {"event": "http", "remote": "10.72.1.152", "line": "\"GET /v1/info HTTP/1.1\" 200 -"}
+2026-11-28T01:39:34.502000+00:00 ecs/cobol-adapter/5aaa2fcba57e4e209d84ed533fb58830 {"event": "http", "remote": "10.72.1.152", "line": "\"GET /v1/info HTTP/1.1\" 200 -"}
+2026-11-28T01:39:34.775000+00:00 ecs/cobol-adapter/7383597ef4404ffbad09250a1254f71f {"event": "http", "remote": "10.72.1.152", "line": "\"GET /v1/info HTTP/1.1\" 200 -"}

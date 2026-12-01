@@ -1,0 +1,367 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: SEIR Lab 02 - synthetic COBOL HTTP service on ECS Fargate (restricted HTTP demo)
+Metadata:
+  com.aws.cloudformation.Context:
+    arch: >-
+      Student IP -> internet-facing ALB (HTTP :80, AllowedCidr only) in two public subnets -> IP target
+      group (health check GET /ready) -> two Fargate tasks in two private subnets (port 8080, ALB SG only)
+      running a Python HTTP adapter that invokes a GnuCOBOL binary per request. Tasks pull the image from
+      ECR and send logs to a KMS-encrypted CloudWatch log group through a NAT gateway. Teaching design with
+      synthetic data only, not cost-optimized production.
+    must:
+      - AllowedCidr must never be 0.0.0.0/0 (enforced by AllowedPattern and scripts/deploy.sh).
+      - Output keys Endpoint, ClusterName, ServiceName and TargetGroupArn are read by name by scripts/verify.sh and the failure/tests scripts.
+      - Every resource must be deletable with the stack so scripts/cleanup.sh leaves nothing billable behind.
+Parameters:
+  ImageUri:
+    Type: String
+    Description: Image URI pushed to Amazon ECR
+  AllowedCidr:
+    Type: String
+    Description: Public client IP /32 or restricted training-network CIDR (never 0.0.0.0/0)
+    AllowedPattern: '^(?!0\.0\.0\.0/0$)([0-9]{1,3}\.){3}[0-9]{1,3}/([0-9]|[12][0-9]|3[0-2])$'
+Resources:
+  VPC:
+    Type: AWS::EC2::VPC
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Dedicated lab VPC holding the public ALB subnets and private task subnets.
+    Properties:
+      CidrBlock: 10.72.0.0/16
+      EnableDnsSupport: true
+      EnableDnsHostnames: true
+      Tags: [{Key: Name, Value: seir-lab02-vpc}]
+  InternetGateway:
+    Type: AWS::EC2::InternetGateway
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Internet access for the internet-facing ALB and the NAT gateway in the public subnets.
+  IGWAttachment:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Attaches the internet gateway to the lab VPC.
+    Properties: {VpcId: !Ref VPC, InternetGatewayId: !Ref InternetGateway}
+  PublicA:
+    Type: AWS::EC2::Subnet
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Public subnet in the first AZ for the ALB and the NAT gateway.
+        must:
+          - MapPublicIpOnLaunch stays false; only the ALB and NAT gateway live here.
+    Properties:
+      VpcId: !Ref VPC
+      CidrBlock: 10.72.1.0/24
+      AvailabilityZone: !Select [0, !GetAZs '']
+      MapPublicIpOnLaunch: false
+  PublicB:
+    Type: AWS::EC2::Subnet
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Public subnet in the second AZ; an ALB requires subnets in at least two AZs.
+        must:
+          - MapPublicIpOnLaunch stays false; only the ALB lives here.
+    Properties:
+      VpcId: !Ref VPC
+      CidrBlock: 10.72.2.0/24
+      AvailabilityZone: !Select [1, !GetAZs '']
+      MapPublicIpOnLaunch: false
+  PrivateA:
+    Type: AWS::EC2::Subnet
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Private subnet in the first AZ for one Fargate task (no public IPs).
+    Properties:
+      VpcId: !Ref VPC
+      CidrBlock: 10.72.11.0/24
+      AvailabilityZone: !Select [0, !GetAZs '']
+      MapPublicIpOnLaunch: false
+  PrivateB:
+    Type: AWS::EC2::Subnet
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Private subnet in the second AZ so the two tasks can run in different AZs.
+    Properties:
+      VpcId: !Ref VPC
+      CidrBlock: 10.72.12.0/24
+      AvailabilityZone: !Select [1, !GetAZs '']
+      MapPublicIpOnLaunch: false
+  PublicRoutes:
+    Type: AWS::EC2::RouteTable
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Route table for the two public subnets.
+    Properties: {VpcId: !Ref VPC}
+  PublicDefault:
+    Type: AWS::EC2::Route
+    DependsOn: IGWAttachment
+    # Intentional: the internet-facing ALB must answer clients and the NAT gateway
+    # must reach ECR/CloudWatch Logs, so the public subnets need a default route to
+    # the IGW. Inbound access is restricted by AlbSg (AllowedCidr only), not by routing.
+    Metadata:
+      guard:
+        SuppressedRules:
+          - NO_UNRESTRICTED_ROUTE_TO_IGW
+      com.aws.cloudformation.Context:
+        why: Default route to the IGW so the ALB can reply to clients and the NAT gateway can reach AWS endpoints.
+        must:
+          - Removing or narrowing this route breaks ALB responses and NAT egress (CannotPullContainerError).
+    Properties:
+      RouteTableId: !Ref PublicRoutes
+      DestinationCidrBlock: 0.0.0.0/0
+      GatewayId: !Ref InternetGateway
+  PublicAAssociation:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Puts PublicA on the public route table.
+    Properties: {SubnetId: !Ref PublicA, RouteTableId: !Ref PublicRoutes}
+  PublicBAssociation:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Puts PublicB on the public route table.
+    Properties: {SubnetId: !Ref PublicB, RouteTableId: !Ref PublicRoutes}
+  NatEip:
+    Type: AWS::EC2::EIP
+    DependsOn: IGWAttachment
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Elastic IP for the NAT gateway.
+    Properties: {Domain: vpc}
+  NatGateway:
+    Type: AWS::EC2::NatGateway
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Outbound-only access so private Fargate tasks can pull ECR images and send CloudWatch logs; the main hourly cost of the lab.
+    Properties:
+      SubnetId: !Ref PublicA
+      AllocationId: !GetAtt NatEip.AllocationId
+  PrivateRoutes:
+    Type: AWS::EC2::RouteTable
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Route table for the two private task subnets.
+    Properties: {VpcId: !Ref VPC}
+  PrivateDefault:
+    Type: AWS::EC2::Route
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Sends private-subnet egress through the NAT gateway.
+        must:
+          - Tasks cannot pull the image or ship logs without this route (no VPC endpoints are defined).
+    Properties:
+      RouteTableId: !Ref PrivateRoutes
+      DestinationCidrBlock: 0.0.0.0/0
+      NatGatewayId: !Ref NatGateway
+  PrivateAAssociation:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Puts PrivateA on the private route table.
+    Properties: {SubnetId: !Ref PrivateA, RouteTableId: !Ref PrivateRoutes}
+  PrivateBAssociation:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Puts PrivateB on the private route table.
+    Properties: {SubnetId: !Ref PrivateB, RouteTableId: !Ref PrivateRoutes}
+  AlbSg:
+    Type: AWS::EC2::SecurityGroup
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Limits the unencrypted HTTP listener to the student's allowlisted CIDR.
+        must:
+          - Ingress must never be opened to 0.0.0.0/0; the listener is plain HTTP without authentication.
+    Properties:
+      VpcId: !Ref VPC
+      GroupDescription: HTTP access from explicitly restricted students CIDR
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 80
+          ToPort: 80
+          CidrIp: !Ref AllowedCidr
+  TaskSg:
+    Type: AWS::EC2::SecurityGroup
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Lets only the ALB reach the tasks, on the adapter port 8080.
+        must:
+          - Port must match the adapter's PORT (8080) and the source must stay the ALB security group.
+    Properties:
+      VpcId: !Ref VPC
+      GroupDescription: Allow port 8080 from ALB only
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 8080
+          ToPort: 8080
+          SourceSecurityGroupId: !Ref AlbSg
+  ALB:
+    Type: AWS::ElasticLoadBalancingV2::LoadBalancer
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Internet-facing HTTP entry point that spreads requests across the two tasks; HTTP (no TLS) to avoid certificate and domain dependencies in the lab.
+    Properties:
+      Scheme: internet-facing
+      Type: application
+      Subnets: [!Ref PublicA, !Ref PublicB]
+      SecurityGroups: [!Ref AlbSg]
+      LoadBalancerAttributes:
+        - Key: routing.http.drop_invalid_header_fields.enabled
+          Value: 'true'
+  TargetGroup:
+    Type: AWS::ElasticLoadBalancingV2::TargetGroup
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Registers task IPs and health-checks them with /ready, which runs a real COBOL calculation rather than only checking the HTTP process.
+        must:
+          - TargetType must be ip because Fargate awsvpc tasks each have their own ENI.
+          - HealthCheckPath must stay /ready (not /health) so a broken COBOL binary takes the target out of service.
+    Properties:
+      VpcId: !Ref VPC
+      Port: 8080
+      Protocol: HTTP
+      TargetType: ip
+      HealthCheckPath: /ready
+      HealthCheckIntervalSeconds: 30
+      HealthCheckTimeoutSeconds: 5
+      HealthyThresholdCount: 2
+      UnhealthyThresholdCount: 3
+      Matcher: {HttpCode: '200'}
+  Listener:
+    Type: AWS::ElasticLoadBalancingV2::Listener
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: HTTP :80 listener forwarding all requests to the target group.
+    Properties:
+      LoadBalancerArn: !Ref ALB
+      Port: 80
+      Protocol: HTTP
+      DefaultActions: [{Type: forward, TargetGroupArn: !Ref TargetGroup}]
+  Cluster:
+    Type: AWS::ECS::Cluster
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: ECS cluster that hosts the lab service.
+  LogsKey:
+    Type: AWS::KMS::Key
+    # Explicit Delete (the default) so cleanup.sh removes everything; deletion is
+    # scheduled with a 7-day pending window.
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Customer-managed key that encrypts the task log group.
+        must:
+          - Key policy must allow the logs.<region>.amazonaws.com service principal, or the log group cannot be created or written.
+    Properties:
+      Description: SEIR Lab 02 - encrypts the ECS task CloudWatch log group
+      EnableKeyRotation: true
+      PendingWindowInDays: 7
+      KeyPolicy:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: AllowAccountAdministration
+            Effect: Allow
+            Principal: {AWS: !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:root'}
+            Action: 'kms:*'
+            Resource: '*'
+          - Sid: AllowCloudWatchLogsForThisAccount
+            Effect: Allow
+            Principal: {Service: !Sub 'logs.${AWS::Region}.amazonaws.com'}
+            Action: ['kms:Encrypt*', 'kms:Decrypt*', 'kms:ReEncrypt*', 'kms:GenerateDataKey*', 'kms:Describe*']
+            Resource: '*'
+            Condition:
+              ArnLike:
+                'kms:EncryptionContext:aws:logs:arn': !Sub 'arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:*'
+  Logs:
+    Type: AWS::Logs::LogGroup
+    # Explicit Delete (the default): lab logs are synthetic and must not outlive the stack.
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      RetentionInDays: 7
+      KmsKeyId: !GetAtt LogsKey.Arn
+  ExecutionRole:
+    Type: AWS::IAM::Role
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Lets ECS pull the image from ECR and write container logs on the tasks' behalf.
+        must:
+          - Must keep AmazonECSTaskExecutionRolePolicy, or tasks fail with CannotPullContainerError.
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: [ecs-tasks.amazonaws.com]}
+            Action: ['sts:AssumeRole']
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy
+  TaskDefinition:
+    Type: AWS::ECS::TaskDefinition
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Runs the Python HTTP adapter and GnuCOBOL binary as a non-root, read-only container.
+        must:
+          - CpuArchitecture must stay X86_64 because the image is built for linux/amd64.
+          - ContainerPort must stay 8080 to match the adapter, TaskSg and TargetGroup.
+          - ReadonlyRootFilesystem stays true; the adapter and COBOL program do not write to disk.
+    Properties:
+      Family: seir-lab02-cobol
+      RequiresCompatibilities: [FARGATE]
+      NetworkMode: awsvpc
+      Cpu: '512'
+      Memory: '1024'
+      ExecutionRoleArn: !GetAtt ExecutionRole.Arn
+      RuntimePlatform: {CpuArchitecture: X86_64, OperatingSystemFamily: LINUX}
+      ContainerDefinitions:
+        - Name: cobol-adapter
+          Image: !Ref ImageUri
+          Essential: true
+          ReadonlyRootFilesystem: true
+          PortMappings: [{ContainerPort: 8080, Protocol: tcp}]
+          LogConfiguration:
+            LogDriver: awslogs
+            Options:
+              awslogs-group: !Ref Logs
+              awslogs-region: !Ref AWS::Region
+              awslogs-stream-prefix: ecs
+  Service:
+    Type: AWS::ECS::Service
+    DependsOn: Listener
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Keeps two tasks running behind the ALB and replaces any that stop (desired-state reconciliation, the core lesson of the lab).
+        must:
+          - DesiredCount stays 2; the failure exercise stops one task and relies on the other staying healthy.
+          - AssignPublicIp stays DISABLED and Subnets stay private.
+    Properties:
+      Cluster: !Ref Cluster
+      TaskDefinition: !Ref TaskDefinition
+      DesiredCount: 2
+      LaunchType: FARGATE
+      HealthCheckGracePeriodSeconds: 60
+      DeploymentConfiguration:
+        MaximumPercent: 200
+        MinimumHealthyPercent: 50
+      NetworkConfiguration:
+        AwsvpcConfiguration:
+          AssignPublicIp: DISABLED
+          SecurityGroups: [!Ref TaskSg]
+          Subnets: [!Ref PrivateA, !Ref PrivateB]
+      LoadBalancers:
+        - ContainerName: cobol-adapter
+          ContainerPort: 8080
+          TargetGroupArn: !Ref TargetGroup
+Outputs:
+  Endpoint:
+    Value: !Sub 'http://${ALB.DNSName}'
+  ClusterName:
+    Value: !Ref Cluster
+  ServiceName:
+    Value: !GetAtt Service.Name
+  TargetGroupArn:
+    Value: !Ref TargetGroup
+  LogsName:
+    Value: !Ref Logs

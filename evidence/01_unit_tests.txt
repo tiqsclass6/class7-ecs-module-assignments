@@ -1,0 +1,7 @@
+test_amount (test_adapter.ValidationTests.test_amount) ... ok
+test_limits (test_adapter.ValidationTests.test_limits) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.001s
+
+OK

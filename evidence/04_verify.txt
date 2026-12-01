@@ -1,0 +1,31 @@
+Service: seir-lab02-cobol-Cluster-Rfkcu11wzmDL / seir-lab02-cobol-Service-4mesqKK7kTQR
+------------------
+|DescribeServices|
++----------------+
+|  2             |
+|  2             |
+|  0             |
++----------------+
+-------------------------------------
+|       DescribeTargetHealth        |
++---------------+-----------+-------+
+|  10.72.12.201 |  healthy  |  None |
+|  10.72.11.148 |  healthy  |  None |
++---------------+-----------+-------+
+Endpoint: http://seir-lab-ALB-dFRwMrdQxZaB-1309749798.us-east-1.elb.amazonaws.com
+{"status": "ready"}
+{"interest": "100.00", "total": "1100.00", "currency": "USD", "method": "simple"}
+{"monthly_payment": "100.00", "currency": "USD"}
+{"decision": "APPROVED", "posted": false}
+{"service": "seir-cobol", "version": "lab02", "task": "ip-10-72-11-148.ec2.internal"}
+{"service": "seir-cobol", "version": "lab02", "task": "ip-10-72-12-201.ec2.internal"}
+{"service": "seir-cobol", "version": "lab02", "task": "ip-10-72-12-201.ec2.internal"}
+{"service": "seir-cobol", "version": "lab02", "task": "ip-10-72-11-148.ec2.internal"}
+{"service": "seir-cobol", "version": "lab02", "task": "ip-10-72-12-201.ec2.internal"}
+{"service": "seir-cobol", "version": "lab02", "task": "ip-10-72-11-148.ec2.internal"}
+{"service": "seir-cobol", "version": "lab02", "task": "ip-10-72-11-148.ec2.internal"}
+{"service": "seir-cobol", "version": "lab02", "task": "ip-10-72-12-201.ec2.internal"}
+{"service": "seir-cobol", "version": "lab02", "task": "ip-10-72-12-201.ec2.internal"}
+{"service": "seir-cobol", "version": "lab02", "task": "ip-10-72-11-148.ec2.internal"}
+{"service": "seir-cobol", "version": "lab02", "task": "ip-10-72-12-201.ec2.internal"}
+{"service": "seir-cobol", "version": "lab02", "task": "ip-10-72-11-148.ec2.internal"}

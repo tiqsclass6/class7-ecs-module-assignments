@@ -1,0 +1,15 @@
+Captured 2026-11-28T01:49:01+00:00  stack=seir-lab02-cobol  region=us-east-1
+Service seir-lab02-cobol-Service-4mesqKK7kTQR: desired=2 running=2 pending=0  (seir-lab02-cobol:5)
+
+ECS tasks:
+task                              status   az          ip            started
+--------------------------------  -------  ----------  ------------  -------------------------
+7383597ef4404ffbad09250a1254f71f  RUNNING  us-east-1a  10.72.11.148  2026-11-28T01:34:30+00:00
+848bdf721003438a94f6b66bc37350ae  RUNNING  us-east-1b  10.72.12.164  2026-11-28T01:48:36+00:00
+
+Target group health:
+ip            az          state     reason
+------------  ----------  --------  -------------------------------
+10.72.12.201  us-east-1b  draining  Target.DeregistrationInProgress
+10.72.11.148  us-east-1a  healthy
+10.72.12.164  us-east-1b  healthy
