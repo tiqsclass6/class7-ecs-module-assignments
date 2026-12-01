@@ -1,0 +1,21 @@
+Running the modified image locally (a nonzero exit is expected)...
+SEIR COBOL FINANCIAL BATCH v1
+Opening: USD 0012500.00
+Debit:   USD 0000250.00
+Closing: USD 0012250.00
+INVARIANT FAILED
+  local run: exit 12, INVARIANT FAILED printed
+Pushing the failing image to ECR as lab1-invariant-fail...
+  Task: arn:aws:ecs:us-east-1:123456789012:task/seir-module3/0123456789abcdef0123456789abcdef
+  Waiting for the task to stop...
+  lastStatus=STOPPED stopCode=EssentialContainerExited exitCode=12
+  stoppedReason=Essential container in task exited
+CloudWatch lines for this task:
+2026-12-01T04:53:18.984000+00:00 ecs/cobol/0123456789abcdef0123456789abcdef SEIR COBOL FINANCIAL BATCH v1
+2026-12-01T04:53:18.984000+00:00 ecs/cobol/0123456789abcdef0123456789abcdef Opening: USD 0012500.00
+2026-12-01T04:53:18.984000+00:00 ecs/cobol/0123456789abcdef0123456789abcdef Debit:   USD 0000250.00
+2026-12-01T04:53:18.984000+00:00 ecs/cobol/0123456789abcdef0123456789abcdef Closing: USD 0012250.00
+2026-12-01T04:53:18.984000+00:00 ecs/cobol/0123456789abcdef0123456789abcdef INVARIANT FAILED
+  ECS exit code 12, INVARIANT FAILED in CloudWatch
+PASSED: the invariant check failed the run: nonzero exit, INVARIANT FAILED shown in CloudWatch
+exit=0

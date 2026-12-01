@@ -1,0 +1,17 @@
+$ docker build --platform linux/amd64 -t seir-cobol-finance:lab1 .
+#12 exporting layers done
+#12 exporting manifest sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef done
+#12 exporting config sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef done
+#12 naming to docker.io/library/seir-cobol-finance:lab1 done
+#12 unpacking to docker.io/library/seir-cobol-finance:lab1 done
+#12 DONE 0.0s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/lgj7ntqeumj39gkhemixyo4wm
+
+$ docker run --rm --platform linux/amd64 seir-cobol-finance:lab1
+SEIR COBOL FINANCIAL BATCH v1
+Opening: USD 0012500.00
+Debit:   USD 0000250.00
+Closing: USD 0012250.00
+FINANCIAL INVARIANT PASSED
+exit code: 0

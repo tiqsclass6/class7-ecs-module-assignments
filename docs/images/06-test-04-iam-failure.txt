@@ -1,0 +1,7 @@
+  Created seir-ecs-exec-noperm-test with no permission policies attached; waiting for IAM propagation...
+  Task: arn:aws:ecs:us-east-1:123456789012:task/seir-module3/0123456789abcdef0123456789abcdef
+  Waiting for the task to stop...
+  lastStatus=STOPPED stopCode=TaskFailedToStart exitCode=None
+  stoppedReason=ResourceInitializationError: unable to pull secrets or registry auth: execution resource retrieval failed: unable to retrieve ecr registry auth: service call has been retried 1 time(s): operation error ECR: GetAuthorizationToken, https response error StatusCode: 400, RequestID: 00000000-0000-0000-0000-000000000000, api error AccessDeniedException: User: arn:aws:sts::123456789012:assumed-role/seir-ecs-exec-noperm-test/0123456789abcdef0123456789abcdef is not authorized to perform: ecr:GetAuthorizationToken on resource: * because no identity-based policy allows the ecr:GetAuthorizationToken action. Go to https://us-east-1.console.aws.amazon.com/iam/home?region=us-east-1#/authorization-details/EXAMPLE-AUTH-ID for complete details, or call the GetRequestAuthorizationDetails API with the following authorization id: EXAMPLE-AUTH-ID
+  containerReason=None
+PASSED: the task could not pull seir-cobol-finance:lab1 without the image-pull permission; the container never started

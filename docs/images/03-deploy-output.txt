@@ -1,0 +1,98 @@
+
+==> Preflight checks (region: us-east-1)
+
+==> Building image and running it locally
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 556B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/debian:bookworm-slim
+#2 DONE 0.6s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [build 1/5] FROM docker.io/library/debian:bookworm-slim@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+#4 resolve docker.io/library/debian:bookworm-slim@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef 0.0s done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 62B done
+#5 DONE 0.0s
+
+#6 [stage-1 2/3] RUN apt-get update && apt-get install -y --no-install-recommends libcob4 && rm -rf /var/lib/apt/lists/* && useradd -r -u 10001 coboluser
+#6 CACHED
+
+#7 [build 2/5] RUN apt-get update && apt-get install -y --no-install-recommends gnucobol gcc libc6-dev && rm -rf /var/lib/apt/lists/*
+#7 CACHED
+
+#8 [build 4/5] COPY cobol/hello.cbl .
+#8 CACHED
+
+#9 [build 3/5] WORKDIR /src
+#9 CACHED
+
+#10 [build 5/5] RUN cobc -x -free -o /seir-finance hello.cbl
+#10 CACHED
+
+#11 [stage-1 3/3] COPY --from=build /seir-finance /usr/local/bin/seir-finance
+#11 CACHED
+
+#12 exporting to image
+#12 exporting layers done
+#12 exporting manifest sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef done
+#12 exporting config sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef done
+#12 naming to docker.io/library/seir-cobol-finance:lab1 done
+#12 unpacking to docker.io/library/seir-cobol-finance:lab1 done
+#12 DONE 0.0s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/fr2yh64z7w8hez8d7sisyri8s
+SEIR COBOL FINANCIAL BATCH v1
+Opening: USD 0012500.00
+Debit:   USD 0000250.00
+Closing: USD 0012250.00
+FINANCIAL INVARIANT PASSED
+
+==> Provisioning lab resources
+
+==> Pushing 123456789012.dkr.ecr.us-east-1.amazonaws.com/seir-cobol-finance:lab1
+Login Succeeded
+The push refers to repository [123456789012.dkr.ecr.us-east-1.amazonaws.com/seir-cobol-finance]
+1ede90533dde: Waiting
+b1dd3d113aab: Waiting
+4eae4a9fd9b0: Waiting
+1ede90533dde: Waiting
+b1dd3d113aab: Waiting
+4eae4a9fd9b0: Waiting
+1ede90533dde: Waiting
+b1dd3d113aab: Waiting
+4eae4a9fd9b0: Waiting
+4eae4a9fd9b0: Waiting
+1ede90533dde: Waiting
+b1dd3d113aab: Waiting
+b1dd3d113aab: Waiting
+4eae4a9fd9b0: Waiting
+1ede90533dde: Waiting
+4eae4a9fd9b0: Waiting
+1ede90533dde: Pushed
+4eae4a9fd9b0: Pushed
+b1dd3d113aab: Pushed
+lab1: digest: sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef size: 865
+
+==> Registering task definition and running the task
+Task: arn:aws:ecs:us-east-1:123456789012:task/seir-module3/0123456789abcdef0123456789abcdef
+Waiting for the task to stop...
+
+==> Results
+Exit code: 0; stopped reason: Essential container in task exited
+2026-12-01T04:05:37.396000+00:00 ecs/cobol/0123456789abcdef0123456789abcdef SEIR COBOL FINANCIAL BATCH v1
+2026-12-01T04:05:37.452000+00:00 ecs/cobol/0123456789abcdef0123456789abcdef Opening: USD 0012500.00
+2026-12-01T04:05:37.453000+00:00 ecs/cobol/0123456789abcdef0123456789abcdef Debit:   USD 0000250.00
+2026-12-01T04:05:37.453000+00:00 ecs/cobol/0123456789abcdef0123456789abcdef Closing: USD 0012250.00
+2026-12-01T04:05:37.453000+00:00 ecs/cobol/0123456789abcdef0123456789abcdef FINANCIAL INVARIANT PASSED
+
+SUCCESS: task exited 0.
+deploy.sh exit code: 0

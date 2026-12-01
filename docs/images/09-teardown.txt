@@ -1,0 +1,40 @@
+$ export AWS_REGION=us-east-1
+$ MSYS_NO_PATHCONV=1 aws ecs delete-cluster --cluster seir-module3 --region "$AWS_REGION"
+{
+    "cluster": {
+        "clusterArn": "arn:aws:ecs:us-east-1:123456789012:cluster/seir-module3",
+        "clusterName": "seir-module3",
+        "status": "INACTIVE",
+        "runningTasksCount": 0,
+        "pendingTasksCount": 0,
+        "activeServicesCount": 0
+    }
+}
+
+$ aws ecr delete-repository --repository-name seir-cobol-finance --force --region "$AWS_REGION"
+{
+    "repository": {
+        "repositoryArn": "arn:aws:ecr:us-east-1:123456789012:repository/seir-cobol-finance",
+        "repositoryName": "seir-cobol-finance",
+        "repositoryUri": "123456789012.dkr.ecr.us-east-1.amazonaws.com/seir-cobol-finance"
+    }
+}
+
+$ MSYS_NO_PATHCONV=1 aws logs delete-log-group --log-group-name /ecs/seir-cobol-batch --region "$AWS_REGION"
+(no output on success)
+
+$ aws logs describe-log-groups --log-group-name-prefix /ecs/seir-cobol-batch
+(no log groups found)
+
+$ docker rmi seir-cobol-finance:lab1 seir-cobol-finance:invariant-fail \
+    123456789012.dkr.ecr.us-east-1.amazonaws.com/seir-cobol-finance:lab1 \
+    123456789012.dkr.ecr.us-east-1.amazonaws.com/seir-cobol-finance:lab1-invariant-fail
+Untagged: seir-cobol-finance:lab1
+Untagged: seir-cobol-finance:invariant-fail
+Untagged: 123456789012.dkr.ecr.us-east-1.amazonaws.com/seir-cobol-finance:lab1
+Deleted: sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+Untagged: 123456789012.dkr.ecr.us-east-1.amazonaws.com/seir-cobol-finance:lab1-invariant-fail
+Deleted: sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+
+$ docker images | grep -E 'seir-cobol-finance|dkr.ecr'
+(no lab images remain)

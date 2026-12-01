@@ -1,0 +1,9 @@
+=== 03 bad image tag
+  Using nonexistent image seir-cobol-finance:no-such-tag-1796098583
+  Task: arn:aws:ecs:us-east-1:123456789012:task/seir-module3/0123456789abcdef0123456789abcdef
+  Waiting for the task to stop...
+  lastStatus=STOPPED stopCode=TaskFailedToStart exitCode=None
+  stoppedReason=CannotPullContainerError: pull image manifest has been retried 7 time(s): failed to resolve ref 123456789012.dkr.ecr.us-east-1.amazonaws.com/seir-cobol-finance:no-such-tag-1796098583: 123456789012.dkr.ecr.us-east-1.amazonaws.com/seir-cobol-finance:no-such-tag-1796098583: not found
+  containerReason=None
+PASSED: the task stopped before the container ran, because the image no-such-tag-1796098583 could not be pulled
+exit=0

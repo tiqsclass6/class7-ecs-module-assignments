@@ -1,0 +1,32 @@
+
+============ 01 compile failure ============
+Building the broken copy (a failure is expected)...
+------
+Dockerfile:5
+--------------------
+   3 |     WORKDIR /src
+   4 |     COPY cobol/hello.cbl .
+   5 | >>> RUN cobc -x -free -o /seir-finance hello.cbl
+   6 |     
+   7 |     FROM debian:bookworm-slim
+--------------------
+ERROR: failed to build: failed to solve: process "/bin/sh -c cobc -x -free -o /seir-finance hello.cbl" did not complete successfully: exit code: 1
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/BUILD-ID
+PASSED: the Docker build failed at the compile step, before any image was pushed or deployed
+
+============ 02 invariant failure ============
+Running the modified image locally (a nonzero exit is expected)...
+SEIR COBOL FINANCIAL BATCH v1
+Opening: USD 0012500.00
+Debit:   USD 0000250.00
+Closing: USD 0012250.00
+INVARIANT FAILED
+  local run: exit 12, INVARIANT FAILED printed
+PASSED: the invariant check failed the run: nonzero exit, INVARIANT FAILED shown
+
+============ Summary ============
+  PASSED  01 compile failure
+  PASSED  02 invariant failure
+  SKIPPED 03 bad image tag
+  SKIPPED 04 IAM failure

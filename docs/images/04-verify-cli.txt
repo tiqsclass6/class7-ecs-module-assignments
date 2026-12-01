@@ -1,0 +1,49 @@
+$ aws ecs describe-tasks (exit code, stopped reason, task definition)
+{
+    "lastStatus": "STOPPED",
+    "stopCode": "EssentialContainerExited",
+    "stoppedReason": "Essential container in task exited",
+    "taskDefinition": "arn:aws:ecs:us-east-1:123456789012:task-definition/seir-cobol-batch:11",
+    "containerExit": 0
+}
+
+$ aws ecr describe-images --repository-name seir-cobol-finance
+[
+    {
+        "tags": [
+            "lab1"
+        ],
+        "pushed": "2026-11-30T20:05:20.394000-08:00",
+        "scan": null
+    }
+]
+
+$ aws ec2 describe-security-groups --group-ids sg-0example000000000 (ingress rules)
+{
+    "name": "seir-cobol-no-ingress",
+    "id": "sg-0example000000000",
+    "ingress": [],
+    "egress": [
+        {
+            "IpProtocol": "-1",
+            "UserIdGroupPairs": [],
+            "IpRanges": [
+                {
+                    "CidrIp": "0.0.0.0/0"
+                }
+            ],
+            "Ipv6Ranges": [],
+            "PrefixListIds": []
+        }
+    ]
+}
+
+$ aws logs tail /ecs/seir-cobol-batch --since 20m
+
+aws: [ERROR]: An error occurred (InvalidParameterException) when calling the FilterLogEvents operation: 1 validation error detected: Value at 'logGroupName' failed to satisfy constraint: Member must satisfy regular expression pattern: [\.\-_/#A-Za-z0-9]+
+$ MSYS_NO_PATHCONV=1 aws logs tail /ecs/seir-cobol-batch --since 20m
+2026-12-01T04:05:37.396000+00:00 ecs/cobol/0123456789abcdef0123456789abcdef SEIR COBOL FINANCIAL BATCH v1
+2026-12-01T04:05:37.452000+00:00 ecs/cobol/0123456789abcdef0123456789abcdef Opening: USD 0012500.00
+2026-12-01T04:05:37.453000+00:00 ecs/cobol/0123456789abcdef0123456789abcdef Debit:   USD 0000250.00
+2026-12-01T04:05:37.453000+00:00 ecs/cobol/0123456789abcdef0123456789abcdef Closing: USD 0012250.00
+2026-12-01T04:05:37.453000+00:00 ecs/cobol/0123456789abcdef0123456789abcdef FINANCIAL INVARIANT PASSED

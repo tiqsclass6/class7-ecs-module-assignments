@@ -1,0 +1,18 @@
+$ aws --version
+aws-cli/2.42.7 Python/3.14.10 Windows/11 exe/AMD64
+
+$ docker --version
+Docker version 29.9.3, build 5457199
+
+$ docker info (server)
+Server: 29.9.3  OS: Docker Desktop  Arch: x86_64
+
+$ aws sts get-caller-identity
+{
+    "UserId": "AIDAEXAMPLE000000000000",
+    "Account": "123456789012",
+    "Arn": "arn:aws:iam::123456789012:user/EXAMPLE-USER"
+}
+
+$ aws ec2 describe-vpcs --filters Name=isDefault,Values=true --query 'Vpcs[0].VpcId' --output text
+vpc-0example000000000
