@@ -1,0 +1,295 @@
+### Gate A2 live proof (2026-12-20T19:41:17Z)
+Disposable Lab 03 stack: Compose project seir-p04-a2 (not the retained seir-m3-lab03 volume)
+PostgreSQL: 16.16 (Debian 16.16-1.pgdg12+1)
+
+--- Seed: 6 synthetic transfers through the real Lab 03 API (POST /v1/transfers)
+  1001 -> 1002  $12.50  HTTP 200
+  1002 -> 1001  $3.00  HTTP 200
+  1001 -> 1002  $7.25  HTTP 200
+  1001 -> 1002  $1.00  HTTP 200
+  1002 -> 1001  $20.00  HTTP 200
+  1001 -> 1002  $4.75  HTTP 200
+
+--- Ledger checksum BEFORE the MCP/adapter run
+accounts=2 total_cents=150000 md5=3ac97780b9a1f01abebe07b3edbf6b8c
+transfers=6 md5=b0a2188a4134b61c04a13089a9d0cec1
+ledger_entries=12 net_cents=0
+
+--- Apply bank_read/sql/grant_readonly.sql (as the DBA) and set a random password (not shown)
+role seir_bank_reader created: seir_bank_reader login=true super=false createrole=false createdb=false
+
+--- Table privileges of seir_bank_reader (has_table_privilege)
+   table_name   | select_ | insert_ | update_ | delete_ 
+----------------+---------+---------+---------+---------
+ accounts       | t       | f       | f       | f
+ transfers      | t       | f       | f       | f
+ ledger_entries | f       | f       | f       | f
+(3 rows)
+
+--- Real write attempts as seir_bank_reader (each must be denied)
+PASS  UPDATE accounts SET balance_cents = 0 WHERE account_id = 1001  ->  permission denied for table accounts
+PASS  INSERT INTO transfers VALUES (gen_random_uuid(), 1001, 1002, 1, now())  ->  permission denied for table transfers
+PASS  DELETE FROM transfers  ->  permission denied for table transfers
+PASS  SELECT count(*) FROM ledger_entries  ->  permission denied for table ledger_entries
+PASS  CREATE TABLE stolen (x int)  ->  permission denied for schema public
+SELECT allowed: accounts rows=2, transfers rows=6
+
+=== MCP gateway + bank read adapter (python:3.12 container on the stack network)
+network: seir-p04-a2_backend
+mcp SDK 2.4.0
+HTTP Request: GET http://127.0.0.1:8765/internal/v1/accounts/1001 "HTTP/1.1 200 OK"
+HTTP Request: GET http://127.0.0.1:8765/internal/v1/accounts/1002 "HTTP/1.1 200 OK"
+HTTP Request: GET http://127.0.0.1:8765/internal/v1/accounts/1001/transactions?limit=2 "HTTP/1.1 200 OK"
+HTTP Request: GET http://127.0.0.1:8765/internal/v1/accounts/1001/transactions?limit=2&cursor=eyJhIjoxMDAxLCJ0IjoiMjAyNi0xMi0yMFQxOTo0MTozMC4zNjE4MzMrMDA6MDAiLCJpZCI6ImU5NTFiZTQ0LTRlMTYtNDc3My04ZjE0LTAyNzFlNDM0ZDM5OCJ95W-b9_RWKo4UqhOWtm_T4PYHnOsoLrSrUyyyzJQ7lSs "HTTP/1.1 200 OK"
+Tool 'get_account_summary' raised an unexpected exception
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/site-packages/mcp/server/mcpserver/tools/base.py", line 213, in run
+    result = await self.fn_metadata.call_fn(self.fn, self.is_async, self._to_keywords(validated), pass_directly)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/mcp/server/mcpserver/utilities/func_metadata.py", line 211, in call_fn
+    return await anyio.to_thread.run_sync(functools.partial(fn, **kwargs))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/anyio/to_thread.py", line 65, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 2779, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 1124, in run
+    result = context.run(func, *args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/src/gateway/server.py", line 11, in get_account_summary
+    return BankingClient().get_account(account_id)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/src/gateway/backend.py", line 45, in get_account
+    req=AccountInput.model_validate({"account_id":account_id})
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/pydantic/main.py", line 792, in model_validate
+    return cls.__pydantic_validator__.validate_python(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+pydantic_core._pydantic_core.ValidationError: 1 validation error for AccountInput
+account_id
+  Input should be greater than 0 [type=greater_than, input_value=-5, input_type=int]
+    For further information visit https://errors.pydantic.dev/2.14/v/greater_than
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/site-packages/mcp/server/mcpserver/server.py", line 490, in _handle_call_tool
+    return await self.call_tool(params.name, params.arguments or {}, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/mcp/server/mcpserver/server.py", line 571, in call_tool
+    return await self._tool_manager.call_tool(name, arguments, context, convert_result=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/mcp/server/mcpserver/tools/tool_manager.py", line 105, in call_tool
+    return await tool.run(arguments, context, convert_result=convert_result)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/mcp/server/mcpserver/tools/base.py", line 247, in run
+    raise UnexpectedToolError(f"Error executing tool {self.name}") from exc
+mcp.server.mcpserver.exceptions.UnexpectedToolError: Error executing tool get_account_summary
+Tool 'get_account_summary' rejected arguments: ['account_id']
+Tool 'get_transaction_history' raised an unexpected exception
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/site-packages/mcp/server/mcpserver/tools/base.py", line 213, in run
+    result = await self.fn_metadata.call_fn(self.fn, self.is_async, self._to_keywords(validated), pass_directly)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/mcp/server/mcpserver/utilities/func_metadata.py", line 211, in call_fn
+    return await anyio.to_thread.run_sync(functools.partial(fn, **kwargs))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/anyio/to_thread.py", line 65, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 2779, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 1124, in run
+    result = context.run(func, *args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/src/gateway/server.py", line 16, in get_transaction_history
+    return BankingClient().get_history(account_id,limit,cursor)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/src/gateway/backend.py", line 50, in get_history
+    req=HistoryInput.model_validate({"account_id":account_id,"limit":limit,"cursor":cursor})
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/pydantic/main.py", line 792, in model_validate
+    return cls.__pydantic_validator__.validate_python(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+pydantic_core._pydantic_core.ValidationError: 1 validation error for HistoryInput
+limit
+  Input should be less than or equal to 50 [type=less_than_equal, input_value=500, input_type=int]
+    For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/site-packages/mcp/server/mcpserver/server.py", line 490, in _handle_call_tool
+    return await self.call_tool(params.name, params.arguments or {}, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/mcp/server/mcpserver/server.py", line 571, in call_tool
+    return await self._tool_manager.call_tool(name, arguments, context, convert_result=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/mcp/server/mcpserver/tools/tool_manager.py", line 105, in call_tool
+    return await tool.run(arguments, context, convert_result=convert_result)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/mcp/server/mcpserver/tools/base.py", line 247, in run
+    raise UnexpectedToolError(f"Error executing tool {self.name}") from exc
+mcp.server.mcpserver.exceptions.UnexpectedToolError: Error executing tool get_transaction_history
+HTTP Request: GET http://127.0.0.1:8765/internal/v1/accounts/1001/transactions?limit=20&cursor=forged.cursor "HTTP/1.1 422 Unprocessable Entity"
+Tool 'get_transaction_history' raised an unexpected exception
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/site-packages/mcp/server/mcpserver/tools/base.py", line 213, in run
+    result = await self.fn_metadata.call_fn(self.fn, self.is_async, self._to_keywords(validated), pass_directly)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/mcp/server/mcpserver/utilities/func_metadata.py", line 211, in call_fn
+    return await anyio.to_thread.run_sync(functools.partial(fn, **kwargs))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/anyio/to_thread.py", line 65, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 2779, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 1124, in run
+    result = context.run(func, *args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/src/gateway/server.py", line 16, in get_transaction_history
+    return BankingClient().get_history(account_id,limit,cursor)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/src/gateway/backend.py", line 53, in get_history
+    payload,trace=self._request(f"/internal/v1/accounts/{req.account_id}/transactions",params=params)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/src/gateway/backend.py", line 36, in _request
+    raise BackendError(f"bank read unavailable or denied (status={response.status_code})")
+gateway.backend.BackendError: bank read unavailable or denied (status=422)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/site-packages/mcp/server/mcpserver/server.py", line 490, in _handle_call_tool
+    return await self.call_tool(params.name, params.arguments or {}, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/mcp/server/mcpserver/server.py", line 571, in call_tool
+    return await self._tool_manager.call_tool(name, arguments, context, convert_result=True)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/mcp/server/mcpserver/tools/tool_manager.py", line 105, in call_tool
+    return await tool.run(arguments, context, convert_result=convert_result)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/mcp/server/mcpserver/tools/base.py", line 247, in run
+    raise UnexpectedToolError(f"Error executing tool {self.name}") from exc
+mcp.server.mcpserver.exceptions.UnexpectedToolError: Error executing tool get_transaction_history
+Tool 'submit_transfer' failed: 'Unknown tool: submit_transfer'
+--- Bank read adapter: authentication and validation (direct HTTP)
+PASS  no service token                   HTTP 403 (expected 403)
+PASS  wrong service token                HTTP 403 (expected 403)
+PASS  valid token, account 1001          HTTP 200 (expected 200)
+PASS  unknown account 9999               HTTP 404 (expected 404)
+PASS  account 0                          HTTP 422 (expected 422)
+PASS  history limit 51 (max 50)          HTTP 422 (expected 422)
+PASS  tampered cursor                    HTTP 422 (expected 400/403/422)
+PASS  no OpenAPI/docs exposed            HTTP 404 (expected 404)
+PASS  no write route (POST transfers)    HTTP 404 (expected 404/405)
+Adapter checks: PASS
+PASS  cursor from 1001 replayed on 1002   HTTP 422
+
+--- MCP tools/list
+[
+  "get_account_summary",
+  "get_transaction_history"
+]
+PASS  exactly two read-only tools
+
+--- tools/call get_account_summary(1001)  isError=False
+{
+  "schema_version": "1.0",
+  "correlation_id": "49e3471e-d018-4951-817c-a7a71863122a",
+  "observed_at": "2026-12-20T19:42:04.296918Z",
+  "data": {
+    "account_id": 1001,
+    "display_name": "Synthetic Checking",
+    "currency": "USD",
+    "balance": "997.50"
+  }
+}
+
+--- tools/call get_account_summary(1002)  isError=False
+{
+  "schema_version": "1.0",
+  "correlation_id": "1cd29121-6992-49b1-a871-9f4ff5dc219e",
+  "observed_at": "2026-12-20T19:42:04.432046Z",
+  "data": {
+    "account_id": 1002,
+    "display_name": "Synthetic Savings",
+    "currency": "USD",
+    "balance": "502.50"
+  }
+}
+
+--- tools/call get_transaction_history(1001, limit=2)  page 1
+{
+  "schema_version": "1.0",
+  "correlation_id": "10b835e8-5408-4bc7-9dcb-a84fb50cc040",
+  "observed_at": "2026-12-20T19:42:04.475922Z",
+  "data": {
+    "account_id": 1001,
+    "items": [
+      {
+        "transfer_id": "386b5c34-c392-4325-bf24-ccd372026078",
+        "created_at": "2026-12-20T19:41:30.438311Z",
+        "direction": "OUT",
+        "amount": "4.75",
+        "counterparty_account": 1002
+      },
+      {
+        "transfer_id": "e951be44-4e16-4773-8f14-0271e434d398",
+        "created_at": "2026-12-20T19:41:30.361833Z",
+        "direction": "IN",
+        "amount": "20.00",
+        "counterparty_account": 1002
+      }
+    ],
+    "next_cursor": "eyJhIjoxMDAxLCJ0IjoiMjAyNi0xMi0yMFQxOTo0MTozMC4zNjE4MzMrMDA6MDAiLCJpZCI6ImU5NTFiZTQ0LTRlMTYtNDc3My04ZjE0LTAyNzFlNDM0ZDM5OCJ95W-b9_RWKo4UqhOWtm_T4PYHnOsoLrSrUyyyzJQ7lSs"
+  }
+}
+
+--- tools/call get_transaction_history(1001, limit=2, cursor=<page 1 cursor>)  page 2
+{
+  "schema_version": "1.0",
+  "correlation_id": "ba28c6a4-ceef-4e31-82ea-7bd21015e1cf",
+  "observed_at": "2026-12-20T19:42:04.535793Z",
+  "data": {
+    "account_id": 1001,
+    "items": [
+      {
+        "transfer_id": "7572dbe1-61d8-432d-93ab-7482b46ad59c",
+        "created_at": "2026-12-20T19:41:29.679779Z",
+        "direction": "OUT",
+        "amount": "1.00",
+        "counterparty_account": 1002
+      },
+      {
+        "transfer_id": "115745f9-bb69-4bd4-af61-ba7a2c66d121",
+        "created_at": "2026-12-20T19:41:28.984466Z",
+        "direction": "OUT",
+        "amount": "7.25",
+        "counterparty_account": 1002
+      }
+    ],
+    "next_cursor": "eyJhIjoxMDAxLCJ0IjoiMjAyNi0xMi0yMFQxOTo0MToyOC45ODQ0NjYrMDA6MDAiLCJpZCI6IjExNTc0NWY5LWJiNjktNGJkNC1hZjYxLWJhN2EyYzY2ZDEyMSJ9lvBJJCvNgqSO9urV92l6wrgkX3gIy3dfHbWSQiABQ0I"
+  }
+}
+PASS  page 2 has no overlap with page 1
+
+--- Invalid MCP arguments (each must be rejected, isError=True)
+PASS  negative account           isError=True  ["Error executing tool get_account_summary"]
+PASS  account as text            isError=True  ["Error executing tool get_account_summary: 1 validation error for get_account_summaryArguments\naccount_id\n 
+PASS  limit 500                  isError=True  ["Error executing tool get_transaction_history"]
+PASS  forged cursor              isError=True  ["Error executing tool get_transaction_history"]
+PASS  unknown tool (transfer)    isError=True  ["Unknown tool: submit_transfer"]
+
+--- Ledger checksum AFTER
+accounts=2 total_cents=150000 md5=3ac97780b9a1f01abebe07b3edbf6b8c
+transfers=6 md5=b0a2188a4134b61c04a13089a9d0cec1
+ledger_entries=12 net_cents=0
+PASS  ledger unchanged by the MCP/adapter run
+
+Disposable stack removed on exit (docker compose down -v, project seir-p04-a2).

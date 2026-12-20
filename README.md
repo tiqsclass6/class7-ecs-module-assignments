@@ -24,8 +24,8 @@ Correlated, hash-chained security evidence + capstone report   Track D
 | Gate | Topic | Runs on | Status | Evidence |
 |---|---|---|---|---|
 | [A1](project04_gate_a1/) | Architecture and trust boundaries | Design | ✅ Reviewed 2026-12-20 | [review record](project04_gate_a1/architecture.md#15-gate-a1-review-record), [baseline check](project04_gate_a1/evidence/a1-baseline-verification.txt) |
-| A2 | Two read-only MCP tools + private bank read adapter | Local | ⏳ Next | |
-| A3 | Correlated audit telemetry and safe denials | Local | | |
+| [A2](project04_gate_a2/) | Two read-only MCP tools + private bank read adapter | Local | ✅ Done 2026-12-20 | [completion record](project04_gate_a2/README.md#gate-a2-completion-record-tiqs-2026-12-20), [live proof](project04_gate_a2/evidence/a2-live-proof.txt) |
+| A3 | Correlated audit telemetry and safe denials | Local | ⏳ Next | |
 | A4 | Private ECS Fargate deployment | **AWS** | | |
 | B1 | Zero-trust identity architecture | Design | | |
 | B2 | OAuth JWT validation + OPA/Rego | Local | | |
