@@ -1,0 +1,41 @@
+### A1 baseline verification (2026-12-20T19:31:15Z)
+Source: course SEIR-Foundations@c2628d9, project04_gate_a1/architecture.md section 2. Checked against seir_lab03_gate04 code and the live seir-m3-lab03-gate02 stack (us-east-1).
+
+$ grep -nE "@(app|router)\.(get|post)" app/*.py   # Lab 03 routes
+app/ledger.py:61:@router.get("/db/ready")
+app/ledger.py:71:@router.get("/v1/accounts/{account_id}")
+app/ledger.py:87:@router.post("/v1/transfers")
+app/main.py:119:@app.get("/health")
+app/main.py:124:@app.get("/ready")
+app/main.py:132:@app.get("/v1/info")
+app/main.py:137:@app.post("/v1/interest")
+app/main.py:145:@app.post("/v1/loan-payment")
+app/main.py:153:@app.post("/v1/transfer/validate")
+
+$ grep -cE "Depends|Authorization|token|api_key" app/ledger.py   # any auth on ledger routes?
+0
+
+$ aws cloudformation describe-stacks --stack-name seir-m3-lab03-gate02 --query Outputs (keys A4 requires)
+ClusterName	seir-m3-lab03-gate02-Cluster-pZEBRK4ETatG
+DatabaseEndpoint	seir-m3-lab03-gate02-database-6ihyymeyrg6y.cpaac602s7b6.us-east-1.rds.amazonaws.com
+DbSecretArn	arn:aws:secretsmanager:us-east-1:[REDACTED_ACCOUNT_ID]:secret:DbSecret-ESKIrZyEsvRx-6RT8M9
+PrivateSubnetA	subnet-00758835c69a5cb4c
+PrivateSubnetB	subnet-02fa36dc576bd3fb8
+TaskSecurityGroupId	sg-0b37412911537319e
+DatabaseSecurityGroup resource: sg-025b10544be581170
+
+$ aws ec2 describe-vpcs
+vpc-076827dc67612242b 10.83.0.0/16
+
+$ aws elbv2 describe-load-balancers / describe-listeners   # legacy demo ALB
+seir-m3--Alb-WC4FnGnA6job	internet-facing
+HTTP	80
+
+$ aws ec2 describe-security-groups (RDS SG ingress)
+tcp	5432	sg-0b37412911537319e	0
+
+$ aws servicediscovery list-namespaces   # seir.internal must not exist yet
+namespaces: 0
+
+$ aws rds describe-db-instances
+16.16	False	True
