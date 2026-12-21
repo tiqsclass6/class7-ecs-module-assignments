@@ -89,7 +89,7 @@ MSYS_NO_PATHCONV=1 docker run --rm seir-b4-opa test /policies -v
 
 Recorded results:
 
-- Local pytest: 83 passed, 0 skipped. The mock suite is not an AWS attestation.
+- Local pytest: 89 passed, 0 skipped, rerun on 2026-12-20 after the code-review fixes (83 in the original evidence run). The mock suite is not an AWS attestation.
 - OPA CLI: 4/4.
 - Live negative smoke, positive smoke, and post-restore positive smoke passed.
 - Controlled OPA outage returned 503, then the gateway was restored to `seir-m3-project04-b3-auth:3`.
