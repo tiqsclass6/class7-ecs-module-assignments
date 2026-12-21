@@ -1,0 +1,144 @@
+Lab 03 Gate 01 transcript — run started 2026-12-07T03:42:18Z
+
+### Start from an empty database
+$ docker compose down -v
+
+### 2. Unit tests (Step 2)
+$ MSYS_NO_PATHCONV=1 docker run --rm -v "$PWD:/src" -w /src -e PYTHONDONTWRITEBYTECODE=1 python:3.12-slim-bookworm sh -c "pip install -q --no-cache-dir --root-user-action=ignore -r requirements-dev.txt && python -m pytest tests/ -v -p no:cacheprovider" 2>&1 | grep -E "PASSED|FAILED|ERROR|passed|failed"
+tests/test_api.py::ApiContractTests::test_bad_amount_rejected_before_cobol PASSED [  8%]
+tests/test_api.py::ApiContractTests::test_health_does_not_depend_on_cobol PASSED [ 16%]
+tests/test_api.py::ApiContractTests::test_info_has_hostname PASSED       [ 25%]
+tests/test_api.py::ApiContractTests::test_interest_contract PASSED       [ 33%]
+tests/test_api.py::ApiContractTests::test_loan_contract PASSED           [ 41%]
+tests/test_api.py::ApiContractTests::test_negative_amount_rejected PASSED [ 50%]
+tests/test_api.py::ApiContractTests::test_readiness_degrades_when_binary_missing PASSED [ 58%]
+tests/test_api.py::ApiContractTests::test_ready_calls_cobol PASSED       [ 66%]
+tests/test_api.py::ApiContractTests::test_transfer_never_posts_money PASSED [ 75%]
+tests/test_ledger.py::LedgerContractTest::test_exact_cents PASSED        [ 83%]
+tests/test_ledger.py::LedgerContractTest::test_reject_money_errors PASSED [ 91%]
+tests/test_ledger.py::LedgerContractTest::test_transfer_schema PASSED    [100%]
+======================== 12 passed, 1 warning in 0.76s =========================
+
+### 3. Build and start (Step 3)
+$ docker compose up --build -d 2>&1 | tail -4
+ Container seir-m3-lab03-db-1 Waiting 
+ Container seir-m3-lab03-db-1 Healthy 
+ Container seir-m3-lab03-api-1 Starting 
+ Container seir-m3-lab03-api-1 Started 
+
+### 1. docker compose ps
+$ docker compose ps
+NAME                  IMAGE                  COMMAND                  SERVICE   CREATED         STATUS                   PORTS
+seir-m3-lab03-api-1   seir-m3-lab03-api      "uvicorn app.main:ap…"   api       7 seconds ago   Up 2 seconds             127.0.0.1:8080->8080/tcp
+seir-m3-lab03-db-1    postgres:16-bookworm   "docker-entrypoint.s…"   db        7 seconds ago   Up 6 seconds (healthy)   5432/tcp
+
+### 4. API checks (Step 4)
+$ curl -fsS http://127.0.0.1:8080/health; echo; curl -fsS http://127.0.0.1:8080/ready; echo; curl -fsS http://127.0.0.1:8080/db/ready; echo; curl -fsS http://127.0.0.1:8080/v1/accounts/1001; echo; curl -fsS http://127.0.0.1:8080/v1/accounts/1002; echo
+{"status":"healthy"}
+{"status":"ready"}
+{"status":"ready"}
+{"account_id":1001,"display_name":"Synthetic Checking","currency":"USD","balance":"1000.00"}
+{"account_id":1002,"display_name":"Synthetic Savings","currency":"USD","balance":"500.00"}
+$ curl -fsS http://127.0.0.1:8080/v1/interest -H 'Content-Type: application/json' -d '{"principal":"1000.00","annual_rate_percent":"5.00","years":2}'; echo
+{"interest":"100.00","total":"1100.00","currency":"USD","method":"simple"}
+
+### 5. Sample transfer and replay (Step 5)
+$ curl -fsS http://127.0.0.1:8080/v1/transfers -H 'Content-Type: application/json' -d '{"transfer_id":"66c8ec96-a5cb-4b35-a56b-23c99c655884","from_account":1001,"to_account":1002,"amount":"25.00"}'; echo
+{"transfer_id":"66c8ec96-a5cb-4b35-a56b-23c99c655884","status":"POSTED","replayed":false,"amount":"25.00"}
+$ curl -fsS http://127.0.0.1:8080/v1/transfers -H 'Content-Type: application/json' -d '{"transfer_id":"66c8ec96-a5cb-4b35-a56b-23c99c655884","from_account":1001,"to_account":1002,"amount":"25.00"}'; echo
+{"transfer_id":"66c8ec96-a5cb-4b35-a56b-23c99c655884","status":"POSTED","replayed":true,"amount":"25.00"}
+$ curl -fsS http://127.0.0.1:8080/v1/accounts/1001; echo; curl -fsS http://127.0.0.1:8080/v1/accounts/1002; echo
+{"account_id":1001,"display_name":"Synthetic Checking","currency":"USD","balance":"975.00"}
+{"account_id":1002,"display_name":"Synthetic Savings","currency":"USD","balance":"525.00"}
+Sample transfer UUID: 66c8ec96-a5cb-4b35-a56b-23c99c655884
+
+### 6. verify.sh (Step 6)
+$ bash scripts/verify.sh
+PASS: COBOL interest, Postgres readiness, persisted transfer, replay idempotency and balance conservation
+Transfer ID: 8817944c-d72f-4e01-b7cb-6a8d7fed931e Balances: 973.75 526.25
+
+### 7a. SQL accounts (Step 7)
+$ docker compose exec -T db psql -U seir_app -d seir_lab03 -c 'SELECT account_id, balance_cents FROM accounts ORDER BY account_id;'
+ account_id | balance_cents 
+------------+---------------
+       1001 |         97375
+       1002 |         52625
+(2 rows)
+
+
+### 7b. SQL ledger net per transfer (Step 7)
+$ docker compose exec -T db psql -U seir_app -d seir_lab03 -c 'SELECT transfer_id, count(*) AS rows, sum(delta_cents) AS net FROM ledger_entries GROUP BY transfer_id ORDER BY transfer_id;'
+             transfer_id              | rows | net 
+--------------------------------------+------+-----
+ 66c8ec96-a5cb-4b35-a56b-23c99c655884 |    2 |   0
+ 8817944c-d72f-4e01-b7cb-6a8d7fed931e |    2 |   0
+(2 rows)
+
+
+### 8. Persistence across an API restart (Step 8)
+$ curl -fsS http://127.0.0.1:8080/v1/accounts/1001; echo
+{"account_id":1001,"display_name":"Synthetic Checking","currency":"USD","balance":"973.75"}
+$ docker compose restart api 2>&1 | tail -1
+ Container seir-m3-lab03-api-1 Started 
+$ curl -fsS http://127.0.0.1:8080/v1/accounts/1001; echo
+{"account_id":1001,"display_name":"Synthetic Checking","currency":"USD","balance":"973.75"}
+
+### 9. Negative exercises (Step 9)
+$ # Step 9 negative exercises
+overdraft: 409
+amount 1.001: 422
+amount 0.00: 422
+amount -1.00: 422
+amount 1e6: 422
+unknown account: 404
+unknown GET: 404
+reused id, new amount: 409
+
+### 10. Database outage and recovery (Step 10)
+
+$ docker compose stop db 2>&1 | tail -1
+ Container seir-m3-lab03-db-1 Stopped 
+$ curl -s -o /dev/null -w 'health: %{http_code}\n' http://127.0.0.1:8080/health; curl -s -o /dev/null -w 'ready: %{http_code}\n' http://127.0.0.1:8080/ready; curl -s -o /dev/null -w 'db/ready: %{http_code}\n' http://127.0.0.1:8080/db/ready; curl -s http://127.0.0.1:8080/db/ready; echo
+health: 200
+ready: 200
+db/ready: 503
+{"detail":"database unavailable"}
+$ docker compose start db 2>&1 | tail -1
+ Container seir-m3-lab03-db-1 Started 
+$ curl -fsS http://127.0.0.1:8080/db/ready; echo
+{"status":"ready"}
+
+### Final balances and ledger before cleanup
+$ curl -fsS http://127.0.0.1:8080/v1/accounts/1001; echo; curl -fsS http://127.0.0.1:8080/v1/accounts/1002; echo
+{"account_id":1001,"display_name":"Synthetic Checking","currency":"USD","balance":"971.75"}
+{"account_id":1002,"display_name":"Synthetic Savings","currency":"USD","balance":"528.25"}
+$ docker compose exec -T db psql -U seir_app -d seir_lab03 -c 'SELECT transfer_id, count(*) AS rows, sum(delta_cents) AS net FROM ledger_entries GROUP BY transfer_id ORDER BY transfer_id;' -c 'SELECT sum(balance_cents) AS total_cents FROM accounts;'
+             transfer_id              | rows | net 
+--------------------------------------+------+-----
+ 66c8ec96-a5cb-4b35-a56b-23c99c655884 |    2 |   0
+ 8817944c-d72f-4e01-b7cb-6a8d7fed931e |    2 |   0
+ c94c23c1-1628-463e-b7cc-989629bfdd8a |    2 |   0
+(3 rows)
+
+ total_cents 
+-------------
+      150000
+(1 row)
+
+
+### Cleanup: delete the volume (lab complete)
+$ docker compose down -v
+ Container seir-m3-lab03-api-1 Stopping 
+ Container seir-m3-lab03-api-1 Stopped 
+ Container seir-m3-lab03-api-1 Removing 
+ Container seir-m3-lab03-api-1 Removed 
+ Container seir-m3-lab03-db-1 Stopping 
+ Container seir-m3-lab03-db-1 Stopped 
+ Container seir-m3-lab03-db-1 Removing 
+ Container seir-m3-lab03-db-1 Removed 
+ Volume seir-m3-lab03_pgdata Removing 
+ Network seir-m3-lab03_backend Removing 
+ Volume seir-m3-lab03_pgdata Removed 
+ Network seir-m3-lab03_backend Removed 
+$ docker volume ls --filter name=seir-m3-lab03 --format '{{.Name}}' | grep . || echo '(no lab volume left)'
+(no lab volume left)
