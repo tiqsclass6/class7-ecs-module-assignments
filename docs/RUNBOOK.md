@@ -41,8 +41,8 @@ The commands use `python`, which is the right name on Windows. On macOS and Linu
 
 Check your tools:
 
-| Tool             | Check command                 | Expect                                 |
-|------------------|-------------------------------|----------------------------------------|
+| **Tool**         | Check command                 | Expect                                 |
+| ---------------- | ----------------------------- | -------------------------------------- |
 | **AWS CLI v2**   | `aws --version`               | `aws-cli/2.x`                          |
 | **AWS login**    | `aws sts get-caller-identity` | Your lab sandbox account ID            |
 | **Docker**       | `docker info`                 | Server section with `OSType: linux`    |
@@ -176,8 +176,8 @@ The Docker build prints two `FromPlatformFlagConstDisallowed` warnings. They're 
 
 At the end, the script prints the stack outputs:
 
-| Output               | Used for                                  |
-|----------------------|-------------------------------------------|
+| **Output**           | Used for                                  |
+| -------------------- | ----------------------------------------- |
 | **`Endpoint`**       | `http://<alb-dns-name>`, the URL you curl |
 | **`ClusterName`**    | ECS cluster name                          |
 | **`ServiceName`**    | ECS service name                          |
@@ -225,8 +225,8 @@ Each `/v1/info` response contains `"task": "ip-10-72-..."`, the hostname of the 
 
 **4.2 Console screenshots 01-05.** Take each one now, while both tasks are healthy, and save it over its placeholder in `docs/images/`. The CLI command next to each gives the same facts as text, which is useful if your instructor accepts that instead.
 
-| #      | File                       | Evidence                 | Console path                                  | CLI alternative          |
-|--------|----------------------------|--------------------------|-----------------------------------------------|--------------------------|
+| **#**  | File                       | Evidence                 | Console path                                  | CLI alternative          |
+| ------ | -------------------------- | ------------------------ | --------------------------------------------- | ------------------------ |
 | **01** | `01_service_desired_2.png` | Desired 2 / running 2    | ECS > Clusters > cluster > Services > service | `verify.sh` first table  |
 | **02** | `02_targets_healthy.png`   | Two healthy IP targets   | EC2 > Target Groups > target group > Targets  | `verify.sh` second table |
 | **03** | `03_tasks_by_az.png`       | Task IDs and AZ / subnet | ECS > Clusters > cluster > Tasks              | command 4.3 below        |
@@ -299,23 +299,23 @@ python failure/tests/run_failure_exercise.py
 
 It shows which task it is going to stop, asks you to type `STOP`, and then runs these steps:
 
-| Step   | Script                                                       | What you see                                           |
-|--------|--------------------------------------------------------------|--------------------------------------------------------|
-| **1**  | `step1_save_healthy_targets.py`                              | Baseline: 2 running, 2 healthy targets                 |
-| **2**  | `step2_stop_one_task.py`                                     | `ecs stop-task` on one task (the service is untouched) |
-| **3**  | `step3_observe_stop_reason_and_events.py`                    | Stop code `UserInitiated`, reason, service events      |
-| **4**  | `step4_observe_replacement_and_registration.py`              | Replacement task starts, new IP registers, healthy     |
-| **5**  | `step5_wait_for_steady_state.py`                             | Desired 2 / running 2 / 2 healthy, recovery time       |
-| **6**  | `step6_query_ready_and_interest.py`                          | `/ready` and `/v1/interest` still correct              |
-| **3b** | `step3_observe_stop_reason_and_events.py --wait-for-stopped` | Stopped task reaches `STOPPED`, exit code              |
-| **7**  | `step7_write_incident_report.py`                             | Draft `failure/evidence/incident_report.md`            |
+| **Step** | Script                                                       | What you see                                           |
+| -------- | ------------------------------------------------------------ | ------------------------------------------------------ |
+| **1**    | `step1_save_healthy_targets.py`                              | Baseline: 2 running, 2 healthy targets                 |
+| **2**    | `step2_stop_one_task.py`                                     | `ecs stop-task` on one task (the service is untouched) |
+| **3**    | `step3_observe_stop_reason_and_events.py`                    | Stop code `UserInitiated`, reason, service events      |
+| **4**    | `step4_observe_replacement_and_registration.py`              | Replacement task starts, new IP registers, healthy     |
+| **5**    | `step5_wait_for_steady_state.py`                             | Desired 2 / running 2 / 2 healthy, recovery time       |
+| **6**    | `step6_query_ready_and_interest.py`                          | `/ready` and `/v1/interest` still correct              |
+| **3b**   | `step3_observe_stop_reason_and_events.py --wait-for-stopped` | Stopped task reaches `STOPPED`, exit code              |
+| **7**    | `step7_write_incident_report.py`                             | Draft `failure/evidence/incident_report.md`            |
 
 The whole run takes about 6-8 minutes. Each script ends with a `PASSED` or `FAIL` line, and the runner prints a summary at the end.
 
 **Take screenshots 06-11 while it runs.** Before you start the runner, open the ECS console on the service's **Tasks** and **Events** tabs, and the target group's **Targets** tab. The runner waits only once, at the `STOP` prompt, so use that pause for screenshot 06. After that, it keeps going without stopping:
 
-| #      | File                                    | When                                   | What to capture                                                        |
-|--------|-----------------------------------------|----------------------------------------|------------------------------------------------------------------------|
+| **#**  | File                                    | When                                   | What to capture                                                        |
+| ------ | --------------------------------------- | -------------------------------------- | ---------------------------------------------------------------------- |
 | **06** | `06_failure_baseline.png`               | At the `STOP` prompt, before typing    | Both targets `healthy` (Targets tab)                                   |
 | **07** | `07_stopped_task_reason.png` + `_pt2`   | Straight after the stop                | Stopped task `DEACTIVATING`, with its stopped reason                   |
 | **08** | `08_replacement_starting.png` + `_pt2`  | About 40 seconds after the stop        | Replacement `PROVISIONING` (Tasks) and the old IP `draining` (Targets) |
@@ -382,18 +382,18 @@ Use this path if your instructor wants the task stopped from the console instead
 
 These timings come from the 2026-11-15 run of this lab. They are taken from the ECS events, the scripts' output and the tasks' CloudWatch logs. Yours will differ by a few seconds to tens of seconds.
 
-| Since stop  | What happens                                                                              |
-|-------------|-------------------------------------------------------------------------------------------|
-| **0 s**     | `stop-task` accepted; task goes to `DEACTIVATING`, its target is still `healthy`          |
-| **36 s**    | ECS event: `deregistered 1 targets`; the old IP starts `draining` and gets no new traffic |
-| **37 s**    | ECS event: `has started 1 tasks`; the replacement is `PROVISIONING`                       |
-| **1m 03s**  | Replacement is `ACTIVATING` (ECS is registering it with the target group)                 |
-| **1m 04s**  | ECS event: `registered 1 targets`; both ALB nodes' first `/ready` checks pass at once     |
-| **1m 06s**  | New target is `healthy`, about 2 s after registration                                     |
-| **1m 08s**  | Replacement `RUNNING`: desired 2 / running 2 / two healthy targets (recovered)            |
-| **~5m 45s** | Draining ends, 300 s after deregistration; task goes to `STOPPING`                        |
-| **~6m 50s** | Task is `DEPROVISIONING` (network interface removed)                                      |
-| **7m 00s**  | Task is `STOPPED`, container exit code 137                                                |
+| **Since stop** | What happens                                                                              |
+| -------------- | ----------------------------------------------------------------------------------------- |
+| **0 s**        | `stop-task` accepted; task goes to `DEACTIVATING`, its target is still `healthy`          |
+| **36 s**       | ECS event: `deregistered 1 targets`; the old IP starts `draining` and gets no new traffic |
+| **37 s**       | ECS event: `has started 1 tasks`; the replacement is `PROVISIONING`                       |
+| **1m 03s**     | Replacement is `ACTIVATING` (ECS is registering it with the target group)                 |
+| **1m 04s**     | ECS event: `registered 1 targets`; both ALB nodes' first `/ready` checks pass at once     |
+| **1m 06s**     | New target is `healthy`, about 2 s after registration                                     |
+| **1m 08s**     | Replacement `RUNNING`: desired 2 / running 2 / two healthy targets (recovered)            |
+| **~5m 45s**    | Draining ends, 300 s after deregistration; task goes to `STOPPING`                        |
+| **~6m 50s**    | Task is `DEPROVISIONING` (network interface removed)                                      |
+| **7m 00s**     | Task is `STOPPED`, container exit code 137                                                |
 
 Throughout, the surviving task stays `healthy` and `/ready` keeps answering through the ALB. The service runs at half capacity, but it never goes down.
 
@@ -460,8 +460,8 @@ aws elbv2 describe-load-balancers --region "$AWS_REGION" --query 'LoadBalancers[
 } | tee -a evidence/07_cleanup.txt
 ```
 
-| Check              | Expect after cleanup                              |
-|--------------------|---------------------------------------------------|
+| **Check**          | Expect after cleanup                              |
+| ------------------ | ------------------------------------------------- |
 | **Stack**          | `Stack with id seir-lab02-cobol does not exist`   |
 | **ECR repository** | `RepositoryNotFoundException`                     |
 | **NAT gateways**   | Empty, unless other stacks in the account own one |
@@ -476,8 +476,8 @@ If the deletion fails, the script stops before it deletes the ECR repository. Se
 
 ## **8. Submission checklist**
 
-| README checklist item                              | Evidence                                                             |
-|----------------------------------------------------|----------------------------------------------------------------------|
+| **README checklist item**                          | Evidence                                                             |
+| -------------------------------------------------- | -------------------------------------------------------------------- |
 | **Local Docker and COBOL app responds**            | `evidence/01_unit_tests.txt`, `evidence/01_local_endpoints.txt`      |
 | **Image present in Amazon ECR**                    | Screenshot 05, `evidence/04_ecr.txt`                                 |
 | **ECS desired and running count show 2**           | Screenshot 01, `evidence/04_verify.txt`                              |
@@ -494,8 +494,8 @@ If the deletion fails, the script stops before it deletes the ECR repository. Se
 
 The README has a [**troubleshooting table**](../README.md#troubleshooting) for the common AWS problems. These are the extra cases you're likely to run into with this runbook:
 
-| Symptom                                                         | Fix                                                                                                |
-|-----------------------------------------------------------------|----------------------------------------------------------------------------------------------------|
+| **Symptom**                                                     | Fix                                                                                                |
+| --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | **`$'\r': command not found` from a script**                    | The script has Windows line endings. Run `sed -i 's/\r$//' scripts/*.sh`                           |
 | **`tee: evidence/...: No such file or directory`**              | Run `mkdir -p evidence`, then re-run the command (the output wasn't saved)                         |
 | **`Bind for 127.0.0.1:8080 failed: port is already allocated`** | Another container holds port 8080. `docker ps`, then `docker stop <name>`, and re-run `docker run` |

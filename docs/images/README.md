@@ -4,8 +4,8 @@ Console screenshots for the Lab 02 submission. All of them come from the 2026-11
 
 Each slot started as a grey **SCREENSHOT PENDING** placeholder that was overwritten with the real screenshot. A `_pt2` file is a second view of the same moment.
 
-| #      | File                               | Runbook section | Shows                                                                         | Status |
-|--------|------------------------------------|-----------------|-------------------------------------------------------------------------------|--------|
+| **#**  | File                               | Runbook section | Shows                                                                         | Status |
+| ------ | ---------------------------------- | --------------- | ----------------------------------------------------------------------------- | ------ |
 | **01** | `01_service_desired_2.png`         | 4.2             | Cluster Services tab: 2/2 tasks running, deployment Completed                 | Done   |
 | **02** | `02_targets_healthy.png`           | 4.2             | Target group: 10.72.12.7 (us-east-1b) and 10.72.11.32 (us-east-1a) healthy    | Done   |
 | **03** | `03_tasks_by_az.png`               | 4.2             | Tasks `c2e7a9f2...` (us-east-1a) and `a3bde038...` (us-east-1b) running       | Done   |

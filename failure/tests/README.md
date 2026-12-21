@@ -8,8 +8,8 @@ These Python scripts automate **Step 5 - Failure exercise** from the main [**REA
 
 ## **Files**
 
-| File                                                | Exercise step                   | What it does                                           |
-|-----------------------------------------------------|---------------------------------|--------------------------------------------------------|
+| **File**                                            | Exercise step                   | What it does                                           |
+| --------------------------------------------------- | ------------------------------- | ------------------------------------------------------ |
 | **`common.py`**                                     | Shared helpers                  | AWS CLI, HTTP, evidence, state and PASSED/FAIL helpers |
 | **`step1_save_healthy_targets.py`**                 | 1. Save healthy targets         | Records the healthy two-target baseline                |
 | **`step2_stop_one_task.py`**                        | 2. Stop one running task        | Calls `aws ecs stop-task` on one service task          |
@@ -105,8 +105,8 @@ Step 2 - stop one task: PASSED
 Step 2 - stop one task: FAIL (exit 1)
 ```
 
-| Script                       | PASSED when                                | FAIL when                                     |
-|------------------------------|--------------------------------------------|-----------------------------------------------|
+| **Script**                   | PASSED when                                | FAIL when                                     |
+| ---------------------------- | ------------------------------------------ | --------------------------------------------- |
 | **step1**                    | desired 2, running 2, 2 healthy targets    | baseline not healthy (after `--wait`)         |
 | **step2**                    | stop-task accepted for one task            | no baseline, safety check refuses, no `STOP`  |
 | **step3**                    | stop code and reason are recorded          | no stop code within `--timeout`, task expired |
@@ -149,8 +149,8 @@ To avoid upper bounds, run steps 2, 3 and 4 back to back, or use `run_failure_ex
 
 ## **Options**
 
-| Script                   | Option                | Default      | Meaning                                |
-|--------------------------|-----------------------|--------------|----------------------------------------|
+| **Script**               | Option                | Default      | Meaning                                |
+| ------------------------ | --------------------- | ------------ | -------------------------------------- |
 | **step1**                | `--wait SECONDS`      | `0`          | Keep polling for a healthy baseline    |
 | **step2**                | `--task-id ID`        | first task   | Task ID (or unique prefix) to stop     |
 | **step2**                | `--yes`               | off          | Skip the `STOP` confirmation prompt    |
@@ -172,8 +172,8 @@ The default report path is `failure/evidence/incident_report.md`.
 
 ## **Environment variables**
 
-| Variable           | Default            | Used for                                    |
-|--------------------|--------------------|---------------------------------------------|
+| **Variable**       | Default            | Used for                                    |
+| ------------------ | ------------------ | ------------------------------------------- |
 | **`AWS_REGION`**   | `us-east-1`        | Region for every AWS CLI call               |
 | **`STACK_NAME`**   | `seir-lab02-cobol` | CloudFormation stack to read outputs from   |
 | **`EVIDENCE_DIR`** | `failure/evidence` | Where evidence and `state.json` are written |
@@ -186,8 +186,8 @@ The default report path is `failure/evidence/incident_report.md`.
 
 Everything is written to `failure/evidence/`. Use these files as submission evidence alongside your console screenshots.
 
-| File                                          | Written by | Contents                                          |
-|-----------------------------------------------|------------|---------------------------------------------------|
+| **File**                                      | Written by | Contents                                          |
+| --------------------------------------------- | ---------- | ------------------------------------------------- |
 | **`state.json`**                              | steps 1-6  | Values passed between steps (reset by step 1)     |
 | **`step1_healthy_targets.txt/.json`**         | step1      | Baseline tasks and target health                  |
 | **`step2_stop_task.json`**                    | step2      | Stopped task, survivors, stop time                |

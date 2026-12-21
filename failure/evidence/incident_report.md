@@ -6,8 +6,8 @@ _Generated 2026-12-01T06:11:07+00:00 from the recorded evidence in this folder._
 
 ## **Run details**
 
-| Field                | Value                                                         |
-|----------------------|---------------------------------------------------------------|
+| **Field**            | Value                                                         |
+| -------------------- | ------------------------------------------------------------- |
 | **Date (UTC)**       | 2026-11-28                                                    |
 | **Stack / region**   | `seir-lab02-cobol` / `us-east-1`                              |
 | **ECS service**      | `seir-lab02-cobol-Service-4mesqKK7kTQR`                       |
@@ -26,29 +26,29 @@ At 01:47:51 UTC on 28 November 2026, I deliberately stopped task `5aaa2fcb` (us-
 
 ## **Timeline (UTC)**
 
-| Since stop | Time     | Event                                         |
-|------------|----------|-----------------------------------------------|
-| **-28s**   | 01:47:23 | Healthy baseline recorded (step 1)            |
-| **0s**     | 01:47:51 | stop-task requested (step 2)                  |
-| **3s**     | 01:47:54 | Replacement task created                      |
-| **41s**    | 01:48:32 | Replacement target registered (ECS event)     |
-| **45s**    | 01:48:36 | Replacement task RUNNING                      |
-| **56s**    | 01:48:47 | Replacement target healthy                    |
-| **56s**    | 01:48:47 | Desired 2 / running 2, two healthy targets    |
-| **1m 14s** | 01:49:05 | Post-recovery /ready and /v1/interest checks  |
-| **6m 38s** | 01:54:29 | Stopped task reached STOPPED (after draining) |
+| **Since stop** | Time     | Event                                         |
+| -------------- | -------- | --------------------------------------------- |
+| **-28s**       | 01:47:23 | Healthy baseline recorded (step 1)            |
+| **0s**         | 01:47:51 | stop-task requested (step 2)                  |
+| **3s**         | 01:47:54 | Replacement task created                      |
+| **41s**        | 01:48:32 | Replacement target registered (ECS event)     |
+| **45s**        | 01:48:36 | Replacement task RUNNING                      |
+| **56s**        | 01:48:47 | Replacement target healthy                    |
+| **56s**        | 01:48:47 | Desired 2 / running 2, two healthy targets    |
+| **1m 14s**     | 01:49:05 | Post-recovery /ready and /v1/interest checks  |
+| **6m 38s**     | 01:54:29 | Stopped task reached STOPPED (after draining) |
 
 ---
 
 ## **ECS service events**
 
-| Since stop | Time     | Event                                                                                    |
-|------------|----------|------------------------------------------------------------------------------------------|
-| **3s**     | 01:47:54 | Service has started 1 tasks: (task 848bdf721003438a94f6b66bc37350ae).                    |
-| **12s**    | 01:48:03 | Service (taskSet ecs-svc/7545361887145524484) has begun draining connections on 1 tasks. |
-| **12s**    | 01:48:03 | Service deregistered 1 targets in the target group                                       |
-| **41s**    | 01:48:32 | Service registered 1 targets in the target group                                         |
-| **50s**    | 01:48:41 | Service has reached a steady state.                                                      |
+| **Since stop** | Time     | Event                                                                                    |
+| -------------- | -------- | ---------------------------------------------------------------------------------------- |
+| **3s**         | 01:47:54 | Service has started 1 tasks: (task 848bdf721003438a94f6b66bc37350ae).                    |
+| **12s**        | 01:48:03 | Service (taskSet ecs-svc/7545361887145524484) has begun draining connections on 1 tasks. |
+| **12s**        | 01:48:03 | Service deregistered 1 targets in the target group                                       |
+| **41s**        | 01:48:32 | Service registered 1 targets in the target group                                         |
+| **50s**        | 01:48:41 | Service has reached a steady state.                                                      |
 
 Service name and target-group ARN shortened; the full messages are in `step4_replacement_and_registration.json`.
 
@@ -56,8 +56,8 @@ Service name and target-group ARN shortened; the full messages are in `step4_rep
 
 ## **Stopped task**
 
-| Field                   | Value                                                         |
-|-------------------------|---------------------------------------------------------------|
+| **Field**               | Value                                                         |
+| ----------------------- | ------------------------------------------------------------- |
 | **Task**                | `5aaa2fcba57e4e209d84ed533fb58830`                            |
 | **Stop code**           | `UserInitiated`                                               |
 | **Stopped reason**      | SEIR Lab02 failure exercise: student stopped one service task |
@@ -68,8 +68,8 @@ Service name and target-group ARN shortened; the full messages are in `step4_rep
 
 ## **Evidence files**
 
-| File                                          | Contents                                                |
-|-----------------------------------------------|---------------------------------------------------------|
+| **File**                                      | Contents                                                |
+| --------------------------------------------- | ------------------------------------------------------- |
 | **`step1_healthy_targets.json`**              | Baseline: 2 running tasks, 2 healthy targets            |
 | **`step1_healthy_targets.txt`**               | Same baseline as a readable table                       |
 | **`step2_stop_task.json`**                    | stop-task request, stopped task and survivor            |

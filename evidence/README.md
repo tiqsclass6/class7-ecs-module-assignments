@@ -18,8 +18,8 @@ The commands that produced each file are in [**docs/RUNBOOK.md**](../docs/RUNBOO
 
 ## **Run summary**
 
-| Field                | Value                                                                               |
-|----------------------|-------------------------------------------------------------------------------------|
+| **Field**            | Value                                                                               |
+| -------------------- | ----------------------------------------------------------------------------------- |
 | **Date (UTC)**       | 2026-11-28                                                                          |
 | **Region**           | `us-east-1`                                                                         |
 | **Stack**            | `seir-lab02-cobol`, created 01:29:27 UTC, deleted 03:27:48 UTC                      |
@@ -36,8 +36,8 @@ The commands that produced each file are in [**docs/RUNBOOK.md**](../docs/RUNBOO
 
 ## **Submission checklist**
 
-| #     | README checklist item                            | Evidence                                                                             | Status |
-|-------|--------------------------------------------------|--------------------------------------------------------------------------------------|--------|
+| **#** | README checklist item                            | Evidence                                                                             | Status |
+| ----- | ------------------------------------------------ | ------------------------------------------------------------------------------------ | ------ |
 | **1** | Local Docker and GnuCOBOL app responds           | `01_unit_tests.txt`, `01_local_endpoints.txt`                                        | Done   |
 | **2** | Image present in Amazon ECR                      | `04_ecr.txt`, screenshot 05                                                          | Done   |
 | **3** | ECS desired and running count show 2             | `04_verify.txt`, screenshot 01                                                       | Done   |
@@ -51,8 +51,8 @@ The commands that produced each file are in [**docs/RUNBOOK.md**](../docs/RUNBOO
 
 ## **Key results**
 
-| Check                                        | Expected                        | Result                                                       | Evidence                                       |
-|----------------------------------------------|---------------------------------|--------------------------------------------------------------|------------------------------------------------|
+| **Check**                                    | Expected                        | Result                                                       | Evidence                                       |
+| -------------------------------------------- | ------------------------------- | ------------------------------------------------------------ | ---------------------------------------------- |
 | **Unit tests**                               | All pass                        | 2 tests, `OK`                                                | `01_unit_tests.txt`                            |
 | **Local `/health` and `/ready`**             | `alive`, `ready`                | `{"status": "alive"}`, `{"status": "ready"}`                 | `01_local_endpoints.txt`                       |
 | **Service counts**                           | desired 2, running 2, pending 0 | 2 / 2 / 0                                                    | `04_verify.txt`, screenshot 01                 |
@@ -72,18 +72,18 @@ The commands that produced each file are in [**docs/RUNBOOK.md**](../docs/RUNBOO
 
 All scripted steps passed (`python failure/tests/run_failure_exercise.py`). Times are measured from the `stop-task` request at 01:47:51 UTC.
 
-| Since stop | Event                                                                                 | Evidence             |
-|------------|---------------------------------------------------------------------------------------|----------------------|
-| **-28s**   | Healthy baseline: 2 running tasks, 2 healthy targets                                  | `step1_*`            |
-| **0s**     | `5aaa2fcb...` (us-east-1b, 10.72.12.201) stopped, stop code `UserInitiated`           | `step2_*`, `step3_*` |
-| **3s**     | ECS started replacement task `848bdf72...`                                            | `step4_*.json`       |
-| **12s**    | ECS deregistered the old target; it starts `draining`                                 | `step4_*.json`       |
-| **41s**    | Replacement target registered (10.72.12.164, us-east-1b)                              | `step4_*.json`       |
-| **45s**    | Replacement task `RUNNING`                                                            | `step4_*.json`       |
-| **50s**    | ECS event: service has reached a steady state                                         | `step4_*.json`       |
-| **56s**    | Replacement target `healthy`: desired 2 / running 2 / 2 healthy                       | `step5_*`            |
-| **1m 14s** | `/ready` and `/v1/interest` correct; `/v1/info` 6 / 6 across survivor and replacement | `step6_*.json`       |
-| **6m 38s** | Old task `STOPPED` after draining, container exit code 137                            | `step3_stopped_*`    |
+| **Since stop** | Event                                                                                 | Evidence             |
+| -------------- | ------------------------------------------------------------------------------------- | -------------------- |
+| **-28s**       | Healthy baseline: 2 running tasks, 2 healthy targets                                  | `step1_*`            |
+| **0s**         | `5aaa2fcb...` (us-east-1b, 10.72.12.201) stopped, stop code `UserInitiated`           | `step2_*`, `step3_*` |
+| **3s**         | ECS started replacement task `848bdf72...`                                            | `step4_*.json`       |
+| **12s**        | ECS deregistered the old target; it starts `draining`                                 | `step4_*.json`       |
+| **41s**        | Replacement target registered (10.72.12.164, us-east-1b)                              | `step4_*.json`       |
+| **45s**        | Replacement task `RUNNING`                                                            | `step4_*.json`       |
+| **50s**        | ECS event: service has reached a steady state                                         | `step4_*.json`       |
+| **56s**        | Replacement target `healthy`: desired 2 / running 2 / 2 healthy                       | `step5_*`            |
+| **1m 14s**     | `/ready` and `/v1/interest` correct; `/v1/info` 6 / 6 across survivor and replacement | `step6_*.json`       |
+| **6m 38s**     | Old task `STOPPED` after draining, container exit code 137                            | `step3_stopped_*`    |
 
 The surviving task `7383597e...` (us-east-1a, 10.72.11.148) stayed healthy throughout, so the service ran at half capacity rather than going down. The replacement was first seen `healthy` at 56s, 15 seconds after ECS registered it. Almost all of the recovery time was ECS and Fargate starting the replacement task.
 
@@ -91,8 +91,8 @@ The surviving task `7383597e...` (us-east-1a, 10.72.11.148) stayed healthy throu
 
 ## **Files in `evidence/`**
 
-| File                          | Runbook section | Contents                                                                   |
-|-------------------------------|-----------------|----------------------------------------------------------------------------|
+| **File**                      | Runbook section | Contents                                                                   |
+| ----------------------------- | --------------- | -------------------------------------------------------------------------- |
 | **`01_unit_tests.txt`**       | 1.1             | Adapter validation unit tests                                              |
 | **`01_local_endpoints.txt`**  | 1.3             | Local container: `/health`, `/ready`, interest, loan and transfer          |
 | **`03_deploy.txt`**           | 3.1             | Full `deploy.sh` output: build, ECR push, CloudFormation and stack outputs |
@@ -107,8 +107,8 @@ The surviving task `7383597e...` (us-east-1a, 10.72.11.148) stayed healthy throu
 
 ## **Files in `failure/evidence/`**
 
-| File                                          | Failure step | Contents                                                 |
-|-----------------------------------------------|--------------|----------------------------------------------------------|
+| **File**                                      | Failure step | Contents                                                 |
+| --------------------------------------------- | ------------ | -------------------------------------------------------- |
 | **`incident_report.md`**                      | 7            | Incident report: summary, timeline, events, stopped task |
 | **`step1_healthy_targets.txt/.json`**         | 1            | Healthy baseline before the stop                         |
 | **`step2_stop_task.json`**                    | 2            | `stop-task` request, stopped task and survivor           |

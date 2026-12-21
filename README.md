@@ -2,14 +2,14 @@
 
 > Turn the Lab 01 idea (run COBOL once in an ECS task) into a stateless GnuCOBOL-backed HTTP service. An ECS **service** keeps two Fargate tasks running behind an Application Load Balancer, replaces a task when it fails, and only sends traffic to a task once a readiness check proves the COBOL engine works.
 
-![SEIR Module 3](https://img.shields.io/badge/SEIR-Module%203%20%7C%20Lab%2002-1F6FEB?style=for-the-badge)
-![AWS ECS Fargate](https://img.shields.io/badge/AWS-ECS%20Fargate-FF9900?style=for-the-badge&logo=amazonaws&logoColor=white)
-![CloudFormation](https://img.shields.io/badge/IaC-CloudFormation-FF4F8B?style=for-the-badge&logo=amazonaws&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-linux%2Famd64-2496ED?style=for-the-badge&logo=docker&logoColor=white)
-![GnuCOBOL](https://img.shields.io/badge/GnuCOBOL-HTTP%20service-1F4E79?style=for-the-badge)
-![Python](https://img.shields.io/badge/Python-3%20stdlib-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![Bash](https://img.shields.io/badge/Bash-Git%20Bash%20%2F%20MSYS2-4EAA25?style=for-the-badge&logo=gnubash&logoColor=white)
-![Failure exercise](https://img.shields.io/badge/failure%20exercise-recovered%20in%2056s-2EA043?style=for-the-badge)
+**![SEIR Module 3](https://img.shields.io/badge/SEIR-Module%203%20%7C%20Lab%2002-1F6FEB?style=for-the-badge)**
+**![AWS ECS Fargate](https://img.shields.io/badge/AWS-ECS%20Fargate-FF9900?style=for-the-badge&logo=amazonaws&logoColor=white)**
+**![CloudFormation](https://img.shields.io/badge/IaC-CloudFormation-FF4F8B?style=for-the-badge&logo=amazonaws&logoColor=white)**
+**![Docker](https://img.shields.io/badge/Docker-linux%2Famd64-2496ED?style=for-the-badge&logo=docker&logoColor=white)**
+**![GnuCOBOL](https://img.shields.io/badge/GnuCOBOL-HTTP%20service-1F4E79?style=for-the-badge)**
+**![Python](https://img.shields.io/badge/Python-3%20stdlib-3776AB?style=for-the-badge&logo=python&logoColor=white)**
+**![Bash](https://img.shields.io/badge/Bash-Git%20Bash%20%2F%20MSYS2-4EAA25?style=for-the-badge&logo=gnubash&logoColor=white)**
+**![Failure exercise](https://img.shields.io/badge/failure%20exercise-recovered%20in%2056s-2EA043?style=for-the-badge)**
 
 ---
 
@@ -67,8 +67,8 @@ Each request runs a new `financial` COBOL process through the Python adapter (`a
 
 ### **Status**
 
-| Stage                              | Status | Result                                                                      |
-|------------------------------------|--------|-----------------------------------------------------------------------------|
+| **Stage**                          | Status | Result                                                                      |
+| ---------------------------------- | ------ | --------------------------------------------------------------------------- |
 | **Local unit tests and container** | Done   | 2 unit tests OK; `/ready`, interest, loan and transfer correct locally      |
 | **Deploy (CloudFormation + ECR)**  | Done   | Image `20261128012832`; service desired 2 / running 2                       |
 | **Verify**                         | Done   | 2 healthy targets in 2 AZs; `/v1/info` split 6 / 6 across both tasks        |
@@ -82,8 +82,8 @@ Each request runs a new `financial` COBOL process through the Python adapter (`a
 
 The stack `seir-lab02-cobol` creates 28 resources. Deleting the stack removes all of them.
 
-| Area                | Count  | Resources (logical IDs)                                                                                                                                      |
-|---------------------|--------|--------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **Area**            | Count  | Resources (logical IDs)                                                                                                                                      |
+| ------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **Networking**      | 15     | `VPC`, `InternetGateway`, `IGWAttachment`, 4 subnets (`PublicA`, `PublicB`, `PrivateA`, `PrivateB`), 2 route tables, 2 default routes, 4 subnet associations |
 | **NAT**             | 2      | `NatEip` (Elastic IP), `NatGateway`                                                                                                                          |
 | **Security groups** | 2      | `AlbSg` (port 80 from `AllowedCidr` only), `TaskSg` (port 8080 from `AlbSg` only)                                                                            |
@@ -95,20 +95,16 @@ The stack `seir-lab02-cobol` creates 28 resources. Deleting the stack removes al
 
 ---
 
-## **Lab Requirements**
+## **Requirements**
 
-| Item                        | Used? | Version / notes                                                                                             |
-|-----------------------------|-------|-------------------------------------------------------------------------------------------------------------|
-| **Terraform**               | No    | The infrastructure is **CloudFormation** (`infra/lab02.yaml`), even though the parent folder says Terraform |
-| **AWS Console**             | Yes   | ECS, EC2 (target groups), CloudWatch Logs, ECR and CloudFormation, for evidence screenshots                 |
-| **Python**                  | Yes   | 3.15.2. Adapter, unit tests and failure-exercise scripts use the standard library only                      |
-| **AWS CLI**                 | Yes   | v2 (2.42.7), configured for the lab sandbox account (`aws sts get-caller-identity`)                         |
-| **Jenkins**                 | No    | Not used                                                                                                    |
-| **Git**                     | Yes   | 2.56.0, plus Git Bash / MSYS2 UCRT64 as the shell on Windows                                                |
-| **Docker**                  | Yes   | Docker Desktop 29.9.3 with Linux containers; the image is always built for `linux/amd64`                    |
-| **GCP Console**             | No    | Not used                                                                                                    |
-| **Google SDK (gcloud CLI)** | No    | Not used                                                                                                    |
-| **GnuCOBOL**                | Yes   | Installed only inside the Docker build stage (`cobc -x -free`); nothing to install locally                  |
+| **Item**        | Used? | Version / notes                                                                             |
+| --------------- | ----- | ------------------------------------------------------------------------------------------- |
+| **AWS Console** | Yes   | ECS, EC2 (target groups), CloudWatch Logs, ECR and CloudFormation, for evidence screenshots |
+| **Python**      | Yes   | 3.15.2. Adapter, unit tests and failure-exercise scripts use the standard library only      |
+| **AWS CLI**     | Yes   | v2 (2.42.7), configured for the lab sandbox account (`aws sts get-caller-identity`)         |
+| **Git**         | Yes   | 2.56.0, plus Git Bash / MSYS2 UCRT64 as the shell on Windows                                |
+| **Docker**      | Yes   | Docker Desktop 29.9.3 with Linux containers; the image is always built for `linux/amd64`    |
+| **GnuCOBOL**    | Yes   | Installed only inside the Docker build stage (`cobc -x -free`); nothing to install locally  |
 
 You also need:
 
@@ -203,7 +199,7 @@ Folders are listed first, then files, each in alphabetical order (ignoring case)
 
 ---
 
-## **Steps to Complete This Lab**
+## **Steps Used to Complete This Lab**
 
 The commands below are the short version. [**docs/RUNBOOK.md**](docs/RUNBOOK.md) has every step with the expected output and the evidence file each one saves.
 
@@ -333,8 +329,8 @@ The text evidence and incident report come from the run on **2026-11-28 (UTC)**.
 
 ### **Key results (2026-11-28 run)**
 
-| Check                         | Result                                                               | Evidence                                                      |
-|-------------------------------|----------------------------------------------------------------------|---------------------------------------------------------------|
+| **Check**                     | Result                                                               | Evidence                                                      |
+| ----------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------- |
 | **Unit tests**                | 2 tests, `OK`                                                        | [**01_unit_tests.txt**](evidence/01_unit_tests.txt)           |
 | **Local endpoints**           | `ready`; interest 100.00 / total 1100.00; payment 100.00; `APPROVED` | [**01_local_endpoints.txt**](evidence/01_local_endpoints.txt) |
 | **Service counts**            | desired 2, running 2, pending 0                                      | [**04_verify.txt**](evidence/04_verify.txt)                   |
@@ -348,16 +344,16 @@ The text evidence and incident report come from the run on **2026-11-28 (UTC)**.
 
 ### **Failure exercise timeline (2026-11-28 run)**
 
-| Since stop | Time (UTC) | Event                                                                       |
-|------------|------------|-----------------------------------------------------------------------------|
-| **0s**     | 01:47:51   | Task `5aaa2fcb...` (us-east-1b, 10.72.12.201) stopped, code `UserInitiated` |
-| **3s**     | 01:47:54   | ECS started replacement task `848bdf72...`                                  |
-| **12s**    | 01:48:03   | Old target deregistered and draining                                        |
-| **41s**    | 01:48:32   | Replacement target registered (10.72.12.164, us-east-1b)                    |
-| **45s**    | 01:48:36   | Replacement task `RUNNING`                                                  |
-| **56s**    | 01:48:47   | Replacement healthy: desired 2 / running 2 / 2 healthy targets              |
-| **1m 14s** | 01:49:05   | `/ready` and `/v1/interest` correct through the ALB                         |
-| **6m 38s** | 01:54:29   | Old task `STOPPED` after draining, container exit code 137                  |
+| **Since stop** | Time (UTC) | Event                                                                       |
+| -------------- | ---------- | --------------------------------------------------------------------------- |
+| **0s**         | 01:47:51   | Task `5aaa2fcb...` (us-east-1b, 10.72.12.201) stopped, code `UserInitiated` |
+| **3s**         | 01:47:54   | ECS started replacement task `848bdf72...`                                  |
+| **12s**        | 01:48:03   | Old target deregistered and draining                                        |
+| **41s**        | 01:48:32   | Replacement target registered (10.72.12.164, us-east-1b)                    |
+| **45s**        | 01:48:36   | Replacement task `RUNNING`                                                  |
+| **56s**        | 01:48:47   | Replacement healthy: desired 2 / running 2 / 2 healthy targets              |
+| **1m 14s**     | 01:49:05   | `/ready` and `/v1/interest` correct through the ALB                         |
+| **6m 38s**     | 01:54:29   | Old task `STOPPED` after draining, container exit code 137                  |
 
 The surviving task `7383597e...` in us-east-1a stayed healthy throughout, so the service ran at half capacity rather than going down.
 
@@ -453,7 +449,7 @@ For the 2026-11-28 run, the stack was created at 01:29:27 UTC and deleted at 03:
 
 ## **Lessons Learned**
 
-### **What is relatable to the user/customer?**
+### **a. What is relatable to the user/customer?**
 
 - **Legacy code can be modernized without being rewritten.** The COBOL program is unchanged business logic; a thin adapter turns it into a stateless HTTP service that runs on managed containers.
 - **A service heals itself.** Stopping a task didn't cause an outage. ECS saw 1 running task against a desired count of 2 and replaced it, and the ALB kept serving from the surviving task. Recovery took 56 seconds with no human action, which is the difference between a one-off `run-task` and an ECS service.
@@ -462,7 +458,7 @@ For the 2026-11-28 run, the stack was created at 01:29:27 UTC and deleted at 03:
 
 ---
 
-### **What struggles did I have?**
+### **b. What struggles did I have?**
 
 - **Wrong public IP.** My VPN was on when I first checked my IP, so `ALLOWED_CIDR` held the VPN's exit address and the ALB would have blocked me without it. Fix: VPN off, then `checkip`.
 - **Windows shell differences.** `python3` doesn't exist in my shell (it's `python`), and `tee` failed with "No such file or directory" until I ran `mkdir -p evidence`.
@@ -475,7 +471,7 @@ For the 2026-11-28 run, the stack was created at 01:29:27 UTC and deleted at 03:
 
 ---
 
-### **How did I save money, and were there challenges?**
+### **c. How did I save money, and were there challenges?**
 
 - The NAT gateway and ALB bill by the hour, so I deployed, collected evidence, ran the failure exercise and tore down in one session instead of leaving the stack running.
 - `cleanup.sh` deletes the whole stack plus the ECR repository and its images, so no storage charges linger.
@@ -518,24 +514,10 @@ For the 2026-11-28 run, the stack was created at 01:29:27 UTC and deleted at 03:
 
 ## **Troubleshooting**
 
-### **Commands I used to troubleshoot**
+### **a. What crashed or failed?**
 
-| Purpose                             | Command                                                                                                                             |
-|-------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------|
-| **Find my real public IP**          | `curl -s https://checkip.amazonaws.com`                                                                                             |
-| **Find what holds port 8080**       | `docker ps`, then `docker stop <name>`                                                                                              |
-| **Service counts**                  | `aws ecs describe-services --cluster <cluster> --services <service> --query 'services[0].[desiredCount,runningCount,pendingCount]'` |
-| **Service events**                  | `aws ecs describe-services ... --query 'services[0].events[:10].[createdAt,message]'`                                               |
-| **Why a task stopped**              | `aws ecs describe-tasks --cluster <cluster> --tasks <id> --query 'tasks[0].[stopCode,stoppedReason,containers[0].exitCode]'`        |
-| **Target health**                   | `aws elbv2 describe-target-health --target-group-arn <arn>`                                                                         |
-| **Adapter logs**                    | `aws logs tail <log-group> --since 30m --filter-pattern '?interest ?loan ?transfer ?info'`                                          |
-| **Stack errors**                    | `aws cloudformation describe-stack-events --stack-name seir-lab02-cobol`                                                            |
-| **Windows line endings in scripts** | `sed -i 's/\r$//' scripts/*.sh`                                                                                                     |
-
-### **What crashed or failed?**
-
-| Symptom                                                         | Cause and fix                                                                             |
-|-----------------------------------------------------------------|-------------------------------------------------------------------------------------------|
+| **Symptom**                                                     | Cause and fix                                                                             |
+| --------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
 | **`Bind for 127.0.0.1:8080 failed: port is already allocated`** | An older lab container held the port; `docker stop` it and re-run                         |
 | **`tee: evidence/...: No such file or directory`**              | `evidence/` didn't exist; `mkdir -p evidence` and re-run                                  |
 | **`ModuleNotFoundError: No module named 'app'`**                | Test run directly from its folder; the test now adds the repository root to `sys.path`    |
@@ -547,7 +529,7 @@ For the 2026-11-28 run, the stack was created at 01:29:27 UTC and deleted at 03:
 | **Browser cannot reach the ALB**                                | Your current public IP doesn't match `ALLOWED_CIDR` (VPN?); use HTTP port 80              |
 | **Stack deletion blocked**                                      | ECS service and ENI removal take time; inspect the CloudFormation events                  |
 
-### **Misconfiguration and version differences**
+### **b. Misconfiguration and version differences**
 
 - **Terraform vs CloudFormation:** the parent folder is named `Terraform`, but this lab is CloudFormation only. There are no `.tf` files or Terraform provider versions involved.
 - **`python` vs `python3`:** on Windows (Git Bash / MSYS2) the interpreter is `python`; the main lab instructions say `python3`.
@@ -555,20 +537,34 @@ For the 2026-11-28 run, the stack was created at 01:29:27 UTC and deleted at 03:
 - **Untagged ECR entries:** Docker Desktop pushes an image index plus the image and a build attestation, so ECR shows two untagged rows beside the tag. That's normal.
 - **AWS CLI `--output table`:** a `--query` that mixes a list and a single value fails in table output; split it into separate queries.
 
+### **c. Commands I used to troubleshoot**
+
+| **Purpose**                         | Command                                                                                                                             |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| **Find my real public IP**          | `curl -s https://checkip.amazonaws.com`                                                                                             |
+| **Find what holds port 8080**       | `docker ps`, then `docker stop <name>`                                                                                              |
+| **Service counts**                  | `aws ecs describe-services --cluster <cluster> --services <service> --query 'services[0].[desiredCount,runningCount,pendingCount]'` |
+| **Service events**                  | `aws ecs describe-services ... --query 'services[0].events[:10].[createdAt,message]'`                                               |
+| **Why a task stopped**              | `aws ecs describe-tasks --cluster <cluster> --tasks <id> --query 'tasks[0].[stopCode,stoppedReason,containers[0].exitCode]'`        |
+| **Target health**                   | `aws elbv2 describe-target-health --target-group-arn <arn>`                                                                         |
+| **Adapter logs**                    | `aws logs tail <log-group> --since 30m --filter-pattern '?interest ?loan ?transfer ?info'`                                          |
+| **Stack errors**                    | `aws cloudformation describe-stack-events --stack-name seir-lab02-cobol`                                                            |
+| **Windows line endings in scripts** | `sed -i 's/\r$//' scripts/*.sh`                                                                                                     |
+
 ---
 
 ## **Author and Contributors**
 
-| Field              | Value                                                  |
-|--------------------|--------------------------------------------------------|
+| **Role**           | **Name**                                               |
+| ------------------ | ------------------------------------------------------ |
 | **Author**         | T.I.Q.S.                                               |
 | **Group Leader**   | John Sweeney                                           |
 | **Group Name**     | JerMutants - Brotherhood of the Wolfpack               |
 | **Cloud Platform** | AWS                                                    |
-| **Lab**            | Lab 02                                                 |
+| **Lab**            | Module 3 / Lab 02                                      |
 | **Project**        | COBOL as an Always-On Financial Service on ECS Fargate |
 | **Version**        | 1.0                                                    |
-| **Last Updated**   | November 30, 2026                                      |
+| **Last Updated**   | December 20, 2026                                      |
 
 **Contributors:**
 
