@@ -1,0 +1,41 @@
+Stack: seir-lab02-cobol | Cluster: seir-lab02-cobol-Cluster-lh4PlEqy7sZY | Service: seir-lab02-cobol-Service-NJp60Ok1POLY
+{
+    "status": "ACTIVE",
+    "desired": 2,
+    "running": 2,
+    "pending": 0,
+    "deployments": [
+        {
+            "status": "PRIMARY",
+            "rollout": "COMPLETED"
+        }
+    ]
+}
+Target group health:
+---------------------------------------
+|        DescribeTargetHealth         |
++--------+-----------+----------------+
+| reason |  status   |    target      |
++--------+-----------+----------------+
+|  None  |  healthy  |  10.72.10.250  |
+|  None  |  healthy  |  10.72.11.185  |
++--------+-----------+----------------+
+PASS: desired=2, running=2, 2 healthy IP targets
+Checking /health and /ready
+{"status":"healthy"}
+{"status":"ready"}
+{"hostname":"ip-10-72-10-250.ec2.internal","version":"gate02"}
+{"interest":"100.00","total":"1100.00","currency":"USD","method":"simple"}
+{"monthly_payment":"100.00","currency":"USD"}
+{"decision":"APPROVED","posted":false}
+Running task network placement:
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+|                                                                      DescribeTasks                                                                      |
++---------+---------------------------+-------------------------------------------------------------------------------------------------------------------+
+| status  |          subnet           |                                                       task                                                        |
++---------+---------------------------+-------------------------------------------------------------------------------------------------------------------+
+|  RUNNING|  subnet-0bd433e16003ee191 |  arn:aws:ecs:us-east-1:[REDACTED_ACCOUNT_ID]:task/seir-lab02-cobol-Cluster-lh4PlEqy7sZY/7830bf56b75447fdbf8e9f8218e9a7cd   |
+|  RUNNING|  subnet-01bc601f69b08aa37 |  arn:aws:ecs:us-east-1:[REDACTED_ACCOUNT_ID]:task/seir-lab02-cobol-Cluster-lh4PlEqy7sZY/8b8de141b3054f5c89c0a21df12f2f07   |
++---------+---------------------------+-------------------------------------------------------------------------------------------------------------------+
+CloudWatch log group: seir-lab02-cobol-LogGroup-CJJky7l0tuGY
+Collect screenshots for ECS service, healthy targets, task placement, ECR image and logs.

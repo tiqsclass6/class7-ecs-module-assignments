@@ -1,0 +1,34 @@
+{
+    "logStreams": [
+        {
+            "logStreamName": "ecs/cobol-api/e3cc2b2eb8a7401c8afc8e434453b9a3",
+            "creationTime": 1796606805423,
+            "firstEventTimestamp": 1796606813012,
+            "lastEventTimestamp": 1796606813014,
+            "lastIngestionTime": 1796606815276,
+            "uploadSequenceToken": "49039859695808519750305232106385457553509113933843461741",
+            "arn": "arn:aws:logs:us-east-1:[REDACTED_ACCOUNT_ID]:log-group:seir-lab02-cobol-LogGroup-CJJky7l0tuGY:log-stream:ecs/cobol-api/e3cc2b2eb8a7401c8afc8e434453b9a3",
+            "storedBytes": 0
+        },
+        {
+            "logStreamName": "ecs/cobol-api/8b8de141b3054f5c89c0a21df12f2f07",
+            "creationTime": 1796606517275,
+            "firstEventTimestamp": 1796606586170,
+            "lastEventTimestamp": 1796606586172,
+            "lastIngestionTime": 1796606592114,
+            "uploadSequenceToken": "49039859695808223117127236752989429316423250287776823035",
+            "arn": "arn:aws:logs:us-east-1:[REDACTED_ACCOUNT_ID]:log-group:seir-lab02-cobol-LogGroup-CJJky7l0tuGY:log-stream:ecs/cobol-api/8b8de141b3054f5c89c0a21df12f2f07",
+            "storedBytes": 0
+        },
+        {
+            "logStreamName": "ecs/cobol-api/7830bf56b75447fdbf8e9f8218e9a7cd",
+            "creationTime": 1796606494429,
+            "firstEventTimestamp": 1796606559765,
+            "lastEventTimestamp": 1796606559767,
+            "lastIngestionTime": 1796606561900,
+            "uploadSequenceToken": "49039859695808182955832572107541245692629986831053944498",
+            "arn": "arn:aws:logs:us-east-1:[REDACTED_ACCOUNT_ID]:log-group:seir-lab02-cobol-LogGroup-CJJky7l0tuGY:log-stream:ecs/cobol-api/7830bf56b75447fdbf8e9f8218e9a7cd",
+            "storedBytes": 0
+        }
+    ]
+}

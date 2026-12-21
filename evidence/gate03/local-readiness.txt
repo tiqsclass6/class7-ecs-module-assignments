@@ -1,0 +1,23 @@
+Building seir-cobol-lab02:gate03-readiness from ~/Documents/TheoWAF/class7/AWS/Terraform/module3-ecs-labs/seir_lab02_gate02
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/lnin0r4hu24bfje2mhngi1vr1
+Waiting for FastAPI on http://127.0.0.1:8099 ...
+/health -> HTTP 200 (expected 200: the web process is alive)
+/ready  -> HTTP 503 (expected 503: the COBOL dependency is broken)
+PASS: an ALB health check on /ready would mark this target unhealthy; /health alone would not.

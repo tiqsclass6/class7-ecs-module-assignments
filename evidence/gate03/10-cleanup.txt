@@ -1,0 +1,19 @@
+cleanup started 2026-12-07T01:30:12Z
+DELETE stack=seir-lab02-cobol region=us-east-1 repo=seir-lab02-cobol
+Deleted lab stack and dedicated ECR repository. Confirm in AWS Console and billing dashboard.
+exit=0
+cleanup finished 2026-12-07T01:39:59Z
+
+=== Post-cleanup verification (us-east-1) ===
+Stack:
+
+aws: [ERROR]: An error occurred (ValidationError) when calling the DescribeStacks operation: Stack with id seir-lab02-cobol does not exist
+ECR repo:
+
+aws: [ERROR]: An error occurred (RepositoryNotFoundException) when calling the DescribeRepositories operation: The repository with name 'seir-lab02-cobol' does not exist in the registry with id '[REDACTED_ACCOUNT_ID]'
+ECS clusters:
+Lab VPC:
+NAT gateways:
+Elastic IPs:
+Load balancers:
+Log groups:

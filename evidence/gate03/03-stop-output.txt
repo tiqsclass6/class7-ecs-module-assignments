@@ -1,0 +1,5 @@
+Pre-stop checks passed.
+Stopping ONE task: arn:aws:ecs:us-east-1:[REDACTED_ACCOUNT_ID]:task/seir-lab02-cobol-Cluster-lh4PlEqy7sZY/7830bf56b75447fdbf8e9f8218e9a7cd
+stop-task issued once; response saved to evidence/gate03/stop-20261207T012559Z.json
+Do NOT stop another task. NEXT: bash scripts/gate03_observe.sh
+stop issued at 2026-12-07T01:26:02Z

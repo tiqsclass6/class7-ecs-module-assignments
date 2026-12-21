@@ -1,0 +1,170 @@
+{
+    "Account": "[REDACTED_ACCOUNT_ID]",
+    "Arn": "arn:aws:iam::[REDACTED_ACCOUNT_ID]:user/[REDACTED_IAM_USER]"
+}
+Created dedicated immutable lab repository.
+Login Succeeded
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 768B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.12-slim-bookworm
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 244B done
+#4 DONE 0.0s
+
+#5 [builder 1/5] FROM docker.io/library/python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64
+#5 resolve docker.io/library/python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64 0.0s done
+#5 DONE 0.0s
+
+#6 [stage-1 5/7] RUN pip install --no-cache-dir -r requirements.txt
+#6 CACHED
+
+#7 [stage-1 3/7] WORKDIR /app
+#7 CACHED
+
+#8 [builder 5/5] RUN cobc -x -free -o /build/finance /build/finance.cbl
+#8 CACHED
+
+#9 [stage-1 6/7] COPY --from=builder /build/finance /usr/local/bin/finance
+#9 CACHED
+
+#10 [builder 3/5] WORKDIR /build
+#10 CACHED
+
+#11 [stage-1 2/7] RUN apt-get update && apt-get install -y --no-install-recommends libcob4 && rm -rf /var/lib/apt/lists/* && useradd -r -u 10001 appuser
+#11 CACHED
+
+#12 [builder 2/5] RUN apt-get update && apt-get install -y --no-install-recommends gnucobol && rm -rf /var/lib/apt/lists/*
+#12 CACHED
+
+#13 [builder 4/5] COPY cobol/finance.cbl ./finance.cbl
+#13 CACHED
+
+#14 [stage-1 4/7] COPY requirements.txt ./requirements.txt
+#14 CACHED
+
+#15 [stage-1 7/7] COPY app ./app
+#15 CACHED
+
+#16 exporting to image
+#16 exporting layers done
+#16 exporting manifest sha256:bf616f468562e1ccba18768a5d17224c92da697dccd08822ca4afeb8c51169ad done
+#16 exporting config sha256:867f7e97bd2f6431cb4f3af506d0b433eacfbe8866049b252a4e0537b0ec31bc done
+#16 exporting attestation manifest sha256:c3f781525b9fbbfce452236015313decc1064b738dbfca16e7d215de1488df41 0.0s done
+#16 exporting manifest list sha256:33621aa8c466908cca6a90a11b59443cf5a3879882c7bbee8cf03d81c84f7faa
+#16 exporting manifest list sha256:33621aa8c466908cca6a90a11b59443cf5a3879882c7bbee8cf03d81c84f7faa 0.0s done
+#16 naming to [REDACTED_ACCOUNT_ID].dkr.ecr.us-east-1.amazonaws.com/seir-lab02-cobol:gate02-20261207T011801Z done
+#16 unpacking to [REDACTED_ACCOUNT_ID].dkr.ecr.us-east-1.amazonaws.com/seir-lab02-cobol:gate02-20261207T011801Z done
+#16 DONE 0.1s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/ctcofkg1htto0z1i5monckawp
+The push refers to repository [[REDACTED_ACCOUNT_ID].dkr.ecr.us-east-1.amazonaws.com/seir-lab02-cobol]
+b1dd3d113aab: Waiting
+99fbc24b92e0: Waiting
+44136fa355b3: Waiting
+38f2d47d8c02: Waiting
+38f2d47d8c02: Waiting
+b1dd3d113aab: Waiting
+99fbc24b92e0: Waiting
+44136fa355b3: Waiting
+38f2d47d8c02: Waiting
+b1dd3d113aab: Waiting
+99fbc24b92e0: Waiting
+44136fa355b3: Waiting
+38f2d47d8c02: Waiting
+b1dd3d113aab: Waiting
+99fbc24b92e0: Waiting
+44136fa355b3: Waiting
+38f2d47d8c02: Waiting
+b1dd3d113aab: Waiting
+99fbc24b92e0: Waiting
+44136fa355b3: Waiting
+b1dd3d113aab: Waiting
+44136fa355b3: Pushed
+35c1cb66845b: Waiting
+700042941e8d: Waiting
+80af0ebff61d: Waiting
+99fbc24b92e0: Pushed
+35c1cb66845b: Waiting
+700042941e8d: Waiting
+80af0ebff61d: Waiting
+700042941e8d: Waiting
+80af0ebff61d: Waiting
+700042941e8d: Pushed
+be1bb360e719: Waiting
+be1bb360e719: Waiting
+be1bb360e719: Waiting
+be1bb360e719: Waiting
+38f2d47d8c02: Pushed
+be1bb360e719: Waiting
+498a3bed8a6e: Waiting
+498a3bed8a6e: Waiting
+498a3bed8a6e: Waiting
+498a3bed8a6e: Waiting
+498a3bed8a6e: Waiting
+498a3bed8a6e: Waiting
+498a3bed8a6e: Waiting
+1fea696a50b6: Waiting
+be1bb360e719: Pushed
+1fea696a50b6: Waiting
+1fea696a50b6: Waiting
+1fea696a50b6: Waiting
+1fea696a50b6: Waiting
+1fea696a50b6: Waiting
+1fea696a50b6: Waiting
+498a3bed8a6e: Pushed
+1fea696a50b6: Waiting
+a172c1200aef: Waiting
+a172c1200aef: Waiting
+a172c1200aef: Waiting
+a172c1200aef: Waiting
+a172c1200aef: Waiting
+a172c1200aef: Waiting
+a172c1200aef: Waiting
+a172c1200aef: Waiting
+a172c1200aef: Waiting
+a172c1200aef: Waiting
+a172c1200aef: Pushed
+bcfd73d2dd27: Waiting
+b1dd3d113aab: Pushed
+bcfd73d2dd27: Waiting
+bcfd73d2dd27: Waiting
+35c1cb66845b: Pushed
+bcfd73d2dd27: Waiting
+bcfd73d2dd27: Waiting
+bcfd73d2dd27: Pushed
+1fea696a50b6: Pushed
+80af0ebff61d: Pushed
+gate02-20261207T011801Z: digest: sha256:33621aa8c466908cca6a90a11b59443cf5a3879882c7bbee8cf03d81c84f7faa size: 856
+Deploying image: [REDACTED_ACCOUNT_ID].dkr.ecr.us-east-1.amazonaws.com/seir-lab02-cobol@sha256:33621aa8c466908cca6a90a11b59443cf5a3879882c7bbee8cf03d81c84f7faa
+
+Waiting for changeset to be created..
+Waiting for stack create/update to complete
+Successfully created/updated stack - seir-lab02-cobol
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+|                                                                                            DescribeStacks                                                                                             |
++----------------------------------------------------------------------+-----------------+--------------------------------------------------------------------------------------------------------------+
+|                              Description                             |    OutputKey    |                                                 OutputValue                                                  |
++----------------------------------------------------------------------+-----------------+--------------------------------------------------------------------------------------------------------------+
+|                                                                      |  TargetGroupArn |  arn:aws:elasticloadbalancing:us-east-1:[REDACTED_ACCOUNT_ID]:targetgroup/seir-l-Targe-GVAVSWGHY3PC/6d4455ec6cbd3dad  |
+|                                                                      |  PrivateSubnetA |  subnet-01bc601f69b08aa37                                                                                    |
+|  Accessible only from AllowedCidr; HTTP only and synthetic data only |  AlbUrl         |  http://seir-l-LoadB-5L314He5gGpX-1705983156.us-east-1.elb.amazonaws.com                                     |
+|                                                                      |  PrivateSubnetB |  subnet-0bd433e16003ee191                                                                                    |
+|                                                                      |  VpcId          |  vpc-0c8020e8cea6726cd                                                                                       |
+|                                                                      |  ServiceName    |  seir-lab02-cobol-Service-NJp60Ok1POLY                                                                       |
+|                                                                      |  ClusterName    |  seir-lab02-cobol-Cluster-lh4PlEqy7sZY                                                                       |
+|                                                                      |  LogGroupName   |  seir-lab02-cobol-LogGroup-CJJky7l0tuGY                                                                      |
++----------------------------------------------------------------------+-----------------+--------------------------------------------------------------------------------------------------------------+
+Deployment requested. Do not assume stack success implies healthy containers.
+NEXT: bash scripts/verify.sh
+CLEANUP: ACK_DELETE=yes bash scripts/cleanup.sh
+ECR REPOSITORY: seir-lab02-cobol (cleanup deletes the entire repository)

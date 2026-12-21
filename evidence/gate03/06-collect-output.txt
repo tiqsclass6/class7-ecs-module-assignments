@@ -1,0 +1,3 @@
+Diagnostics saved to evidence/gate03/collect-20261207T012751Z
+Read application logs with:
+  aws logs tail "seir-lab02-cobol-LogGroup-CJJky7l0tuGY" --since 30m --region "us-east-1"

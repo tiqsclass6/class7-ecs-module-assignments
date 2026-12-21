@@ -1,0 +1,7 @@
+Baseline evidence directory: evidence/gate03/baseline-20261207T012442Z (read-only AWS calls)
+desired=2 running=2 pending=0
+ALB targets: 2 total, 2 healthy
+RUNNING task: ...9f8218e9a7cd  (arn:aws:ecs:us-east-1:[REDACTED_ACCOUNT_ID]:task/seir-lab02-cobol-Cluster-lh4PlEqy7sZY/7830bf56b75447fdbf8e9f8218e9a7cd)
+RUNNING task: ...a21df12f2f07  (arn:aws:ecs:us-east-1:[REDACTED_ACCOUNT_ID]:task/seir-lab02-cobol-Cluster-lh4PlEqy7sZY/8b8de141b3054f5c89c0a21df12f2f07)
+BASELINE PASS
+Keep this directory. gate03_compare.sh needs: export BASELINE_TASKS_FILE='evidence/gate03/baseline-20261207T012442Z/task-arns.json'

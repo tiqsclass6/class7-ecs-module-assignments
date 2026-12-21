@@ -1,0 +1,18 @@
+Polling up to 48 times every 10s. Timeline: evidence/gate03/observe-20261207T012612Z/timeline.csv
+2026-12-07T01:26:16Z,2,1,0,2,2,healthy+healthy
+2026-12-07T01:26:31Z,2,1,1,2,1,draining+healthy
+2026-12-07T01:26:46Z,2,1,1,2,1,draining+healthy
+2026-12-07T01:27:01Z,2,1,1,2,1,draining+healthy
+2026-12-07T01:27:16Z,2,1,1,3,2,draining+healthy+healthy
+2026-12-07T01:27:30Z,2,2,0,3,2,draining+healthy+healthy
+Counts recovered; waiting for ECS service stability (CLI waiter may take several minutes)...
+Service stable. Running smoke tests against the ALB:
+Checking /health and /ready
+{"status":"healthy"}
+{"status":"ready"}
+{"hostname":"ip-10-72-11-128.ec2.internal","version":"gate02"}
+{"interest":"100.00","total":"1100.00","currency":"USD","method":"simple"}
+{"monthly_payment":"100.00","currency":"USD"}
+{"decision":"APPROVED","posted":false}
+RECOVERY CONFIRMED. Evidence: evidence/gate03/observe-20261207T012612Z
+NEXT: export BASELINE_TASKS_FILE='evidence/gate03/baseline-.../task-arns.json' and run bash scripts/gate03_compare.sh

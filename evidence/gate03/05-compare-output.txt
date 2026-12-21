@@ -1,0 +1,4 @@
+RETAINED : ...a21df12f2f07  (arn:aws:ecs:us-east-1:[REDACTED_ACCOUNT_ID]:task/seir-lab02-cobol-Cluster-lh4PlEqy7sZY/8b8de141b3054f5c89c0a21df12f2f07)
+STOPPED  : ...9f8218e9a7cd  (arn:aws:ecs:us-east-1:[REDACTED_ACCOUNT_ID]:task/seir-lab02-cobol-Cluster-lh4PlEqy7sZY/7830bf56b75447fdbf8e9f8218e9a7cd)
+NEW      : ...8e434453b9a3  (arn:aws:ecs:us-east-1:[REDACTED_ACCOUNT_ID]:task/seir-lab02-cobol-Cluster-lh4PlEqy7sZY/e3cc2b2eb8a7401c8afc8e434453b9a3)
+PASS: exactly one task was replaced and one survived.

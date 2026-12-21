@@ -1,0 +1,128 @@
+{
+    "services": [
+        {
+            "serviceArn": "arn:aws:ecs:us-east-1:[REDACTED_ACCOUNT_ID]:service/seir-lab02-cobol-Cluster-lh4PlEqy7sZY/seir-lab02-cobol-Service-NJp60Ok1POLY",
+            "serviceName": "seir-lab02-cobol-Service-NJp60Ok1POLY",
+            "clusterArn": "arn:aws:ecs:us-east-1:[REDACTED_ACCOUNT_ID]:cluster/seir-lab02-cobol-Cluster-lh4PlEqy7sZY",
+            "loadBalancers": [
+                {
+                    "targetGroupArn": "arn:aws:elasticloadbalancing:us-east-1:[REDACTED_ACCOUNT_ID]:targetgroup/seir-l-Targe-GVAVSWGHY3PC/6d4455ec6cbd3dad",
+                    "containerName": "cobol-api",
+                    "containerPort": 8080
+                }
+            ],
+            "serviceRegistries": [],
+            "status": "ACTIVE",
+            "desiredCount": 2,
+            "runningCount": 2,
+            "pendingCount": 0,
+            "launchType": "FARGATE",
+            "platformVersion": "LATEST",
+            "platformFamily": "Linux",
+            "taskDefinition": "arn:aws:ecs:us-east-1:[REDACTED_ACCOUNT_ID]:task-definition/seir-m3-lab02:2",
+            "deploymentConfiguration": {
+                "deploymentCircuitBreaker": {
+                    "enable": true,
+                    "rollback": true,
+                    "resetOnHealthyTask": true,
+                    "thresholdConfiguration": {
+                        "type": "BOUNDED_PERCENT",
+                        "value": 50
+                    }
+                },
+                "maximumPercent": 200,
+                "minimumHealthyPercent": 50,
+                "strategy": "ROLLING",
+                "bakeTimeInMinutes": 0
+            },
+            "deployments": [
+                {
+                    "id": "ecs-svc/4014908351828771430",
+                    "status": "PRIMARY",
+                    "taskDefinition": "arn:aws:ecs:us-east-1:[REDACTED_ACCOUNT_ID]:task-definition/seir-m3-lab02:2",
+                    "desiredCount": 2,
+                    "pendingCount": 0,
+                    "runningCount": 2,
+                    "failedTasks": 0,
+                    "createdAt": "2026-12-06T17:20:57.882000-08:00",
+                    "updatedAt": "2026-12-06T17:24:11.706000-08:00",
+                    "launchType": "FARGATE",
+                    "platformVersion": "1.4.0",
+                    "platformFamily": "Linux",
+                    "networkConfiguration": {
+                        "awsvpcConfiguration": {
+                            "subnets": [
+                                "subnet-0bd433e16003ee191",
+                                "subnet-01bc601f69b08aa37"
+                            ],
+                            "securityGroups": [
+                                "sg-0a91b5f1106e49b16"
+                            ],
+                            "assignPublicIp": "DISABLED"
+                        }
+                    },
+                    "rolloutState": "COMPLETED",
+                    "rolloutStateReason": "ECS deployment ecs-svc/4014908351828771430 completed."
+                }
+            ],
+            "roleArn": "arn:aws:iam::[REDACTED_ACCOUNT_ID]:role/aws-service-role/ecs.amazonaws.com/AWSServiceRoleForECS",
+            "events": [
+                {
+                    "id": "d378a434-3550-407f-8325-81845a4b3ed5",
+                    "createdAt": "2026-12-06T17:23:25.795000-08:00",
+                    "message": "(service seir-lab02-cobol-Service-NJp60Ok1POLY) has reached a steady state."
+                },
+                {
+                    "id": "d71b8259-4945-4a90-8707-993011cea453",
+                    "createdAt": "2026-12-06T17:23:25.794000-08:00",
+                    "message": "(service seir-lab02-cobol-Service-NJp60Ok1POLY) (deployment ecs-svc/4014908351828771430) deployment completed."
+                },
+                {
+                    "id": "567556ea-cf80-4a22-bacf-6d5aea4c4e83",
+                    "createdAt": "2026-12-06T17:22:46.189000-08:00",
+                    "message": "(service seir-lab02-cobol-Service-NJp60Ok1POLY) registered 1 targets in (target-group arn:aws:elasticloadbalancing:us-east-1:[REDACTED_ACCOUNT_ID]:targetgroup/seir-l-Targe-GVAVSWGHY3PC/6d4455ec6cbd3dad)"
+                },
+                {
+                    "id": "7fdb1ffe-1ba4-40c1-ae77-283be1156610",
+                    "createdAt": "2026-12-06T17:21:14.660000-08:00",
+                    "message": "(service seir-lab02-cobol-Service-NJp60Ok1POLY) has started 2 tasks: (task 7830bf56b75447fdbf8e9f8218e9a7cd) (task 8b8de141b3054f5c89c0a21df12f2f07)."
+                }
+            ],
+            "createdAt": "2026-12-06T17:20:57.882000-08:00",
+            "currentServiceRevisions": [
+                {
+                    "arn": "arn:aws:ecs:us-east-1:[REDACTED_ACCOUNT_ID]:service-revision/seir-lab02-cobol-Cluster-lh4PlEqy7sZY/seir-lab02-cobol-Service-NJp60Ok1POLY/4014908351828771430",
+                    "requestedTaskCount": 2,
+                    "runningTaskCount": 2,
+                    "pendingTaskCount": 0
+                }
+            ],
+            "placementConstraints": [],
+            "placementStrategy": [],
+            "networkConfiguration": {
+                "awsvpcConfiguration": {
+                    "subnets": [
+                        "subnet-0bd433e16003ee191",
+                        "subnet-01bc601f69b08aa37"
+                    ],
+                    "securityGroups": [
+                        "sg-0a91b5f1106e49b16"
+                    ],
+                    "assignPublicIp": "DISABLED"
+                }
+            },
+            "healthCheckGracePeriodSeconds": 60,
+            "schedulingStrategy": "REPLICA",
+            "deploymentController": {
+                "type": "ECS"
+            },
+            "createdBy": "arn:aws:iam::[REDACTED_ACCOUNT_ID]:user/[REDACTED_IAM_USER]",
+            "enableECSManagedTags": false,
+            "propagateTags": "NONE",
+            "enableExecuteCommand": false,
+            "availabilityZoneRebalancing": "ENABLED",
+            "resourceManagementType": "CUSTOMER"
+        }
+    ],
+    "failures": []
+}

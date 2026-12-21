@@ -1,0 +1,188 @@
+2026-12-07T01:22:39 INFO:     Started server process [1]
+2026-12-07T01:22:39 INFO:     Waiting for application startup.
+2026-12-07T01:22:39 INFO:     Application startup complete.
+2026-12-07T01:22:39 INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
+2026-12-07T01:22:46 {"event": "http_request", "request_id": "52c359e2-3b52-428d-9e19-918ba4ea741a", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 32.72}
+2026-12-07T01:22:46 INFO:     10.72.1.144:27226 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:23:06 INFO:     Started server process [1]
+2026-12-07T01:23:06 INFO:     Waiting for application startup.
+2026-12-07T01:23:06 INFO:     Application startup complete.
+2026-12-07T01:23:06 INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
+2026-12-07T01:23:06 {"event": "http_request", "request_id": "d0308865-a003-4e73-8330-cb85c9166ef7", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 10.47}
+2026-12-07T01:23:06 INFO:     10.72.1.144:50038 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:23:17 {"event": "http_request", "request_id": "35c0966d-194a-459f-adfb-f6dea9b0ebbf", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 35.34}
+2026-12-07T01:23:17 INFO:     10.72.1.144:26318 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:23:26 {"event": "http_request", "request_id": "5d274043-e184-495b-a36b-d537dadf6ffa", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 4.87}
+2026-12-07T01:23:26 INFO:     10.72.1.144:23054 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:23:36 {"event": "http_request", "request_id": "14ce8228-9320-4bde-9bbd-098598d58348", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 10.17}
+2026-12-07T01:23:36 INFO:     10.72.1.144:53206 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:23:46 {"event": "http_request", "request_id": "06f0a9c8-1166-46c9-9b3d-1f75704628eb", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 4.99}
+2026-12-07T01:23:46 INFO:     10.72.1.144:19826 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:23:51 {"event": "http_request", "request_id": "f7748961-a28d-4ae1-be84-51f02416bd48", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 4.69}
+2026-12-07T01:23:51 INFO:     10.72.0.176:34408 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:23:51 {"event": "http_request", "request_id": "92217641-51f9-4e07-91cc-32d618034be6", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 4.77}
+2026-12-07T01:23:51 INFO:     10.72.0.176:2488 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:23:56 {"event": "http_request", "request_id": "33ec28b6-bd61-423f-b060-ce0245ecebbc", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 4.78}
+2026-12-07T01:23:56 INFO:     10.72.1.144:17022 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:24:06 {"event": "http_request", "request_id": "113fe74d-7a89-4028-ac17-a7d2d0088b63", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 4.94}
+2026-12-07T01:24:06 INFO:     10.72.1.144:39958 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:24:11 {"event": "http_request", "request_id": "5967724c-6819-4291-a000-3313bd0593c8", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 4.93}
+2026-12-07T01:24:11 INFO:     10.72.0.176:50604 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:24:11 {"event": "http_request", "request_id": "79cddf41-6cd4-43c3-b172-4dd7f8275c4c", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 4.92}
+2026-12-07T01:24:11 INFO:     10.72.0.176:23044 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:24:16 {"event": "http_request", "request_id": "b9ad245d-8e4b-4d6f-b59f-9b423c28d703", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 4.87}
+2026-12-07T01:24:16 INFO:     10.72.1.144:10334 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:24:21 {"event": "http_request", "request_id": "75e025a0-afca-448c-9183-cf005939adaa", "path": "/health", "method": "GET", "status": 200, "duration_ms": 0.94}
+2026-12-07T01:24:21 INFO:     10.72.1.144:10350 - "GET /health HTTP/1.1" 200 OK
+2026-12-07T01:24:22 {"event": "http_request", "request_id": "0f5526f2-0107-4345-a884-c3644fab1b7b", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 4.7}
+2026-12-07T01:24:22 INFO:     10.72.1.144:12114 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:24:22 {"event": "http_request", "request_id": "8bfd41eb-8fec-4a66-9a8a-d894855823df", "path": "/v1/info", "method": "GET", "status": 200, "duration_ms": 0.83}
+2026-12-07T01:24:22 INFO:     10.72.1.144:10350 - "GET /v1/info HTTP/1.1" 200 OK
+2026-12-07T01:24:22 {"event": "http_request", "request_id": "941034de-9ae1-4546-bd1a-aed1271a5c65", "path": "/v1/interest", "method": "POST", "status": 200, "duration_ms": 6.22}
+2026-12-07T01:24:22 INFO:     10.72.1.144:12114 - "POST /v1/interest HTTP/1.1" 200 OK
+2026-12-07T01:24:22 {"event": "http_request", "request_id": "0edfc8fe-0a8a-49a7-980b-656b0553cff3", "path": "/v1/loan-payment", "method": "POST", "status": 200, "duration_ms": 6.53}
+2026-12-07T01:24:22 INFO:     10.72.1.144:12116 - "POST /v1/loan-payment HTTP/1.1" 200 OK
+2026-12-07T01:24:23 {"event": "http_request", "request_id": "85959d3a-39ad-4ce3-a5a2-ffdeb3fd336f", "path": "/v1/transfer/validate", "method": "POST", "status": 200, "duration_ms": 6.77}
+2026-12-07T01:24:23 INFO:     10.72.1.144:10350 - "POST /v1/transfer/validate HTTP/1.1" 200 OK
+2026-12-07T01:24:26 {"event": "http_request", "request_id": "487249e1-9475-494b-8e1e-85c40b35b37a", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 5.04}
+2026-12-07T01:24:26 INFO:     10.72.1.144:59184 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:24:31 {"event": "http_request", "request_id": "27610ca2-d64d-49ba-a82b-ebc9828e35b8", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 4.73}
+2026-12-07T01:24:31 INFO:     10.72.0.176:51940 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:24:31 {"event": "http_request", "request_id": "551da31b-36dd-44cb-8426-6a2d18b93def", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 4.81}
+2026-12-07T01:24:31 INFO:     10.72.0.176:43160 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:24:36 {"event": "http_request", "request_id": "a8bcd027-4b48-4c04-aad4-81b44b985b75", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 4.62}
+2026-12-07T01:24:36 INFO:     10.72.1.144:2606 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:24:46 {"event": "http_request", "request_id": "4768f179-5fdd-47a5-a683-67511720f204", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 4.75}
+2026-12-07T01:24:46 INFO:     10.72.1.144:38710 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:24:51 {"event": "http_request", "request_id": "34bd0e59-d52c-43f6-99be-8acd00fdcf0b", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 4.89}
+2026-12-07T01:24:51 INFO:     10.72.0.176:48654 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:24:51 {"event": "http_request", "request_id": "13a5f24e-e670-4cc9-a147-f5af4a61c30c", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 4.79}
+2026-12-07T01:24:51 INFO:     10.72.0.176:51606 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:24:56 {"event": "http_request", "request_id": "dc840cd5-7eb4-44ad-aec6-f1b72960d00e", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 4.61}
+2026-12-07T01:24:56 INFO:     10.72.1.144:13094 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:25:06 {"event": "http_request", "request_id": "0be7523e-0006-4fc6-adac-d0c6b3e90080", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 4.81}
+2026-12-07T01:25:06 INFO:     10.72.1.144:3098 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:25:11 {"event": "http_request", "request_id": "f1ed98b1-dd10-49ca-8cac-f93cd2161611", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 4.72}
+2026-12-07T01:25:11 INFO:     10.72.0.176:2052 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:25:11 {"event": "http_request", "request_id": "ae96c50c-fb84-41ea-87ee-ec4c07bae973", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 4.9}
+2026-12-07T01:25:11 INFO:     10.72.0.176:38216 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:25:17 {"event": "http_request", "request_id": "380b6447-04b1-4bdb-ab15-157d6748a4e9", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 4.79}
+2026-12-07T01:25:17 INFO:     10.72.1.144:30854 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:25:26 {"event": "http_request", "request_id": "6d4b4d49-ec58-4f02-86af-e2241bac8333", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 4.71}
+2026-12-07T01:25:26 INFO:     10.72.1.144:17532 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:25:31 {"event": "http_request", "request_id": "32f3aa58-eada-49a4-994e-8c235acec334", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 4.7}
+2026-12-07T01:25:31 INFO:     10.72.0.176:7614 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:25:31 {"event": "http_request", "request_id": "5e815f03-7048-4a9f-ae19-4bf36ffe9ce9", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 4.79}
+2026-12-07T01:25:31 INFO:     10.72.0.176:43134 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:25:37 {"event": "http_request", "request_id": "91ddaeb3-c511-480d-a7c5-53627d019d9e", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 4.78}
+2026-12-07T01:25:37 INFO:     10.72.1.144:13580 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:25:46 {"event": "http_request", "request_id": "322fb858-ddb1-4dad-8a68-b01563330a2c", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 4.87}
+2026-12-07T01:25:46 INFO:     10.72.1.144:48480 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:25:51 {"event": "http_request", "request_id": "49aa1163-b9a0-4c87-802b-80fd9169846f", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 4.69}
+2026-12-07T01:25:51 {"event": "http_request", "request_id": "1d37d3aa-cba4-4621-9b4b-9e5261dba915", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 4.77}
+2026-12-07T01:25:51 INFO:     10.72.0.176:24468 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:25:51 INFO:     10.72.0.176:55202 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:25:57 {"event": "http_request", "request_id": "32bdcdb7-bad4-4ed0-95f8-59947c2e7265", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 4.8}
+2026-12-07T01:25:57 INFO:     10.72.1.144:46954 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:26:06 {"event": "http_request", "request_id": "78bb2e7c-40f1-4005-97f6-3bfaec43319d", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 4.92}
+2026-12-07T01:26:06 INFO:     10.72.1.144:6616 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:26:11 {"event": "http_request", "request_id": "62b405df-55f0-4c2e-be1e-2b57fefe402c", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 4.93}
+2026-12-07T01:26:11 INFO:     10.72.0.176:61860 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:26:11 {"event": "http_request", "request_id": "35fd9c3e-d620-4d95-9b61-d6c3bbd20bf8", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 4.84}
+2026-12-07T01:26:11 INFO:     10.72.0.176:4912 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:26:17 {"event": "http_request", "request_id": "8895136c-bf9d-4336-9df3-3569a2fdc9fe", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 5.15}
+2026-12-07T01:26:17 INFO:     10.72.1.144:5740 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:26:31 {"event": "http_request", "request_id": "d8ece7de-f88f-4dc1-9a55-d98cbaac2760", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 4.72}
+2026-12-07T01:26:31 INFO:     10.72.0.176:51594 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:26:37 {"event": "http_request", "request_id": "1aef4caa-9f1d-4b34-a4af-7d070c553337", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 4.84}
+2026-12-07T01:26:37 INFO:     10.72.1.144:48616 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:26:51 {"event": "http_request", "request_id": "f4301c89-6a29-437e-9737-ac58854d5a88", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 4.8}
+2026-12-07T01:26:51 INFO:     10.72.0.176:57350 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:26:53 INFO:     Started server process [1]
+2026-12-07T01:26:53 INFO:     Waiting for application startup.
+2026-12-07T01:26:53 INFO:     Application startup complete.
+2026-12-07T01:26:53 INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
+2026-12-07T01:26:57 {"event": "http_request", "request_id": "578c43a5-96c2-4772-b494-7cca46b72fc2", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 4.59}
+2026-12-07T01:26:57 INFO:     10.72.1.144:2962 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:27:04 {"event": "http_request", "request_id": "a1610698-1600-43b4-8c62-8f145d62eef7", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 37.72}
+2026-12-07T01:27:04 INFO:     10.72.1.144:60166 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:27:04 {"event": "http_request", "request_id": "bce2780a-cf30-48c1-b246-4bf4e64384c8", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 16.41}
+2026-12-07T01:27:04 INFO:     10.72.0.176:53084 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:27:11 {"event": "http_request", "request_id": "2203d678-9abf-4cc3-b6e6-385e70641e84", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 4.74}
+2026-12-07T01:27:11 INFO:     10.72.0.176:59026 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:27:17 {"event": "http_request", "request_id": "98c0fe04-100d-4a59-b4ad-c07c134c33fc", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 5.07}
+2026-12-07T01:27:17 INFO:     10.72.1.144:63660 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:27:23 {"event": "http_request", "request_id": "1e6293ec-e32e-4baf-ad1f-c86982e28005", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 6.25}
+2026-12-07T01:27:23 INFO:     10.72.1.144:33576 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:27:24 {"event": "http_request", "request_id": "eafa13b1-2a9a-4b95-95f4-5cdb003a2789", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 5.0}
+2026-12-07T01:27:24 INFO:     10.72.0.176:27926 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:27:31 {"event": "http_request", "request_id": "d7bb7df5-e499-4a08-a1a5-c40c39610a8c", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 4.93}
+2026-12-07T01:27:31 INFO:     10.72.0.176:22664 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:27:35 {"event": "http_request", "request_id": "8a8d96d2-e1e6-408f-ad51-002a6d564384", "path": "/health", "method": "GET", "status": 200, "duration_ms": 0.82}
+2026-12-07T01:27:35 INFO:     10.72.1.144:40626 - "GET /health HTTP/1.1" 200 OK
+2026-12-07T01:27:35 {"event": "http_request", "request_id": "409abf05-8bc0-4f25-96a0-b64354f8822f", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 4.89}
+2026-12-07T01:27:35 INFO:     10.72.1.144:42836 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:27:36 {"event": "http_request", "request_id": "cb1d03b6-d7e6-4b86-84c9-cd50283b4ca4", "path": "/v1/info", "method": "GET", "status": 200, "duration_ms": 0.9}
+2026-12-07T01:27:36 INFO:     10.72.1.144:40642 - "GET /v1/info HTTP/1.1" 200 OK
+2026-12-07T01:27:36 {"event": "http_request", "request_id": "c1b5276c-d178-4bd0-87ad-477005d40429", "path": "/v1/interest", "method": "POST", "status": 200, "duration_ms": 5.49}
+2026-12-07T01:27:36 INFO:     10.72.1.144:5782 - "POST /v1/interest HTTP/1.1" 200 OK
+2026-12-07T01:27:36 {"event": "http_request", "request_id": "8dda1e63-21de-48a7-b37f-dd59eb98e4df", "path": "/v1/loan-payment", "method": "POST", "status": 200, "duration_ms": 5.97}
+2026-12-07T01:27:36 INFO:     10.72.1.144:42836 - "POST /v1/loan-payment HTTP/1.1" 200 OK
+2026-12-07T01:27:36 {"event": "http_request", "request_id": "e855d430-3453-429c-9ff3-05fa5054ebff", "path": "/v1/transfer/validate", "method": "POST", "status": 200, "duration_ms": 8.29}
+2026-12-07T01:27:36 INFO:     10.72.1.144:40642 - "POST /v1/transfer/validate HTTP/1.1" 200 OK
+2026-12-07T01:27:37 {"event": "http_request", "request_id": "f68a1621-85d5-41de-ac51-60c76a817597", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 4.67}
+2026-12-07T01:27:37 INFO:     10.72.1.144:5798 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:27:43 {"event": "http_request", "request_id": "6d7354f5-3889-408e-9d58-68a213165f1d", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 4.84}
+2026-12-07T01:27:43 INFO:     10.72.1.144:57484 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:27:44 {"event": "http_request", "request_id": "e4273d7f-4524-436d-ab58-277979e608c2", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 4.7}
+2026-12-07T01:27:44 INFO:     10.72.0.176:26176 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:27:51 {"event": "http_request", "request_id": "ff0e8313-dcdd-464b-a1d5-3e5ee9812e21", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 4.73}
+2026-12-07T01:27:51 INFO:     10.72.0.176:10512 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:27:57 {"event": "http_request", "request_id": "67d7bcb6-aced-449f-ae5b-99ba3b272ac7", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 4.76}
+2026-12-07T01:27:57 INFO:     10.72.1.144:55468 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:28:03 {"event": "http_request", "request_id": "a65fd3a7-d02b-4ca5-af6e-4bd49f527a79", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 5.48}
+2026-12-07T01:28:03 INFO:     10.72.1.144:41866 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:28:04 {"event": "http_request", "request_id": "2fe4c21b-1edb-4a00-831e-178363ad1080", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 4.9}
+2026-12-07T01:28:04 INFO:     10.72.0.176:31110 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:28:11 {"event": "http_request", "request_id": "a5a1032a-4ac9-4217-aaaf-05f57d2b78a1", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 4.76}
+2026-12-07T01:28:11 INFO:     10.72.0.176:63340 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:28:17 {"event": "http_request", "request_id": "f976b197-4455-44c4-847b-0e513d7eee8b", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 5.26}
+2026-12-07T01:28:17 INFO:     10.72.1.144:15234 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:28:24 {"event": "http_request", "request_id": "7e11901c-1048-467e-bc38-7aa7d08e93c3", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 5.4}
+2026-12-07T01:28:24 INFO:     10.72.1.144:63346 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:28:24 {"event": "http_request", "request_id": "b90cd23b-2423-4129-84d3-6255b412d09a", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 4.91}
+2026-12-07T01:28:24 INFO:     10.72.0.176:34914 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:28:28 {"event": "http_request", "request_id": "53f48108-a3fc-4bc0-840b-19e0c7824ad5", "path": "/health", "method": "GET", "status": 200, "duration_ms": 0.62}
+2026-12-07T01:28:28 INFO:     10.72.1.144:34328 - "GET /health HTTP/1.1" 200 OK
+2026-12-07T01:28:28 {"event": "http_request", "request_id": "9c727f10-c299-48b6-a279-0c8e9c402cfb", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 4.78}
+2026-12-07T01:28:28 INFO:     10.72.1.144:5892 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:28:29 {"event": "http_request", "request_id": "43503951-e9fc-43a7-abdc-67afb8e6c3c0", "path": "/v1/info", "method": "GET", "status": 200, "duration_ms": 0.64}
+2026-12-07T01:28:29 INFO:     10.72.1.144:34328 - "GET /v1/info HTTP/1.1" 200 OK
+2026-12-07T01:28:29 {"event": "http_request", "request_id": "7d70335e-4acc-4dbf-8128-271798271047", "path": "/v1/interest", "method": "POST", "status": 200, "duration_ms": 5.74}
+2026-12-07T01:28:29 INFO:     10.72.1.144:5892 - "POST /v1/interest HTTP/1.1" 200 OK
+2026-12-07T01:28:29 {"event": "http_request", "request_id": "6c41b2db-7540-499b-9c93-e8db2dcba4bf", "path": "/v1/loan-payment", "method": "POST", "status": 200, "duration_ms": 6.78}
+2026-12-07T01:28:29 INFO:     10.72.1.144:5902 - "POST /v1/loan-payment HTTP/1.1" 200 OK
+2026-12-07T01:28:29 {"event": "http_request", "request_id": "a391de21-d39d-492f-b54b-eec0d0a7d1f8", "path": "/v1/transfer/validate", "method": "POST", "status": 200, "duration_ms": 5.24}
+2026-12-07T01:28:29 INFO:     10.72.1.144:34336 - "POST /v1/transfer/validate HTTP/1.1" 200 OK
+2026-12-07T01:28:30 {"event": "http_request", "request_id": "a5dd4795-9ac9-422a-8d4d-4c1ab77459aa", "path": "/v1/info", "method": "GET", "status": 200, "duration_ms": 0.61}
+2026-12-07T01:28:30 INFO:     10.72.1.144:5902 - "GET /v1/info HTTP/1.1" 200 OK
+2026-12-07T01:28:30 {"event": "http_request", "request_id": "fe948c08-8e8a-44aa-9b50-42ff18f9a266", "path": "/v1/info", "method": "GET", "status": 200, "duration_ms": 0.61}
+2026-12-07T01:28:30 INFO:     10.72.1.144:34328 - "GET /v1/info HTTP/1.1" 200 OK
+2026-12-07T01:28:30 {"event": "http_request", "request_id": "e20802b1-6c6f-4038-a77b-6801c103aa5d", "path": "/v1/info", "method": "GET", "status": 200, "duration_ms": 0.87}
+2026-12-07T01:28:30 INFO:     10.72.1.144:34336 - "GET /v1/info HTTP/1.1" 200 OK
+2026-12-07T01:28:30 {"event": "http_request", "request_id": "0f191a84-8b6f-4ff4-9e2a-aae621a4a5e4", "path": "/v1/info", "method": "GET", "status": 200, "duration_ms": 0.75}
+2026-12-07T01:28:30 INFO:     10.72.1.144:5902 - "GET /v1/info HTTP/1.1" 200 OK
+2026-12-07T01:28:31 {"event": "http_request", "request_id": "16e511d6-e238-47af-b16e-3112747cab90", "path": "/v1/info", "method": "GET", "status": 200, "duration_ms": 0.62}
+2026-12-07T01:28:31 INFO:     10.72.1.144:5892 - "GET /v1/info HTTP/1.1" 200 OK
+2026-12-07T01:28:31 {"event": "http_request", "request_id": "4687063b-762c-4465-8724-65678593d0bc", "path": "/v1/info", "method": "GET", "status": 200, "duration_ms": 0.64}
+2026-12-07T01:28:31 INFO:     10.72.1.144:34336 - "GET /v1/info HTTP/1.1" 200 OK
+2026-12-07T01:28:31 {"event": "http_request", "request_id": "9ff43145-8353-4834-983f-f51035bdce0d", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 4.76}
+2026-12-07T01:28:31 INFO:     10.72.0.176:42724 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:28:37 {"event": "http_request", "request_id": "fe88d847-3b4f-47cb-b426-7da0ac93655e", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 4.73}
+2026-12-07T01:28:37 INFO:     10.72.1.144:1268 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:28:44 {"event": "http_request", "request_id": "e988d8b8-985f-4123-b9e7-36b2aaba51fb", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 11.98}
+2026-12-07T01:28:44 INFO:     10.72.1.144:63254 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:28:44 {"event": "http_request", "request_id": "0fd8947c-1735-448b-9d37-f7f9f0127fdf", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 4.88}
+2026-12-07T01:28:44 INFO:     10.72.0.176:64294 - "GET /ready HTTP/1.1" 200 OK
+2026-12-07T01:28:51 {"event": "http_request", "request_id": "da25f83e-2415-4c5a-834c-971d72989470", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 4.73}
+2026-12-07T01:28:51 INFO:     10.72.0.176:42538 - "GET /ready HTTP/1.1" 200 OK
