@@ -1,0 +1,7 @@
+### 00. Start from a fresh local volume (2026-12-07T05:46:49Z)
+Gate 03's retained volume (evidence already saved in seir_lab03_gate03/evidence) is deleted so Gate 04 starts from the seed balances.
+$ (cd ../seir_lab03_gate03 && docker compose down -v)
+ Volume seir-m3-lab03_pgdata Removing 
+ Volume seir-m3-lab03_pgdata Removed 
+$ docker volume ls --filter name=seir-m3-lab03
+(none)

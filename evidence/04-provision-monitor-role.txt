@@ -1,0 +1,18 @@
+### 04. Provision the SELECT-only seir_monitor login (2026-12-07T05:47:57Z)
+$ set -a; . ./.env; set +a; ACK_MONITOR_ROLE=yes bash scripts/gate04_provision_local.sh
+Provisioned SELECT-only seir_monitor role; no credentials printed
+exit=0
+
+$ role attributes (psql as the admin login)
+   rolname    | rolsuper | rolcreaterole | rolcreatedb | rolreplication | rolcanlogin |             rolconfig              
+--------------+----------+---------------+-------------+----------------+-------------+------------------------------------
+ seir_monitor | f        | f             | f           | f              | t           | {default_transaction_read_only=on}
+(1 row)
+
+   table_name   | privileges 
+----------------+------------
+ accounts       | SELECT
+ ledger_entries | SELECT
+ transfers      | SELECT
+(3 rows)
+

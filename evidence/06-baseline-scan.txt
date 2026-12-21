@@ -1,0 +1,15 @@
+### 06. Baseline scan (2026-12-07T05:48:00Z)
+$ bash scripts/gate04_scan_local.sh
+{
+    "actions_executed": [],
+    "data_scope": "synthetic_read_only",
+    "findings": [],
+    "generated_at": "2026-12-07T05:48:03.111251+00:00",
+    "recommendations": [],
+    "run_id": "37f4e70f-ea0f-4fc0-80d9-75b7ef52bcbe",
+    "scanned_transfers": 1,
+    "schema_version": 1,
+    "verdict": "NO_FINDINGS",
+    "window_hours": 24
+}
+exit=0

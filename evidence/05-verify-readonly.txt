@@ -1,0 +1,32 @@
+### 05. Instructor check: database least privilege (2026-12-07T05:47:59Z)
+$ bash scripts/gate04_verify_readonly.sh
+{
+    "privileges": [
+        {
+            "delete": false,
+            "insert": false,
+            "select": true,
+            "table": "accounts",
+            "update": false,
+            "user": "seir_monitor"
+        },
+        {
+            "delete": false,
+            "insert": false,
+            "select": true,
+            "table": "transfers",
+            "update": false,
+            "user": "seir_monitor"
+        },
+        {
+            "delete": false,
+            "insert": false,
+            "select": true,
+            "table": "ledger_entries",
+            "update": false,
+            "user": "seir_monitor"
+        }
+    ],
+    "role_is_readonly": true
+}
+exit=0

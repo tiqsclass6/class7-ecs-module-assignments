@@ -1,0 +1,44 @@
+### 09. Critical rules with MOCKED evidence (no database, ledger untouched) (2026-12-07T05:49:03Z)
+The README forbids corrupting the ledger to test critical alerts. This feeds a mocked imbalance and a mocked missing-entry row to the same analyze()+supervisor() code the graph uses.
+$ docker compose run --rm --no-deps -v ./evidence/.mock.py:/tmp/mock.py:ro api python /tmp/mock.py
+    import json
+    from monitor.core import report
+    ev = {"window_hours": 24, "scanned_transfers": 2, "large_transfers": [], "high_velocity": [],
+          "unbalanced": [{"transfer_id": "00000000-0000-4000-8000-00000000000a", "net_delta_cents": 100, "entries": 2}],
+          "missing_entries": [{"transfer_id": "00000000-0000-4000-8000-00000000000b", "entries": 1}]}
+    print(json.dumps(report(ev, "mock-run", "2026-12-07T00:00:00Z"), indent=2, sort_keys=True))
+{
+  "actions_executed": [],
+  "data_scope": "synthetic_read_only",
+  "findings": [
+    {
+      "evidence": {
+        "entries": 2,
+        "net_delta_cents": 100
+      },
+      "rule": "UNBALANCED_LEDGER",
+      "severity": "critical",
+      "transfer_id": "00000000-0000-4000-8000-00000000000a"
+    },
+    {
+      "evidence": {
+        "entries": 1
+      },
+      "rule": "MISSING_LEDGER_ENTRIES",
+      "severity": "critical",
+      "transfer_id": "00000000-0000-4000-8000-00000000000b"
+    }
+  ],
+  "generated_at": "2026-12-07T00:00:00Z",
+  "recommendations": [
+    {
+      "action": "PAGE_LEDGER_OWNER",
+      "detail": "Review read-only ledger evidence; do not auto-correct balances."
+    }
+  ],
+  "run_id": "mock-run",
+  "scanned_transfers": 2,
+  "schema_version": 1,
+  "verdict": "ESCALATE_TO_HUMAN",
+  "window_hours": 24
+}

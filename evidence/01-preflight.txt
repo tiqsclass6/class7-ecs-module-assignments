@@ -1,0 +1,18 @@
+### 01. Preflight: Gates 01-03 still work (2026-12-07T05:46:58Z)
+$ docker compose up --build -d
+ Container seir-m3-lab03-api-1 Creating 
+ Container seir-m3-lab03-api-1 Created 
+ Container seir-m3-lab03-db-1 Starting 
+ Container seir-m3-lab03-db-1 Started 
+ Container seir-m3-lab03-db-1 Waiting 
+ Container seir-m3-lab03-db-1 Healthy 
+ Container seir-m3-lab03-api-1 Starting 
+ Container seir-m3-lab03-api-1 Started 
+$ docker compose ps
+SERVICE   STATUS                   PORTS
+api       Up Less than a second    127.0.0.1:8080->8080/tcp
+db        Up 4 seconds (healthy)   5432/tcp
+$ bash scripts/verify.sh
+PASS: COBOL interest, Postgres readiness, persisted transfer, replay idempotency and balance conservation
+Transfer ID: ebd37b66-6318-430a-84bf-f24d96fb088e Balances: 998.75 501.25
+exit=0

@@ -1,0 +1,50 @@
+### 10. LangGraph structure: 3 agents in sequence (2026-12-07T05:49:29Z)
+$ python -c "from monitor.graph import build_graph; g=build_graph().get_graph(); print(nodes, edges, g.draw_mermaid())"
+nodes: ['__start__', 'EvidenceCollector', 'AnomalyAnalyst', 'GuardianSupervisor', '__end__']
+edges: [('AnomalyAnalyst', 'GuardianSupervisor'), ('EvidenceCollector', 'AnomalyAnalyst'), ('GuardianSupervisor', '__end__'), ('__start__', 'EvidenceCollector')]
+---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+	__start__([<p>__start__</p>]):::first
+	EvidenceCollector(EvidenceCollector)
+	AnomalyAnalyst(AnomalyAnalyst)
+	GuardianSupervisor(GuardianSupervisor)
+	__end__([<p>__end__</p>]):::last
+	AnomalyAnalyst --> GuardianSupervisor;
+	EvidenceCollector --> AnomalyAnalyst;
+	__start__ --> EvidenceCollector;
+	GuardianSupervisor --> __end__;
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc
+
+
+### 11. No monitoring HTTP endpoint
+$ API routes (from the app's OpenAPI document)
+   GET /health
+   GET /ready
+   GET /v1/info
+   POST /v1/interest
+   POST /v1/loan-payment
+   POST /v1/transfer/validate
+   GET /db/ready
+   GET /v1/accounts/{account_id}
+   POST /v1/transfers
+$ curl http://127.0.0.1:8080/monitor -> HTTP 404
+$ curl http://127.0.0.1:8080/v1/monitor -> HTTP 404
+$ curl http://127.0.0.1:8080/scan -> HTTP 404
+$ curl http://127.0.0.1:8080/agents -> HTTP 404
+$ docker compose config monitor: ports / read_only / no-new-privileges
+   ports: none | read_only: True | security_opt: ['no-new-privileges:true'] | profiles: ['monitor'] | command: python -m monitor.cli
+$ grep -rn "monitor" app/   (the API never imports the monitor)
+   (no matches)
+
+### 12. Scan window handling
+$ WINDOW_HOURS=48 bash scripts/gate04_scan_local.sh   (summary)
+   window_hours=48 scanned_transfers=4 verdict=REVIEW_RECOMMENDED rules=['HIGH_VALUE_TRANSFER', 'HIGH_VELOCITY_SOURCE'] actions_executed=[]
+$ WINDOW_HOURS=0 bash scripts/gate04_scan_local.sh   (out of range, rejected)
+cli.py: error: --window-hours must be 1..168
+   exit=2

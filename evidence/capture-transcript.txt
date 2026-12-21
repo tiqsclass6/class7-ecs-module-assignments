@@ -1,0 +1,196 @@
+Lab 03 Gate 04 transcript — run started 2026-12-07T05:59:11Z
+
+### Start from an empty database and build both images
+$ docker compose --profile monitor down -v
+
+### 1. Start the stack and verify Gates 01-03 (Step 2)
+$ docker compose up -d --wait && echo "db healthy, api started"
+db healthy, api started
+$ docker compose ps --format 'table {{.Service}}\t{{.Status}}\t{{.Ports}}'
+SERVICE   STATUS                   PORTS
+api       Up 1 second              127.0.0.1:8080->8080/tcp
+db        Up 5 seconds (healthy)   5432/tcp
+$ bash scripts/verify.sh
+PASS: COBOL interest, Postgres readiness, persisted transfer, replay idempotency and balance conservation
+Transfer ID: 6d6bd0cc-5999-45d5-9aae-a5a3d623b014 Balances: 998.75 501.25
+
+### 2. The monitor fails closed before its login exists (Step 3)
+$ bash scripts/gate04_scan_local.sh; echo "exit=$?"
+{"event": "monitor_failure", "exception_type": "OperationalError", "detail": "Monitoring failed closed; examine credentials and database connectivity"}
+exit=2
+$ docker compose logs db --no-log-prefix | grep -m2 seir_monitor
+2026-12-07 06:00:19.558 UTC [248] FATAL:  password authentication failed for user "seir_monitor"
+2026-12-07 06:00:19.558 UTC [248] DETAIL:  Role "seir_monitor" does not exist.
+
+### 3. Unit tests inside the app image (Step 4)
+$ docker compose run --rm --no-deps api python -m unittest discover -s tests -p 'test_gate04*.py' -v
+test_nodes_execute_and_never_mutate (test_gate04_graph.GraphTests.test_nodes_execute_and_never_mutate) ... ok
+test_invalid_window_fails (test_gate04_reader.ReaderTests.test_invalid_window_fails) ... ok
+test_requires_separate_role_and_no_fallback (test_gate04_reader.ReaderTests.test_requires_separate_role_and_no_fallback) ... ok
+test_high_value (test_gate04_rules.RuleTests.test_high_value) ... ok
+test_invariant_escalates (test_gate04_rules.RuleTests.test_invariant_escalates) ... ok
+test_missing_entry_escalates (test_gate04_rules.RuleTests.test_missing_entry_escalates) ... ok
+test_no_findings (test_gate04_rules.RuleTests.test_no_findings) ... ok
+test_report_never_executes_actions (test_gate04_rules.RuleTests.test_report_never_executes_actions) ... ok
+test_velocity (test_gate04_rules.RuleTests.test_velocity) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.006s
+
+OK
+$ docker compose run --rm --no-deps api python -m unittest discover -s tests 2>&1 | tail -3
+Ran 27 tests in 0.057s
+
+OK
+
+### 4. Provision seir_monitor and inspect its privileges (Step 5)
+$ ( set -a; . ./.env; set +a; ACK_MONITOR_ROLE=yes bash scripts/gate04_provision_local.sh )
+Provisioned SELECT-only seir_monitor role; no credentials printed
+$ bash scripts/gate04_verify_readonly.sh
+raw: {"privileges": [{"delete": false, "insert": false, "select": true, "table": "accounts", "update": false, "user": "seir_monitor"}, {"delete": false, "insert": false, "select": true, "table": "transfers", "update": false, "user": "seir_monitor"}, {"delete": false, "insert": false, "select": true, "table": "ledger_entries", "update": false, "user": "seir_monitor"}], "role_is_readonly": true}
+privileges:
+   - {"delete": false, "insert": false, "select": true, "table": "accounts", "update": false, "user": "seir_monitor"}
+   - {"delete": false, "insert": false, "select": true, "table": "transfers", "update": false, "user": "seir_monitor"}
+   - {"delete": false, "insert": false, "select": true, "table": "ledger_entries", "update": false, "user": "seir_monitor"}
+role_is_readonly: True
+$ docker compose exec -T db psql -U seir_app -d seir_lab03 -c "SELECT rolname, rolsuper, rolcreaterole, rolcreatedb, rolconfig FROM pg_roles WHERE rolname = 'seir_monitor';"
+   rolname    | rolsuper | rolcreaterole | rolcreatedb |             rolconfig              
+--------------+----------+---------------+-------------+------------------------------------
+ seir_monitor | f        | f             | f           | {default_transaction_read_only=on}
+(1 row)
+
+
+### 5. Write attempts as seir_monitor are denied (Step 6)
+$ docker compose exec -T db psql -U seir_monitor -d seir_lab03 -q   # each attempt inside BEGIN ... ROLLBACK
+ current_user | default_read_only 
+--------------+-------------------
+ seir_monitor | on
+(1 row)
+
+-- role default (read-only): UPDATE accounts
+ERROR:  cannot execute UPDATE in a read-only transaction
+-- BEGIN READ WRITE: INSERT INTO transfers
+ERROR:  permission denied for table transfers
+-- BEGIN READ WRITE: UPDATE accounts
+ERROR:  permission denied for table accounts
+-- BEGIN READ WRITE: DELETE FROM ledger_entries
+ERROR:  permission denied for table ledger_entries
+-- reads still work
+ account_id | balance_cents 
+------------+---------------
+       1001 |         99875
+       1002 |         50125
+(2 rows)
+
+
+### 6. Baseline scan (Step 7)
+$ bash scripts/gate04_scan_local.sh
+raw: {"actions_executed": [], "data_scope": "synthetic_read_only", "findings": [], "generated_at": "2026-12-07T06:03:23.703886+00:00", "recommendations": [], "run_id": "fc644ad5-451d-4dc7-aec5-3ac13c4f2412", "scanned_transfers": 1, "schema_version": 1, "verdict": "NO_FINDINGS", "window_hours": 24}
+actions_executed: []
+data_scope: synthetic_read_only
+findings: []
+generated_at: 2026-12-07T06:03:23.703886+00:00
+recommendations: []
+run_id: fc644ad5-451d-4dc7-aec5-3ac13c4f2412
+scanned_transfers: 1
+schema_version: 1
+verdict: NO_FINDINGS
+window_hours: 24
+
+### 7. HIGH_VALUE_TRANSFER (Step 8)
+$ curl -fsS -X POST http://127.0.0.1:8080/v1/transfers -H 'Content-Type: application/json' -d '{"transfer_id":"d9b4833d-ec88-42a1-ab75-bb056418ee9d","from_account":1001,"to_account":1002,"amount":"500.00"}'; echo
+{"transfer_id":"d9b4833d-ec88-42a1-ab75-bb056418ee9d","status":"POSTED","replayed":false,"amount":"500.00"}
+$ curl -fsS http://127.0.0.1:8080/v1/accounts/1001; echo; curl -fsS http://127.0.0.1:8080/v1/accounts/1002; echo
+{"account_id":1001,"display_name":"Synthetic Checking","currency":"USD","balance":"498.75"}
+{"account_id":1002,"display_name":"Synthetic Savings","currency":"USD","balance":"1001.25"}
+$ bash scripts/gate04_scan_local.sh
+raw: {"actions_executed": [], "data_scope": "synthetic_read_only", "findings": [{"evidence": {"amount_cents": 50000}, "rule": "HIGH_VALUE_TRANSFER", "severity": "medium", "transfer_id": "d9b4833d-ec88-42a1-ab75-bb056418ee9d"}], "generated_at": "2026-12-07T06:04:19.580343+00:00", "recommendations": [{"action": "ANALYST_REVIEW", "detail": "Review synthetic transfer patterns before drawing conclusions."}], "run_id": "f2276dfb-2efd-4ef0-a412-cb88b0938606", "scanned_transfers": 2, "schema_version": 1, "verdict": "REVIEW_RECOMMENDED", "window_hours": 24}
+actions_executed: []
+data_scope: synthetic_read_only
+findings:
+   - {"evidence": {"amount_cents": 50000}, "rule": "HIGH_VALUE_TRANSFER", "severity": "medium", "transfer_id": "d9b4833d-ec88-42a1-ab75-bb056418ee9d"}
+generated_at: 2026-12-07T06:04:19.580343+00:00
+recommendations:
+   - {"action": "ANALYST_REVIEW", "detail": "Review synthetic transfer patterns before drawing conclusions."}
+run_id: f2276dfb-2efd-4ef0-a412-cb88b0938606
+scanned_transfers: 2
+schema_version: 1
+verdict: REVIEW_RECOMMENDED
+window_hours: 24
+
+### 8. HIGH_VELOCITY_SOURCE: 4 transfers from 1001 (verify.sh + 500.00 + 2 x 1.00) (Step 8)
+$ curl -fsS -X POST http://127.0.0.1:8080/v1/transfers -H 'Content-Type: application/json' -d '{"transfer_id":"0b07d34a-b48f-41b0-8b2c-8e383609d357","from_account":1001,"to_account":1002,"amount":"1.00"}'; echo
+{"transfer_id":"0b07d34a-b48f-41b0-8b2c-8e383609d357","status":"POSTED","replayed":false,"amount":"1.00"}
+$ curl -fsS -X POST http://127.0.0.1:8080/v1/transfers -H 'Content-Type: application/json' -d '{"transfer_id":"937a57d3-507e-4b84-b860-ea7861bb6c32","from_account":1001,"to_account":1002,"amount":"1.00"}'; echo
+{"transfer_id":"937a57d3-507e-4b84-b860-ea7861bb6c32","status":"POSTED","replayed":false,"amount":"1.00"}
+$ bash scripts/gate04_scan_local.sh
+raw: {"actions_executed": [], "data_scope": "synthetic_read_only", "findings": [{"evidence": {"amount_cents": 50000}, "rule": "HIGH_VALUE_TRANSFER", "severity": "medium", "transfer_id": "d9b4833d-ec88-42a1-ab75-bb056418ee9d"}, {"account_id": 1001, "evidence": {"transfer_count": 4}, "rule": "HIGH_VELOCITY_SOURCE", "severity": "medium"}], "generated_at": "2026-12-07T06:05:00.822695+00:00", "recommendations": [{"action": "ANALYST_REVIEW", "detail": "Review synthetic transfer patterns before drawing conclusions."}], "run_id": "ed48f3c0-7727-4b85-8155-bf0704b4e2a4", "scanned_transfers": 4, "schema_version": 1, "verdict": "REVIEW_RECOMMENDED", "window_hours": 24}
+actions_executed: []
+data_scope: synthetic_read_only
+findings:
+   - {"evidence": {"amount_cents": 50000}, "rule": "HIGH_VALUE_TRANSFER", "severity": "medium", "transfer_id": "d9b4833d-ec88-42a1-ab75-bb056418ee9d"}
+   - {"account_id": 1001, "evidence": {"transfer_count": 4}, "rule": "HIGH_VELOCITY_SOURCE", "severity": "medium"}
+generated_at: 2026-12-07T06:05:00.822695+00:00
+recommendations:
+   - {"action": "ANALYST_REVIEW", "detail": "Review synthetic transfer patterns before drawing conclusions."}
+run_id: ed48f3c0-7727-4b85-8155-bf0704b4e2a4
+scanned_transfers: 4
+schema_version: 1
+verdict: REVIEW_RECOMMENDED
+window_hours: 24
+
+### 9. Critical rules with MOCKED evidence, ledger untouched (Step 9)
+$ docker compose run --rm --no-deps -T api python - < scripts/gate04_mock_critical.py
+raw: {"actions_executed": [], "data_scope": "synthetic_read_only", "findings": [{"evidence": {"entries": 2, "net_delta_cents": 100}, "rule": "UNBALANCED_LEDGER", "severity": "critical", "transfer_id": "00000000-0000-4000-8000-00000000000a"}, {"evidence": {"entries": 1}, "rule": "MISSING_LEDGER_ENTRIES", "severity": "critical", "transfer_id": "00000000-0000-4000-8000-00000000000b"}], "generated_at": "mock-time", "recommendations": [{"action": "PAGE_LEDGER_OWNER", "detail": "Review read-only ledger evidence; do not auto-correct balances."}], "run_id": "mock-run", "scanned_transfers": 2, "schema_version": 1, "verdict": "ESCALATE_TO_HUMAN", "window_hours": 24}
+actions_executed: []
+data_scope: synthetic_read_only
+findings:
+   - {"evidence": {"entries": 2, "net_delta_cents": 100}, "rule": "UNBALANCED_LEDGER", "severity": "critical", "transfer_id": "00000000-0000-4000-8000-00000000000a"}
+   - {"evidence": {"entries": 1}, "rule": "MISSING_LEDGER_ENTRIES", "severity": "critical", "transfer_id": "00000000-0000-4000-8000-00000000000b"}
+generated_at: mock-time
+recommendations:
+   - {"action": "PAGE_LEDGER_OWNER", "detail": "Review read-only ledger evidence; do not auto-correct balances."}
+run_id: mock-run
+scanned_transfers: 2
+schema_version: 1
+verdict: ESCALATE_TO_HUMAN
+window_hours: 24
+
+### 10. Graph shape, no monitoring HTTP route, window limits (Step 10)
+$ docker compose run --rm --no-deps api python -c "from monitor.graph import build_graph; g = build_graph().get_graph(); print('nodes:', list(g.nodes)); print('edges:', sorted((e.source, e.target) for e in g.edges))"
+nodes: ['__start__', 'EvidenceCollector', 'AnomalyAnalyst', 'GuardianSupervisor', '__end__']
+edges: [('AnomalyAnalyst', 'GuardianSupervisor'), ('EvidenceCollector', 'AnomalyAnalyst'), ('GuardianSupervisor', '__end__'), ('__start__', 'EvidenceCollector')]
+$ curl -fsS http://127.0.0.1:8080/openapi.json | python3 -c 'import sys, json; print("API routes:", list(json.load(sys.stdin)["paths"]))'
+API routes: ['/health', '/ready', '/v1/info', '/v1/interest', '/v1/loan-payment', '/v1/transfer/validate', '/db/ready', '/v1/accounts/{account_id}', '/v1/transfers']
+$ for p in /monitor /v1/monitor /scan; do echo "$p -> HTTP $(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080$p)"; done
+/monitor -> HTTP 404
+/v1/monitor -> HTTP 404
+/scan -> HTTP 404
+$ docker compose --profile monitor config --format json | python3 -c 'import sys, json; m = json.load(sys.stdin)["services"]["monitor"]; print("monitor service: ports =", m.get("ports", "none"), "| read_only =", m.get("read_only"), "|", m.get("security_opt"))'
+monitor service: ports = none | read_only = True | ['no-new-privileges:true']
+$ WINDOW_HOURS=0 bash scripts/gate04_scan_local.sh 2>&1 | tail -1; echo "exit=${PIPESTATUS[0]}"
+cli.py: error: --window-hours must be 1..168
+exit=2
+
+### 11. Final integrity audit and local cleanup (Step 11)
+$ bash scripts/gate03_audit_local.sh | grep -vE "^\([1-9][0-9]* rows?\)$|^$"
+ account_id | balance_cents 
+------------+---------------
+       1001 |         49675
+       1002 |        100325
+ transfers 
+-----------
+         4
+ entries 
+---------
+       8
+ transfer_id | net_delta | entry_count 
+-------------+-----------+-------------
+(0 rows)
+ total_balance_cents | missing_ledger_transfers 
+---------------------+--------------------------
+              150000 |                        0
+$ docker compose --profile monitor down 2>/dev/null; docker ps -a --filter name=seir-m3-lab03 --format '{{.Names}}' | grep . || echo '(no lab containers running)'
+(no lab containers running)
+$ docker volume ls --filter name=seir-m3-lab03 --format '{{.Name}}'   # volume kept
+seir-m3-lab03_pgdata

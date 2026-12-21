@@ -1,0 +1,32 @@
+### 08a. HIGH_VALUE_TRANSFER (2026-12-07T05:48:43Z)
+balances: 1001=998.75 1002=501.25
+$ POST /v1/transfers 1001 -> 1002  $500.00  transfer_id=c34e4f47-8ba0-4484-a29c-d9c559aac2ad
+{"transfer_id":"c34e4f47-8ba0-4484-a29c-d9c559aac2ad","status":"POSTED","replayed":false,"amount":"500.00"}
+balances: 1001=498.75 1002=1001.25
+$ bash scripts/gate04_scan_local.sh
+{
+    "actions_executed": [],
+    "data_scope": "synthetic_read_only",
+    "findings": [
+        {
+            "evidence": {
+                "amount_cents": 50000
+            },
+            "rule": "HIGH_VALUE_TRANSFER",
+            "severity": "medium",
+            "transfer_id": "c34e4f47-8ba0-4484-a29c-d9c559aac2ad"
+        }
+    ],
+    "generated_at": "2026-12-07T05:48:46.922407+00:00",
+    "recommendations": [
+        {
+            "action": "ANALYST_REVIEW",
+            "detail": "Review synthetic transfer patterns before drawing conclusions."
+        }
+    ],
+    "run_id": "49c50716-fe8c-4d1f-bdb0-308da9c0b33c",
+    "scanned_transfers": 2,
+    "schema_version": 1,
+    "verdict": "REVIEW_RECOMMENDED",
+    "window_hours": 24
+}

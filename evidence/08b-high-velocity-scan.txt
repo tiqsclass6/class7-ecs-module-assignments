@@ -1,0 +1,42 @@
+### 08b. HIGH_VELOCITY_SOURCE: 4 transfers from account 1001 in the window (2026-12-07T05:48:47Z)
+Already from 1001 in the window: verify.sh $1.25 and the $500.00 above. Two more small transfers make 4.
+$ POST /v1/transfers 1001 -> 1002  $1.00  transfer_id=9fb25efe-bed2-4be6-9ca5-b6f0502fbc85
+{"transfer_id":"9fb25efe-bed2-4be6-9ca5-b6f0502fbc85","status":"POSTED","replayed":false,"amount":"1.00"}
+$ POST /v1/transfers 1001 -> 1002  $1.00  transfer_id=9bef8b47-e42b-408f-9741-914a0709b0db
+{"transfer_id":"9bef8b47-e42b-408f-9741-914a0709b0db","status":"POSTED","replayed":false,"amount":"1.00"}
+balances: 1001=496.75 1002=1003.25
+$ bash scripts/gate04_scan_local.sh
+{
+    "actions_executed": [],
+    "data_scope": "synthetic_read_only",
+    "findings": [
+        {
+            "evidence": {
+                "amount_cents": 50000
+            },
+            "rule": "HIGH_VALUE_TRANSFER",
+            "severity": "medium",
+            "transfer_id": "c34e4f47-8ba0-4484-a29c-d9c559aac2ad"
+        },
+        {
+            "account_id": 1001,
+            "evidence": {
+                "transfer_count": 4
+            },
+            "rule": "HIGH_VELOCITY_SOURCE",
+            "severity": "medium"
+        }
+    ],
+    "generated_at": "2026-12-07T05:48:50.725175+00:00",
+    "recommendations": [
+        {
+            "action": "ANALYST_REVIEW",
+            "detail": "Review synthetic transfer patterns before drawing conclusions."
+        }
+    ],
+    "run_id": "7cc7e74e-6b74-41b8-a7d3-6e5c2f8a4825",
+    "scanned_transfers": 4,
+    "schema_version": 1,
+    "verdict": "REVIEW_RECOMMENDED",
+    "window_hours": 24
+}

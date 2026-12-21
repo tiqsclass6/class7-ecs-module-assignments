@@ -1,0 +1,15 @@
+### 02. Fail-closed check: scan BEFORE seir_monitor exists (2026-12-07T05:47:30Z)
+$ bash scripts/gate04_scan_local.sh
+/usr/local/lib/python3.12/site-packages/langgraph/cache/base/__init__.py:8: LangChainPendingDeprecationWarning: The default value of `allowed_objects` will change in a future version. Pass an explicit value (e.g., allowed_objects='messages' or allowed_objects='core') to suppress this warning.
+  from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
+{"event": "monitor_failure", "exception_type": "OperationalError", "detail": "Monitoring failed closed; examine credentials and database connectivity"}
+exit=2
+
+$ docker compose ps   (app untouched)
+SERVICE   STATUS
+api       Up 11 seconds
+db        Up 15 seconds (healthy)
+
+$ docker compose logs db | grep seir_monitor   (why it failed)
+2026-12-07 05:47:33.813 UTC [109] FATAL:  password authentication failed for user "seir_monitor"
+2026-12-07 05:47:33.813 UTC [109] DETAIL:  Role "seir_monitor" does not exist.

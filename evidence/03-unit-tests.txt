@@ -1,0 +1,24 @@
+### 03. Unit tests inside the app image (2026-12-07T05:47:42Z)
+$ docker compose run --rm --no-deps api python -m unittest discover -s tests -p 'test_gate04*.py' -v
+/usr/local/lib/python3.12/site-packages/langgraph/cache/base/__init__.py:8: LangChainPendingDeprecationWarning: The default value of `allowed_objects` will change in a future version. Pass an explicit value (e.g., allowed_objects='messages' or allowed_objects='core') to suppress this warning.
+  from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
+test_nodes_execute_and_never_mutate (test_gate04_graph.GraphTests.test_nodes_execute_and_never_mutate) ... ok
+test_invalid_window_fails (test_gate04_reader.ReaderTests.test_invalid_window_fails) ... ok
+test_requires_separate_role_and_no_fallback (test_gate04_reader.ReaderTests.test_requires_separate_role_and_no_fallback) ... ok
+test_high_value (test_gate04_rules.RuleTests.test_high_value) ... ok
+test_invariant_escalates (test_gate04_rules.RuleTests.test_invariant_escalates) ... ok
+test_missing_entry_escalates (test_gate04_rules.RuleTests.test_missing_entry_escalates) ... ok
+test_no_findings (test_gate04_rules.RuleTests.test_no_findings) ... ok
+test_report_never_executes_actions (test_gate04_rules.RuleTests.test_report_never_executes_actions) ... ok
+test_velocity (test_gate04_rules.RuleTests.test_velocity) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.007s
+
+OK
+
+$ docker compose run --rm --no-deps api python -m unittest discover -s tests -v   (all gates)
+----------------------------------------------------------------------
+Ran 27 tests in 0.050s
+
+OK

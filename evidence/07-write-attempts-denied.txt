@@ -1,0 +1,62 @@
+### 07. Write attempts as seir_monitor are denied (2026-12-07T05:48:20Z)
+Each attempt is wrapped in BEGIN ... ROLLBACK; no attempt changed the ledger.
+$ docker compose exec -T db psql -U seir_monitor -d seir_lab03 -e   (classroom-only psql session)
+
+SELECT current_user, current_setting('default_transaction_read_only') AS default_read_only;
+ current_user | default_read_only 
+--------------+-------------------
+ seir_monitor | on
+(1 row)
+
+--- Layer 1: the role defaults every transaction to READ ONLY
+BEGIN;
+BEGIN
+INSERT INTO transfers (transfer_id, from_account, to_account, amount_cents) VALUES ('00000000-0000-4000-8000-000000000001', 1001, 1002, 1);
+ERROR:  cannot execute INSERT in a read-only transaction
+ROLLBACK;
+ROLLBACK
+BEGIN;
+BEGIN
+UPDATE accounts SET balance_cents = balance_cents + 1 WHERE account_id = 1002;
+ERROR:  cannot execute UPDATE in a read-only transaction
+ROLLBACK;
+ROLLBACK
+--- Layer 2: even after explicitly asking for READ WRITE, the table grants deny it
+BEGIN READ WRITE;
+BEGIN
+INSERT INTO transfers (transfer_id, from_account, to_account, amount_cents) VALUES ('00000000-0000-4000-8000-000000000001', 1001, 1002, 1);
+ERROR:  permission denied for table transfers
+ROLLBACK;
+ROLLBACK
+BEGIN READ WRITE;
+BEGIN
+UPDATE accounts SET balance_cents = balance_cents + 1 WHERE account_id = 1002;
+ERROR:  permission denied for table accounts
+ROLLBACK;
+ROLLBACK
+BEGIN READ WRITE;
+BEGIN
+DELETE FROM ledger_entries;
+ERROR:  permission denied for table ledger_entries
+ROLLBACK;
+ROLLBACK
+BEGIN READ WRITE;
+BEGIN
+TRUNCATE ledger_entries;
+ROLLBACK;
+ERROR:  permission denied for table ledger_entries
+ROLLBACK
+--- Reads still work
+SELECT account_id, balance_cents FROM accounts ORDER BY account_id;
+ account_id | balance_cents 
+------------+---------------
+       1001 |         99875
+       1002 |         50125
+(2 rows)
+
+SELECT count(*) AS transfers FROM transfers;
+ transfers 
+-----------
+         1
+(1 row)
+

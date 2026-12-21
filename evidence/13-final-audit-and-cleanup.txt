@@ -1,0 +1,46 @@
+### 13. Final integrity audit (2026-12-07T05:49:40Z)
+$ bash scripts/gate03_audit_local.sh
+ account_id | balance_cents 
+------------+---------------
+       1001 |         49675
+       1002 |        100325
+(2 rows)
+
+ transfers 
+-----------
+         4
+(1 row)
+
+ entries 
+---------
+       8
+(1 row)
+
+ transfer_id | net_delta | entry_count 
+-------------+-----------+-------------
+(0 rows)
+
+ total_balance_cents | missing_ledger_transfers 
+---------------------+--------------------------
+              150000 |                        0
+(1 row)
+
+$ final monitor scan (summary)
+   run_id=c3c7bb97-1829-4054-b593-3d7b40948eac scanned_transfers=4 verdict=REVIEW_RECOMMENDED rules=['HIGH_VALUE_TRANSFER', 'HIGH_VELOCITY_SOURCE'] actions_executed=[]
+
+### Local cleanup
+$ docker compose --profile monitor down   (volume retained; down -v only when authorized)
+ Container seir-m3-lab03-api-1 Stopping 
+ Container seir-m3-lab03-api-1 Stopped 
+ Container seir-m3-lab03-api-1 Removing 
+ Container seir-m3-lab03-api-1 Removed 
+ Container seir-m3-lab03-db-1 Stopping 
+ Container seir-m3-lab03-db-1 Stopped 
+ Container seir-m3-lab03-db-1 Removing 
+ Container seir-m3-lab03-db-1 Removed 
+ Network seir-m3-lab03_backend Removing 
+ Network seir-m3-lab03_backend Removed 
+$ docker ps -a --filter name=seir-m3-lab03
+(no lab containers)
+$ docker volume ls --filter name=seir-m3-lab03
+seir-m3-lab03_pgdata
