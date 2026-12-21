@@ -1,0 +1,35 @@
+### A. Preflight (2026-12-07T05:13:13Z)
+$ python -m unittest discover -s tests -v   (python:3.12-slim-bookworm container)
+
+test_bad_amount_rejected_before_cobol (test_api.ApiContractTests.test_bad_amount_rejected_before_cobol) ... {"event": "http_request", "request_id": "d65a9696-7119-4e4c-9fda-0b706ef60f55", "path": "/v1/interest", "method": "POST", "status": 422, "duration_ms": 8.88}
+test_health_does_not_depend_on_cobol (test_api.ApiContractTests.test_health_does_not_depend_on_cobol) ... {"event": "http_request", "request_id": "3596988e-72ac-45d7-bf49-4093478415d9", "path": "/health", "method": "GET", "status": 200, "duration_ms": 2.76}
+test_info_has_hostname (test_api.ApiContractTests.test_info_has_hostname) ... {"event": "http_request", "request_id": "6196506a-c558-44ee-910b-8af85fd43412", "path": "/v1/info", "method": "GET", "status": 200, "duration_ms": 2.52}
+test_interest_contract (test_api.ApiContractTests.test_interest_contract) ... {"event": "http_request", "request_id": "e418e589-394a-497a-a86e-2f23160012d9", "path": "/v1/interest", "method": "POST", "status": 200, "duration_ms": 0.88}
+test_loan_contract (test_api.ApiContractTests.test_loan_contract) ... {"event": "http_request", "request_id": "569892ed-8c9d-4fbb-b980-bcdb3d636f83", "path": "/v1/loan-payment", "method": "POST", "status": 200, "duration_ms": 2.95}
+test_negative_amount_rejected (test_api.ApiContractTests.test_negative_amount_rejected) ... {"event": "http_request", "request_id": "205cbddb-3c44-499c-ad78-98186f522d8c", "path": "/v1/transfer/validate", "method": "POST", "status": 422, "duration_ms": 2.48}
+test_readiness_degrades_when_binary_missing (test_api.ApiContractTests.test_readiness_degrades_when_binary_missing) ... {"event": "http_request", "request_id": "40cad3b3-ec09-4a80-a32a-bae46e374f1f", "path": "/health", "method": "GET", "status": 200, "duration_ms": 0.71}
+test_ready_calls_cobol (test_api.ApiContractTests.test_ready_calls_cobol) ... {"event": "http_request", "request_id": "6b2015a2-1919-4c30-88a9-a0172e5963b2", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 0.54}
+test_transfer_never_posts_money (test_api.ApiContractTests.test_transfer_never_posts_money) ... {"event": "http_request", "request_id": "65ac9e40-c3df-4e2d-a645-384ee02f308a", "path": "/v1/transfer/validate", "method": "POST", "status": 200, "duration_ms": 0.77}
+test_amount_integer_cents (test_gate03_contract.Gate03ContractTests.test_amount_integer_cents) ... ok
+test_reject_zero_or_excess_precision (test_gate03_contract.Gate03ContractTests.test_reject_zero_or_excess_precision) ... ok
+test_transfer_request_rejects_bad_amount (test_gate03_contract.Gate03ContractTests.test_transfer_request_rejects_bad_amount) ... ok
+test_exact_cents (test_ledger.LedgerContractTest.test_exact_cents) ... ok
+test_reject_money_errors (test_ledger.LedgerContractTest.test_reject_money_errors) ... ok
+test_transfer_schema (test_ledger.LedgerContractTest.test_transfer_schema) ... ok
+test_ecs_secret_fields (test_rds_config.TestRdsConfig.test_ecs_secret_fields) ... ok
+test_gate01_dsn_unchanged (test_rds_config.TestRdsConfig.test_gate01_dsn_unchanged) ... ok
+test_missing_config_fails_closed (test_rds_config.TestRdsConfig.test_missing_config_fails_closed) ... ok
+Ran 18 tests in 0.079s
+OK
+
+$ docker compose up --build -d
+ Container seir-m3-lab03-db-1 Healthy 
+ Container seir-m3-lab03-api-1 Starting 
+ Container seir-m3-lab03-api-1 Started 
+$ docker compose ps
+NAME                  IMAGE                  COMMAND                  SERVICE   CREATED         STATUS                   PORTS
+seir-m3-lab03-api-1   seir-m3-lab03-api      "uvicorn app.main:ap…"   api       7 seconds ago   Up 2 seconds             127.0.0.1:8080->8080/tcp
+seir-m3-lab03-db-1    postgres:16-bookworm   "docker-entrypoint.s…"   db        7 seconds ago   Up 6 seconds (healthy)   5432/tcp
+$ bash scripts/verify.sh
+PASS: COBOL interest, Postgres readiness, persisted transfer, replay idempotency and balance conservation
+Transfer ID: 447866e2-1098-47d7-8ae5-024cc28830e3 Balances: 998.75 501.25

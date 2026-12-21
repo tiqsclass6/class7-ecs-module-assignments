@@ -1,0 +1,15 @@
+### D5. AWS cleanup (2026-12-07T05:27:12Z)
+$ ACK_PERMANENT_DELETE=yes bash scripts/cleanup_aws.sh
+Waiting for CloudFormation stack deletion; this can take time, particularly for RDS and network interfaces.
+Cleanup complete. Verify no unexpected billable resources remain in AWS console.
+exit=0
+finished 2026-12-07T05:37:02Z
+
+Post-cleanup checks:
+aws: [ERROR]: An error occurred (ValidationError) when calling the DescribeStacks operation: Stack with id seir-m3-lab03-gate02 does not exist
+aws: [ERROR]: An error occurred (RepositoryNotFoundException) when calling the DescribeRepositories operation: The repository with name 'seir-m3-lab03-gate02' does not exist in the registry
+RDS: none
+NAT: none
+EIP: none
+ALB: none
+VPC 10.83.0.0/16: none

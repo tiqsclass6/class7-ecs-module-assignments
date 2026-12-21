@@ -1,0 +1,38 @@
+### B. Concurrency and idempotency (2026-12-07T05:13:39Z)
+$ python3 scripts/gate03_stress.py --base http://127.0.0.1:8080 --workers 8 --ack-synthetic
+BASELINE {1001: 99875, 1002: 50125}
+PASS concurrent unique operations: 20 accepted, balances returned to baseline
+PASS idempotency: 1 posted + 11 replays, $1.25 transferred exactly once
+PASS conflicting idempotency payload: HTTP 409, zero state change
+PASS rejection rollback: same id subsequently accepted, no phantom transfer
+FINAL {1001: 99850, 1002: 50150}
+PASS Gate 03 API stress and conservation checks
+exit=0
+
+$ bash scripts/gate03_audit_local.sh
+ account_id | balance_cents 
+------------+---------------
+       1001 |         99850
+       1002 |         50150
+(2 rows)
+
+ transfers 
+-----------
+        23
+(1 row)
+
+ entries 
+---------
+      46
+(1 row)
+
+ transfer_id | net_delta | entry_count 
+-------------+-----------+-------------
+(0 rows)
+
+ total_balance_cents | missing_ledger_transfers 
+---------------------+--------------------------
+              150000 |                        0
+(1 row)
+
+exit=0

@@ -1,0 +1,17 @@
+### D1. Deploy Gate 02 stack from the Gate 03 folder (2026-12-07T05:13:07Z)
+$ bash scripts/deploy.sh
+Deploying to AWS account [REDACTED_ACCOUNT_ID] in us-east-1
+gate02-20261207051316: digest: sha256:d2e8d0e19255f76aa6a2b980dda8f94a7cc0a5d8bd8f066af0a5b9e82bcc57d4 size: 856
+Deploying CloudFormation with immutable image [REDACTED_ACCOUNT_ID].dkr.ecr.us-east-1.amazonaws.com/seir-m3-lab03-gate02@sha256:d2e8d0e19255f76aa6a2b980dda8f94a7cc0a5d8bd8f066af0a5b9e82bcc57d4
+Waiting for changeset to be created..
+Waiting for stack create/update to complete
+Successfully created/updated stack - seir-m3-lab03-gate02
+Stack completed. Database schema is NOT initialized yet.
+Next: ACK_MIGRATE=yes bash scripts/migrate.sh
+exit=0
+
+$ ACK_MIGRATE=yes bash scripts/migrate.sh
+Migration task: arn:aws:ecs:us-east-1:[REDACTED_ACCOUNT_ID]:task/seir-m3-lab03-gate02-Cluster-3sxbmAGeKMyz/aa85ee3a293746b2a2fd79b15964292c
+Migration exit 0. Schema initialized; database contents persist across ECS replacements.
+exit=0
+finished 2026-12-07T05:22:24Z

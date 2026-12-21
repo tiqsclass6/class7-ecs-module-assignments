@@ -1,0 +1,37 @@
+### D2. AWS baseline before the RDS reboot (2026-12-07T05:22:40Z)
+$ bash scripts/verify_aws.sh
+--- RDS public access and status ---
+---------------------
+|DescribeDBInstances|
++-------------------+
+|  available        |
+|  False            |
+|  True             |
+|  postgres         |
++-------------------+
+--- ECS service counts ---
+------------------
+|DescribeServices|
++----------------+
+|  2             |
+|  2             |
+|  0             |
++----------------+
+--- Target group health ---
+----------------------------
+|   DescribeTargetHealth   |
++--------------+-----------+
+|  10.83.10.65 |  healthy  |
+|  10.83.11.35 |  healthy  |
++--------------+-----------+
+--- Synthetic ledger API (writes $1.25 to disposable account state) ---
+PASS: COBOL interest, Postgres readiness, persisted transfer, replay idempotency and balance conservation
+Transfer ID: 8df0389f-0c5e-4f2b-abda-9d658d748e52 Balances: 998.75 501.25
+PASS: ECS two tasks, ALB targets, private RDS and DB-backed API
+exit=0
+
+Baseline balances via ALB:
+{"account_id":1001,"display_name":"Synthetic Checking","currency":"USD","balance":"998.75"}
+{"account_id":1002,"display_name":"Synthetic Savings","currency":"USD","balance":"501.25"}
+total_cents = 150000
+RDS: seir-m3-lab03-gate02-database-jg5hnyvp2uix	available	False	16.13

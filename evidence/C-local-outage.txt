@@ -1,0 +1,57 @@
+### C. Local PostgreSQL outage and restore
+Before: 05:13:51Z  /health=200 /ready=200 /db/ready=200
+Balances before: {"account_id":1001,"display_name":"Synthetic Checking","currency":"USD","balance":"998.50"} {"account_id":1002,"display_name":"Synthetic Savings","currency":"USD","balance":"501.50"}
+Outage started at: 2026-12-07T05:13:51Z
+$ ACK_LOCAL_OUTAGE=yes bash scripts/gate03_outage_local.sh
+Before outage:
+{"account_id":1001,"display_name":"Synthetic Checking","currency":"USD","balance":"998.50"}
+ Container seir-m3-lab03-db-1 Stopping 
+ Container seir-m3-lab03-db-1 Stopped 
+PostgreSQL stopped (volume retained); expect HTTP 503 /db/ready.
+During outage: /db/ready = 503, /health = 200
+ Container seir-m3-lab03-db-1 Starting 
+ Container seir-m3-lab03-db-1 Started 
+Postgres restored, /db/ready=200
+{"account_id":1001,"display_name":"Synthetic Checking","currency":"USD","balance":"998.50"}
+  [probe 05:13:55Z] /ready=200 /health=200 /db/ready=503 GET /v1/accounts/1001=200
+Restored at: 2026-12-07T05:14:00Z
+After: /health=200 /ready=200 /db/ready=200
+Balances after: {"account_id":1001,"display_name":"Synthetic Checking","currency":"USD","balance":"998.50"} {"account_id":1002,"display_name":"Synthetic Savings","currency":"USD","balance":"501.50"}
+
+API log lines during the outage:
+api-1  | {"event": "http_request", "request_id": "add5094f-1452-4726-a33a-ce3f43c7228b", "path": "/db/ready", "method": "GET", "status": 200, "duration_ms": 11.34}
+api-1  | INFO:     172.31.0.1:47840 - "GET /db/ready HTTP/1.1" 200 OK
+api-1  | {"event": "http_request", "request_id": "3fbbfa05-80d6-4b4e-b85a-f5337372596b", "path": "/db/ready", "method": "GET", "status": 503, "duration_ms": 3818.18}
+api-1  | INFO:     172.31.0.1:47816 - "GET /db/ready HTTP/1.1" 503 Service Unavailable
+api-1  | INFO:     172.31.0.1:36234 - "GET /db/ready HTTP/1.1" 200 OK
+api-1  | {"event": "http_request", "request_id": "e4482dbd-f8fa-4203-8180-21da8a5b498f", "path": "/db/ready", "method": "GET", "status": 200, "duration_ms": 8.7}
+
+$ docker compose ps
+NAME                  IMAGE                  COMMAND                  SERVICE   CREATED          STATUS                   PORTS
+seir-m3-lab03-api-1   seir-m3-lab03-api      "uvicorn app.main:ap…"   api       36 seconds ago   Up 31 seconds            127.0.0.1:8080->8080/tcp
+seir-m3-lab03-db-1    postgres:16-bookworm   "docker-entrypoint.s…"   db        36 seconds ago   Up 3 seconds (healthy)   5432/tcp
+
+### C2. Controlled observation with the database held down
+$ docker compose stop db
+ Container seir-m3-lab03-db-1 Stopped 
+  stopped at 05:14:15Z
+  /health=200  /ready=200  /db/ready=503
+  GET /v1/accounts/1001 -> {"detail":"database unavailable"} [HTTP 503]
+  POST /v1/transfers (1.00, id 55ab02b2-71d8-4169-87ab-9163f7959ee1) -> {"detail":"database unavailable"} [HTTP 503]
+  POST /v1/interest (COBOL, no DB) -> {"interest":"100.00","total":"1100.00","currency":"USD","method":"simple"} [HTTP 200]
+$ docker compose start db
+ Container seir-m3-lab03-db-1 Started 
+  /db/ready=200 again at 05:14:28Z
+  Balances: {"account_id":1001,"display_name":"Synthetic Checking","currency":"USD","balance":"998.50"} {"account_id":1002,"display_name":"Synthetic Savings","currency":"USD","balance":"501.50"}
+  Retry the SAME transfer id after recovery -> {"transfer_id":"55ab02b2-71d8-4169-87ab-9163f7959ee1","status":"POSTED","replayed":false,"amount":"1.00"} [HTTP 200]
+  Balances: {"account_id":1001,"display_name":"Synthetic Checking","currency":"USD","balance":"997.50"} {"account_id":1002,"display_name":"Synthetic Savings","currency":"USD","balance":"502.50"}
+$ bash scripts/gate03_audit_local.sh (unbalanced rows, totals)
+ transfer_id | net_delta | entry_count 
+-------------+-----------+-------------
+(0 rows)
+
+ total_balance_cents | missing_ledger_transfers 
+---------------------+--------------------------
+              150000 |                        0
+(1 row)
+

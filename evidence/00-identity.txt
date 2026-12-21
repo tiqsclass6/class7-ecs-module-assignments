@@ -1,0 +1,8 @@
+### 00. AWS identity and region (2026-12-07T05:12:55Z)
+{
+    "UserId": "[REDACTED_USER_ID]",
+    "Account": "[REDACTED_ACCOUNT_ID]",
+    "Arn": "arn:aws:iam::[REDACTED_ACCOUNT_ID]:user/[REDACTED_IAM_USER]"
+}
+AWS_REGION=us-east-1  STACK_NAME=seir-m3-lab03-gate02  ALLOWED_CIDR=[REDACTED_PUBLIC_IP]/32
+Template change in this folder: EngineVersion 16.10 -> 16.13 (16.10 retired by RDS in us-east-1)

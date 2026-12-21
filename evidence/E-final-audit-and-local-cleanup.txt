@@ -1,0 +1,48 @@
+### E. Final local integrity audit (2026-12-07T05:27:18Z)
+$ bash scripts/gate03_audit_local.sh
+ account_id | balance_cents 
+------------+---------------
+       1001 |         99750
+       1002 |         50250
+(2 rows)
+
+ transfers 
+-----------
+        24
+(1 row)
+
+ entries 
+---------
+      48
+(1 row)
+
+ transfer_id | net_delta | entry_count 
+-------------+-----------+-------------
+(0 rows)
+
+ total_balance_cents | missing_ledger_transfers 
+---------------------+--------------------------
+              150000 |                        0
+(1 row)
+
+$ per-transfer ledger entry counts (distribution)
+ entry_count | transfers 
+-------------+-----------
+           2 |        24
+(1 row)
+
+
+### Local cleanup
+$ docker compose down   (volume retained, per the README; down -v needs instructor approval)
+ Container seir-m3-lab03-api-1 Stopping 
+ Container seir-m3-lab03-api-1 Stopped 
+ Container seir-m3-lab03-api-1 Removing 
+ Container seir-m3-lab03-api-1 Removed 
+ Container seir-m3-lab03-db-1 Stopping 
+ Container seir-m3-lab03-db-1 Stopped 
+ Container seir-m3-lab03-db-1 Removing 
+ Container seir-m3-lab03-db-1 Removed 
+ Network seir-m3-lab03_backend Removing 
+ Network seir-m3-lab03_backend Removed 
+$ docker volume ls --filter name=seir-m3-lab03
+seir-m3-lab03_pgdata

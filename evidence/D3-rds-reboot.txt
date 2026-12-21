@@ -1,0 +1,37 @@
+### D3. RDS reboot (Single-AZ, no failover)
+Reboot requested at: 2026-12-07T05:23:30Z
+$ ACK_RDS_REBOOT=yes bash scripts/gate03_rds_reboot.sh
+RDS instance: seir-m3-lab03-gate02-database-jg5hnyvp2uix / Account: [REDACTED_ACCOUNT_ID] / Region: us-east-1
+This command reboots the single-AZ teaching RDS instance. It DOES NOT fail over or delete it.
+Reboot initiated. Observe /db/ready and RDS status manually; reconnect/recovery timing varies.
+exit=0
+t+sec    RDS        /health  /ready  /db/ready  healthy_targets
+4        rebooting  200      200     200        2
+11       rebooting  200      200     200        2
+18       rebooting  200      200     503        2
+  write during outage: POST /v1/transfers (1.00, id 34acf0fc-eb3a-4788-a43c-953eeb112bac) -> {"detail":"database unavailable"} [HTTP 503]
+25       rebooting  200      200     200        2
+32       rebooting  200      200     200        2
+39       rebooting  200      200     200        2
+46       rebooting  200      200     200        2
+53       rebooting  200      200     200        2
+60       available  200      200     200        2
+67       available  200      200     200        2
+74       available  200      200     200        2
+Summary: /db/ready first non-200 at t+18s, last at t+18s; recovered (RDS available + /db/ready 200 x3) at t+74s; finished 2026-12-07T05:24:51Z
+
+RDS events:
+2026-12-07T05:17:22.932000+00:00	DB instance restarted
+2026-12-07T05:18:04.422000+00:00	DB instance created
+2026-12-07T05:23:47.411000+00:00	DB instance shutdown
+2026-12-07T05:24:00.759000+00:00	DB instance restarted
+
+After recovery:
+{"account_id":1001,"display_name":"Synthetic Checking","currency":"USD","balance":"998.75"}
+{"account_id":1002,"display_name":"Synthetic Savings","currency":"USD","balance":"501.25"}
+Retry the SAME transfer id after recovery -> {"transfer_id":"34acf0fc-eb3a-4788-a43c-953eeb112bac","status":"POSTED","replayed":false,"amount":"1.00"} [HTTP 200]
+Replay once more -> {"transfer_id":"34acf0fc-eb3a-4788-a43c-953eeb112bac","status":"POSTED","replayed":true,"amount":"1.00"} [HTTP 200]
+{"account_id":1001,"display_name":"Synthetic Checking","currency":"USD","balance":"997.75"}
+{"account_id":1002,"display_name":"Synthetic Savings","currency":"USD","balance":"502.25"}
+total_cents = 150000
+ECS: 2	2	0  (desired running pending)
