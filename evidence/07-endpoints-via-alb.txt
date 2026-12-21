@@ -1,0 +1,20 @@
+BASE=http://seir-l-LoadB-n172WksxQVYp-484624175.us-east-1.elb.amazonaws.com
+$ curl /health
+{"status":"healthy"}  [HTTP 200]
+$ curl /ready
+{"status":"ready"}  [HTTP 200]
+$ curl /v1/info
+{"hostname":"ip-10-72-11-136.ec2.internal","version":"gate02"}  [HTTP 200]
+$ curl POST /v1/interest
+{"interest":"100.00","total":"1100.00","currency":"USD","method":"simple"}  [HTTP 200]
+$ curl POST /v1/loan-payment
+{"monthly_payment":"100.00","currency":"USD"}  [HTTP 200]
+$ curl POST /v1/transfer/validate
+{"decision":"APPROVED","posted":false}  [HTTP 200]
+$ load balancing: /v1/info x6
+{"hostname":"ip-10-72-10-88.ec2.internal","version":"gate02"}
+{"hostname":"ip-10-72-11-136.ec2.internal","version":"gate02"}
+{"hostname":"ip-10-72-10-88.ec2.internal","version":"gate02"}
+{"hostname":"ip-10-72-11-136.ec2.internal","version":"gate02"}
+{"hostname":"ip-10-72-11-136.ec2.internal","version":"gate02"}
+{"hostname":"ip-10-72-10-88.ec2.internal","version":"gate02"}

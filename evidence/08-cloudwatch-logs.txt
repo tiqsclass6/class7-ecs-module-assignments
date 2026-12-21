@@ -1,0 +1,19 @@
+$ aws logs filter-log-events --log-group-name seir-lab02-cobol-LogGroup-Bi71Vw9A28hi --filter-pattern '"http_request" "/v1/"'
+ecs/cobol-api/12d904f3b603446c82f4556f7c1fe838	{"event": "http_request", "request_id": "d6170d8f-7156-4b54-bdc6-71bbad3a0e12", "path": "/v1/info", "method": "GET", "status": 200, "duration_ms": 0.72}
+ecs/cobol-api/c81c1fb40231464f8b56095161265f78	{"event": "http_request", "request_id": "75aba697-d3fa-48e3-8eb0-ca955ba935c3", "path": "/v1/info", "method": "GET", "status": 200, "duration_ms": 0.66}
+ecs/cobol-api/c81c1fb40231464f8b56095161265f78	{"event": "http_request", "request_id": "48604ce6-024e-408d-bea8-b64304327541", "path": "/v1/info", "method": "GET", "status": 200, "duration_ms": 0.7}
+ecs/cobol-api/12d904f3b603446c82f4556f7c1fe838	{"event": "http_request", "request_id": "59f81b10-32e8-4be2-b9e9-cff2da065d18", "path": "/v1/interest", "method": "POST", "status": 200, "duration_ms": 5.18}
+ecs/cobol-api/c81c1fb40231464f8b56095161265f78	{"event": "http_request", "request_id": "5ed3b234-e85e-49fe-a5cf-c80ce86be841", "path": "/v1/loan-payment", "method": "POST", "status": 200, "duration_ms": 5.8}
+ecs/cobol-api/12d904f3b603446c82f4556f7c1fe838	{"event": "http_request", "request_id": "8ba41bea-b1c0-4fdb-8620-e5e51ecb8694", "path": "/v1/transfer/validate", "method": "POST", "status": 200, "duration_ms": 5.55}
+ecs/cobol-api/12d904f3b603446c82f4556f7c1fe838	{"event": "http_request", "request_id": "5ed73a49-dd0d-4ae2-b10d-edbef12625a8", "path": "/v1/info", "method": "GET", "status": 200, "duration_ms": 0.62}
+ecs/cobol-api/c81c1fb40231464f8b56095161265f78	{"event": "http_request", "request_id": "02441a7f-b706-4bc6-aed5-22c0e6754ff2", "path": "/v1/info", "method": "GET", "status": 200, "duration_ms": 0.71}
+ecs/cobol-api/12d904f3b603446c82f4556f7c1fe838	{"event": "http_request", "request_id": "0abd695c-9161-4b62-8b72-1e953da23dd5", "path": "/v1/info", "method": "GET", "status": 200, "duration_ms": 0.64}
+ecs/cobol-api/c81c1fb40231464f8b56095161265f78	{"event": "http_request", "request_id": "21001876-9e16-486d-961f-471937301caa", "path": "/v1/info", "method": "GET", "status": 200, "duration_ms": 0.66}
+ecs/cobol-api/c81c1fb40231464f8b56095161265f78	{"event": "http_request", "request_id": "24cb7d13-05f3-433c-9770-a9f0072778d0", "path": "/v1/info", "method": "GET", "status": 200, "duration_ms": 0.62}
+ecs/cobol-api/12d904f3b603446c82f4556f7c1fe838	{"event": "http_request", "request_id": "235db934-c512-4985-89b7-c17b166c457f", "path": "/v1/info", "method": "GET", "status": 200, "duration_ms": 0.63}
+
+$ ALB health-check request logs (/ready)
+ecs/cobol-api/12d904f3b603446c82f4556f7c1fe838	{"event": "http_request", "request_id": "bc672a22-fbb5-454f-a400-69a9b4216f52", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 46.47}
+ecs/cobol-api/12d904f3b603446c82f4556f7c1fe838	{"event": "http_request", "request_id": "fc8cdb19-98e0-4766-be5d-7d50a724af75", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 9.91}
+ecs/cobol-api/12d904f3b603446c82f4556f7c1fe838	{"event": "http_request", "request_id": "3508da6b-4727-4893-a07f-c0794e66e934", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 4.78}
+ecs/cobol-api/12d904f3b603446c82f4556f7c1fe838	{"event": "http_request", "request_id": "a78bc5f1-2c16-48f4-8a4e-2c28ffe1ad9d", "path": "/ready", "method": "GET", "status": 200, "duration_ms": 4.78}

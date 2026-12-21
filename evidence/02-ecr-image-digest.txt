@@ -1,0 +1,19 @@
+$ aws ecr describe-repositories
+------------------------------------------------------------------------------------
+|                               DescribeRepositories                               |
++---------------+------------------------------------------------------------------+
+|  scanOnPush   |  True                                                            |
+|  tagMutability|  IMMUTABLE                                                       |
+|  uri          |  [REDACTED_ACCOUNT_ID].dkr.ecr.us-east-1.amazonaws.com/seir-lab02-cobol   |
++---------------+------------------------------------------------------------------+
+$ aws ecr describe-images --image-ids imageTag=gate02-20261207T004015Z
+-----------------------------------------------------------------------------------------
+|                                    DescribeImages                                     |
++----------+----------------------------------------------------------------------------+
+|  digest  |  sha256:800cd982f1b6440179db8533fb1aedf6e933db23a55caca52cba3c937bea8660   |
+|  manifest|  application/vnd.oci.image.index.v1+json                                   |
+|  pushedAt|  2026-12-06T16:40:24.978000-08:00                                          |
+|  tags    |  gate02-20261207T004015Z                                                   |
++----------+----------------------------------------------------------------------------+
+$ image URI pinned in the ECS task definition
+[REDACTED_ACCOUNT_ID].dkr.ecr.us-east-1.amazonaws.com/seir-lab02-cobol@sha256:800cd982f1b6440179db8533fb1aedf6e933db23a55caca52cba3c937bea8660

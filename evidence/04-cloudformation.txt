@@ -1,0 +1,56 @@
+$ aws cloudformation describe-stacks
+---------------------------------------------------------
+|                    DescribeStacks                     |
++-----------------------------------+-------------------+
+|              created              |      status       |
++-----------------------------------+-------------------+
+|  2026-12-07T00:40:28.798000+00:00 |  CREATE_COMPLETE  |
++-----------------------------------+-------------------+
+----------------------------------------------------------------------------------------------------------------------------------
+|                                                         DescribeStacks                                                         |
++----------------+---------------------------------------------------------------------------------------------------------------+
+|       key      |                                                     value                                                     |
++----------------+---------------------------------------------------------------------------------------------------------------+
+|  TargetGroupArn|  arn:aws:elasticloadbalancing:us-east-1:[REDACTED_ACCOUNT_ID]:targetgroup/seir-l-Targe-GMLMX0BPWNO7/241fb6539377cbde   |
+|  PrivateSubnetA|  subnet-0831d04e2ff9d1458                                                                                     |
+|  AlbUrl        |  http://seir-l-LoadB-n172WksxQVYp-484624175.us-east-1.elb.amazonaws.com                                       |
+|  PrivateSubnetB|  subnet-0e92ad514083fd895                                                                                     |
+|  VpcId         |  vpc-055896783b2849670                                                                                        |
+|  ServiceName   |  seir-lab02-cobol-Service-XfOWO7qNLThY                                                                        |
+|  ClusterName   |  seir-lab02-cobol-Cluster-Y3iuCusJ4N9k                                                                        |
+|  LogGroupName  |  seir-lab02-cobol-LogGroup-Bi71Vw9A28hi                                                                       |
++----------------+---------------------------------------------------------------------------------------------------------------+
+$ stack resources
+------------------------------------------------------------------------------------------
+|                                 DescribeStackResources                                 |
++-----------------------+------------------+---------------------------------------------+
+|        logical        |     status       |                    type                     |
++-----------------------+------------------+---------------------------------------------+
+|  AlbSecurityGroup     |  CREATE_COMPLETE |  AWS::EC2::SecurityGroup                    |
+|  Cluster              |  CREATE_COMPLETE |  AWS::ECS::Cluster                          |
+|  GatewayAttachment    |  CREATE_COMPLETE |  AWS::EC2::VPCGatewayAttachment             |
+|  InternetGateway      |  CREATE_COMPLETE |  AWS::EC2::InternetGateway                  |
+|  LabVpc               |  CREATE_COMPLETE |  AWS::EC2::VPC                              |
+|  Listener             |  CREATE_COMPLETE |  AWS::ElasticLoadBalancingV2::Listener      |
+|  LoadBalancer         |  CREATE_COMPLETE |  AWS::ElasticLoadBalancingV2::LoadBalancer  |
+|  LogGroup             |  CREATE_COMPLETE |  AWS::Logs::LogGroup                        |
+|  NatEip               |  CREATE_COMPLETE |  AWS::EC2::EIP                              |
+|  NatGateway           |  CREATE_COMPLETE |  AWS::EC2::NatGateway                       |
+|  PrivateInternetRoute |  CREATE_COMPLETE |  AWS::EC2::Route                            |
+|  PrivateRouteAssocA   |  CREATE_COMPLETE |  AWS::EC2::SubnetRouteTableAssociation      |
+|  PrivateRouteAssocB   |  CREATE_COMPLETE |  AWS::EC2::SubnetRouteTableAssociation      |
+|  PrivateRouteTable    |  CREATE_COMPLETE |  AWS::EC2::RouteTable                       |
+|  PrivateSubnetA       |  CREATE_COMPLETE |  AWS::EC2::Subnet                           |
+|  PrivateSubnetB       |  CREATE_COMPLETE |  AWS::EC2::Subnet                           |
+|  PublicInternetRoute  |  CREATE_COMPLETE |  AWS::EC2::Route                            |
+|  PublicRouteAssocA    |  CREATE_COMPLETE |  AWS::EC2::SubnetRouteTableAssociation      |
+|  PublicRouteAssocB    |  CREATE_COMPLETE |  AWS::EC2::SubnetRouteTableAssociation      |
+|  PublicRouteTable     |  CREATE_COMPLETE |  AWS::EC2::RouteTable                       |
+|  PublicSubnetA        |  CREATE_COMPLETE |  AWS::EC2::Subnet                           |
+|  PublicSubnetB        |  CREATE_COMPLETE |  AWS::EC2::Subnet                           |
+|  Service              |  CREATE_COMPLETE |  AWS::ECS::Service                          |
+|  TargetGroup          |  CREATE_COMPLETE |  AWS::ElasticLoadBalancingV2::TargetGroup   |
+|  TaskDefinition       |  CREATE_COMPLETE |  AWS::ECS::TaskDefinition                   |
+|  TaskExecutionRole    |  CREATE_COMPLETE |  AWS::IAM::Role                             |
+|  TaskSecurityGroup    |  CREATE_COMPLETE |  AWS::EC2::SecurityGroup                    |
++-----------------------+------------------+---------------------------------------------+

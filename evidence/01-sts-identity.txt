@@ -1,0 +1,6 @@
+$ aws sts get-caller-identity
+{
+    "UserId": "[REDACTED_USER_ID]",
+    "Account": "[REDACTED_ACCOUNT_ID]",
+    "Arn": "arn:aws:iam::[REDACTED_ACCOUNT_ID]:user/[REDACTED_IAM_USER]"
+}

@@ -1,0 +1,32 @@
+$ aws ecs describe-services
+{
+    "status": "ACTIVE",
+    "desired": 2,
+    "running": 2,
+    "pending": 0,
+    "launchType": "FARGATE",
+    "circuitBreaker": {
+        "enable": true,
+        "rollback": true,
+        "resetOnHealthyTask": true,
+        "thresholdConfiguration": {
+            "type": "BOUNDED_PERCENT",
+            "value": 50
+        }
+    },
+    "assignPublicIp": "DISABLED"
+}
+$ running tasks: subnet / AZ / private IP
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+|                                                                                           DescribeTasks                                                                                          |
++------------+----------+---------------+----------+---------------------------+-------------------------------------------------------------------------------------------------------------------+
+|     az     | health   |      ip       | status   |          subnet           |                                                       task                                                        |
++------------+----------+---------------+----------+---------------------------+-------------------------------------------------------------------------------------------------------------------+
+|  us-east-1a|  UNKNOWN |  10.72.10.88  |  RUNNING |  subnet-0831d04e2ff9d1458 |  arn:aws:ecs:us-east-1:[REDACTED_ACCOUNT_ID]:task/seir-lab02-cobol-Cluster-Y3iuCusJ4N9k/12d904f3b603446c82f4556f7c1fe838   |
+|  us-east-1b|  UNKNOWN |  10.72.11.136 |  RUNNING |  subnet-0e92ad514083fd895 |  arn:aws:ecs:us-east-1:[REDACTED_ACCOUNT_ID]:task/seir-lab02-cobol-Cluster-Y3iuCusJ4N9k/c81c1fb40231464f8b56095161265f78   |
++------------+----------+---------------+----------+---------------------------+-------------------------------------------------------------------------------------------------------------------+
+$ recent service events
+2026-12-06T16:46:44.278000-08:00	(service seir-lab02-cobol-Service-XfOWO7qNLThY) has reached a steady state.
+2026-12-06T16:46:44.277000-08:00	(service seir-lab02-cobol-Service-XfOWO7qNLThY) (deployment ecs-svc/5911863172777068116) deployment completed.
+2026-12-06T16:45:02.486000-08:00	(service seir-lab02-cobol-Service-XfOWO7qNLThY) registered 1 targets in (target-group arn:aws:elasticloadbalancing:us-east-1:[REDACTED_ACCOUNT_ID]:targetgroup/seir-l-Targe-GMLMX0BPWNO7/241fb6539377cbde)
+2026-12-06T16:43:22.056000-08:00	(service seir-lab02-cobol-Service-XfOWO7qNLThY) has started 2 tasks: (task 12d904f3b603446c82f4556f7c1fe838) (task c81c1fb40231464f8b56095161265f78).
