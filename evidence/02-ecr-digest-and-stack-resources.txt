@@ -1,0 +1,66 @@
+### 02. ECR immutable image digest and stack resources (2026-12-07T04:30:21Z)
+$ aws ecr describe-repositories --repository-names seir-m3-lab03-gate02
+---------------------------------------------------------
+|                 DescribeRepositories                  |
++----------------------+--------------+-----------------+
+|         name         | scanOnPush   |  tagMutability  |
++----------------------+--------------+-----------------+
+|  seir-m3-lab03-gate02|  True        |  IMMUTABLE      |
++----------------------+--------------+-----------------+
+$ aws ecr describe-images (pushed image)
+-----------------------------------------------------------------------------------------
+|                                    DescribeImages                                     |
++----------+----------------------------------------------------------------------------+
+|  digest  |  sha256:4c41b0110f7288f6a67f0b19cebfe3474f93662b8a56b218a9970dd95f72521f   |
+|  pushedAt|  2026-12-06T20:20:48.894000-08:00                                          |
+|  tags    |  gate02-20261207042032                                                     |
++----------+----------------------------------------------------------------------------+
+$ aws ecs describe-task-definition (image the tasks run, pinned by digest)
+[REDACTED_ACCOUNT_ID].dkr.ecr.us-east-1.amazonaws.com/seir-m3-lab03-gate02@sha256:4c41b0110f7288f6a67f0b19cebfe3474f93662b8a56b218a9970dd95f72521f
+$ aws cloudformation describe-stacks (status)
+--------------------------------------
+|           DescribeStacks           |
++------------------------------------+
+|  seir-m3-lab03-gate02              |
+|  CREATE_COMPLETE                   |
+|  2026-12-07T04:20:52.558000+00:00  |
++------------------------------------+
+$ aws cloudformation list-stack-resources
+-------------------------------------------------------------------------------------------
+|                                   ListStackResources                                    |
++------------------------+---------------------------------------------+------------------+
+|  Alb                   |  AWS::ElasticLoadBalancingV2::LoadBalancer  |  CREATE_COMPLETE |
+|  AlbSecurityGroup      |  AWS::EC2::SecurityGroup                    |  CREATE_COMPLETE |
+|  Cluster               |  AWS::ECS::Cluster                          |  CREATE_COMPLETE |
+|  Database              |  AWS::RDS::DBInstance                       |  CREATE_COMPLETE |
+|  DatabaseSecurityGroup |  AWS::EC2::SecurityGroup                    |  CREATE_COMPLETE |
+|  DbIngress             |  AWS::EC2::SecurityGroupIngress             |  CREATE_COMPLETE |
+|  DbSecret              |  AWS::SecretsManager::Secret                |  CREATE_COMPLETE |
+|  DbSubnetGroup         |  AWS::RDS::DBSubnetGroup                    |  CREATE_COMPLETE |
+|  IgwAttach             |  AWS::EC2::VPCGatewayAttachment             |  CREATE_COMPLETE |
+|  InternetGateway       |  AWS::EC2::InternetGateway                  |  CREATE_COMPLETE |
+|  Listener              |  AWS::ElasticLoadBalancingV2::Listener      |  CREATE_COMPLETE |
+|  LogGroup              |  AWS::Logs::LogGroup                        |  CREATE_COMPLETE |
+|  NatElasticIp          |  AWS::EC2::EIP                              |  CREATE_COMPLETE |
+|  NatGateway            |  AWS::EC2::NatGateway                       |  CREATE_COMPLETE |
+|  PrivateAssocA         |  AWS::EC2::SubnetRouteTableAssociation      |  CREATE_COMPLETE |
+|  PrivateAssocB         |  AWS::EC2::SubnetRouteTableAssociation      |  CREATE_COMPLETE |
+|  PrivateDefaultRoute   |  AWS::EC2::Route                            |  CREATE_COMPLETE |
+|  PrivateRouteTable     |  AWS::EC2::RouteTable                       |  CREATE_COMPLETE |
+|  PrivateSubnetA        |  AWS::EC2::Subnet                           |  CREATE_COMPLETE |
+|  PrivateSubnetB        |  AWS::EC2::Subnet                           |  CREATE_COMPLETE |
+|  PublicAssocA          |  AWS::EC2::SubnetRouteTableAssociation      |  CREATE_COMPLETE |
+|  PublicAssocB          |  AWS::EC2::SubnetRouteTableAssociation      |  CREATE_COMPLETE |
+|  PublicDefaultRoute    |  AWS::EC2::Route                            |  CREATE_COMPLETE |
+|  PublicRouteTable      |  AWS::EC2::RouteTable                       |  CREATE_COMPLETE |
+|  PublicSubnetA         |  AWS::EC2::Subnet                           |  CREATE_COMPLETE |
+|  PublicSubnetB         |  AWS::EC2::Subnet                           |  CREATE_COMPLETE |
+|  Service               |  AWS::ECS::Service                          |  CREATE_COMPLETE |
+|  TargetGroup           |  AWS::ElasticLoadBalancingV2::TargetGroup   |  CREATE_COMPLETE |
+|  TaskDefinition        |  AWS::ECS::TaskDefinition                   |  CREATE_COMPLETE |
+|  TaskExecutionRole     |  AWS::IAM::Role                             |  CREATE_COMPLETE |
+|  TaskIngress           |  AWS::EC2::SecurityGroupIngress             |  CREATE_COMPLETE |
+|  TaskRole              |  AWS::IAM::Role                             |  CREATE_COMPLETE |
+|  TaskSecurityGroup     |  AWS::EC2::SecurityGroup                    |  CREATE_COMPLETE |
+|  Vpc                   |  AWS::EC2::VPC                              |  CREATE_COMPLETE |
++------------------------+---------------------------------------------+------------------+

@@ -1,0 +1,18 @@
+### 00. AWS identity and region (2026-12-07T04:20:08Z)
+$ aws sts get-caller-identity
+{
+    "UserId": "[REDACTED_USER_ID]",
+    "Account": "[REDACTED_ACCOUNT_ID]",
+    "Arn": "arn:aws:iam::[REDACTED_ACCOUNT_ID]:user/[REDACTED_IAM_USER]"
+}
+AWS_REGION=us-east-1
+STACK_NAME=seir-m3-lab03-gate02
+ECR_REPO=seir-m3-lab03-gate02
+ALLOWED_CIDR=[REDACTED_PUBLIC_IP]/32
+
+### Gate 01 checkpoint
+Local unit tests: Ran 15 tests ... OK (python:3.12-slim-bookworm container)
+$ aws cloudformation validate-template --template-body file://infra/gate02.yaml
+SEIR M3 Lab03 Gate02 - disposable private RDS + ECS Fargate synthetic ledger
+CAPABILITY_IAM
+Template change: EngineVersion 16.10 -> 16.13 (16.10 no longer offered by RDS in us-east-1; 16.13 is the current default 16.x)

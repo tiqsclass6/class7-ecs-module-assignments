@@ -1,0 +1,74 @@
+### 04. Security group proof (2026-12-07T04:30:45Z)
+$ aws ec2 describe-security-groups --filters vpc-id=<lab VPC>
+-----------------------------------------------------------------------
+|                       DescribeSecurityGroups                        |
++--------------------------------------------+------------------------+
+|                 Description                |         Group          |
++--------------------------------------------+------------------------+
+|  Lab only - restricted HTTP client ingress |  sg-06c233ada3d5c90c8  |
+|  Only ECS task can reach RDS               |  sg-0e65d5d14becca9d0  |
+|  ALB to API only                           |  sg-05067e0800238d224  |
+|  default VPC security group                |  sg-09568929ed69d8473  |
++--------------------------------------------+------------------------+
+Ingress rules per group (port range, source CIDR or source SG):
+[
+    {
+        "Group": "sg-06c233ada3d5c90c8",
+        "Desc": "Lab only - restricted HTTP client ingress",
+        "Ingress": [
+            {
+                "FromPort": 80,
+                "ToPort": 80,
+                "SourceCidrs": [
+                    "[REDACTED_PUBLIC_IP]/32"
+                ],
+                "SourceSecurityGroups": []
+            }
+        ]
+    },
+    {
+        "Group": "sg-0e65d5d14becca9d0",
+        "Desc": "Only ECS task can reach RDS",
+        "Ingress": [
+            {
+                "FromPort": 5432,
+                "ToPort": 5432,
+                "SourceCidrs": [],
+                "SourceSecurityGroups": [
+                    "sg-05067e0800238d224"
+                ]
+            }
+        ]
+    },
+    {
+        "Group": "sg-05067e0800238d224",
+        "Desc": "ALB to API only",
+        "Ingress": [
+            {
+                "FromPort": 8080,
+                "ToPort": 8080,
+                "SourceCidrs": [],
+                "SourceSecurityGroups": [
+                    "sg-06c233ada3d5c90c8"
+                ]
+            }
+        ]
+    },
+    {
+        "Group": "sg-09568929ed69d8473",
+        "Desc": "default VPC security group",
+        "Ingress": [
+            {
+                "FromPort": null,
+                "ToPort": null,
+                "SourceCidrs": [],
+                "SourceSecurityGroups": [
+                    "sg-09568929ed69d8473"
+                ]
+            }
+        ]
+    }
+]
+Task security group (from stack output TaskSecurityGroupId): sg-05067e0800238d224
+RDS security group: sg-0e65d5d14becca9d0
+CHECK: RDS SG has exactly one ingress rule, TCP 5432 from the ECS task SG only, no CIDR ranges: PASS

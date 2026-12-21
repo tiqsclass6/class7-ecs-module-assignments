@@ -1,0 +1,54 @@
+### 07a. Synthetic transfer, idempotent replay, conservation (through the ALB) (2026-12-07T04:32:50Z)
+Endpoint: <ALB DNS name>
+Before:
+{"account_id":1001,"display_name":"Synthetic Checking","currency":"USD","balance":"998.75"}
+{"account_id":1002,"display_name":"Synthetic Savings","currency":"USD","balance":"501.25"}
+sum = 1500.0
+POST /v1/transfers (amount 25.00, transfer_id d634bc5c-aea9-4e95-8964-fff7adfad644):
+{"transfer_id":"d634bc5c-aea9-4e95-8964-fff7adfad644","status":"POSTED","replayed":false,"amount":"25.00"}  [HTTP 200]
+Replay, identical body:
+{"transfer_id":"d634bc5c-aea9-4e95-8964-fff7adfad644","status":"POSTED","replayed":true,"amount":"25.00"}  [HTTP 200]
+Same transfer_id, changed amount 30.00:
+{"detail":"idempotency key reused for different transfer"}  [HTTP 409]
+Overdraft 5000.00 with a new id:
+{"detail":"insufficient funds"}  [HTTP 409]
+After (moved by exactly 25.00 once; sum unchanged):
+{"account_id":1001,"display_name":"Synthetic Checking","currency":"USD","balance":"973.75"}
+{"account_id":1002,"display_name":"Synthetic Savings","currency":"USD","balance":"526.25"}
+sum = 1500.0
+/db/ready:
+{"status":"ready"}
+
+### 07b. Persistence across ECS task replacement (2026-12-07T04:32:54Z)
+1. Balances before:
+{"account_id":1001,"display_name":"Synthetic Checking","currency":"USD","balance":"973.75"}
+{"account_id":1002,"display_name":"Synthetic Savings","currency":"USD","balance":"526.25"}
+sum = 1500.0
+2. RDS DB instance identifier: seir-m3-lab03-gate02-database-klgkieu6gz2i
+   Service tasks before:
+   8e420f58365f44e5a0bf00ec70ecd4d8
+   c9b46ce9729940c8a5e3de2d2c83af65
+3. Stopping ONE service task: 8e420f58365f44e5a0bf00ec70ecd4d8
+DEACTIVATING	STOPPED
+   t+ 13s desired/running/pending=2/1/0 healthy_targets=2
+   t+ 28s desired/running/pending=2/1/0 healthy_targets=2
+   t+ 43s desired/running/pending=2/1/1 healthy_targets=1
+   t+ 59s desired/running/pending=2/1/1 healthy_targets=1
+   t+ 74s desired/running/pending=2/1/1 healthy_targets=2
+   t+ 89s desired/running/pending=2/2/0 healthy_targets=2
+   Service tasks after:
+   c9b46ce9729940c8a5e3de2d2c83af65
+   d7cadf38725c41e98241f978c94b10ab
+   Stopped task:
+   DEACTIVATING	UserInitiated	SEIR Lab03 Gate02 persistence exercise
+   Latest service events:
+   2026-12-06T20:34:31.921000-08:00	(service seir-m3-lab03-gate02-Service-OKoETDREvVIV) has reached a steady state.
+   2026-12-06T20:34:13.525000-08:00	(service seir-m3-lab03-gate02-Service-OKoETDREvVIV) registered 1 targets in (target-group arn:aws:elasticloadbalancing:us-east-1:[REDACTED_ACCOUNT_ID]:targetgroup/seir-m-Targe-VHNUTK28RZEN/142351df2e3ce3c4)
+   2026-12-06T20:33:35.694000-08:00	(service seir-m3-lab03-gate02-Service-OKoETDREvVIV) has started 1 tasks: (task d7cadf38725c41e98241f978c94b10ab).
+   2026-12-06T20:33:34.874000-08:00	(service seir-m3-lab03-gate02-Service-OKoETDREvVIV, taskSet ecs-svc/1155629756666997833) has begun draining connections on 1 tasks.
+4. Balances after replacement (must match step 1):
+{"account_id":1001,"display_name":"Synthetic Checking","currency":"USD","balance":"973.75"}
+{"account_id":1002,"display_name":"Synthetic Savings","currency":"USD","balance":"526.25"}
+sum = 1500.0
+   RDS instance unchanged:
+   seir-m3-lab03-gate02-database-klgkieu6gz2i	available	2026-12-07T04:25:14.087000+00:00

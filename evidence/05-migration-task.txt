@@ -1,0 +1,20 @@
+### 05. Schema migration task (2026-12-07T04:28:22Z)
+$ ACK_MIGRATE=yes bash scripts/migrate.sh
+Migration task: arn:aws:ecs:us-east-1:[REDACTED_ACCOUNT_ID]:task/seir-m3-lab03-gate02-Cluster-LtBlaX8Tn8OX/b491c1dfca894bbda8297a4a02eefc2d
+Migration exit 0. Schema initialized; database contents persist across ECS replacements.
+
+$ aws ecs describe-tasks (migration task)
+{
+    "lastStatus": "STOPPED",
+    "stopCode": "EssentialContainerExited",
+    "stoppedReason": "Essential container in task exited",
+    "exitCode": 0,
+    "command": [
+        "python",
+        "-m",
+        "app.migrate"
+    ]
+}
+
+$ aws logs get-log-events (stream api/api/b491c1dfca894bbda8297a4a02eefc2d)
+SCHEMA_MIGRATION_OK

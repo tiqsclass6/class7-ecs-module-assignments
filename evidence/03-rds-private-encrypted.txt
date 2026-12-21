@@ -1,0 +1,30 @@
+### 03. RDS metadata: private and encrypted (2026-12-07T04:30:32Z)
+$ aws rds describe-db-instances --db-instance-identifier <DatabaseId>
+---------------------------------------------------------------------------
+|                           DescribeDBInstances                           |
++---------------------+---------------------------------------------------+
+|  BackupRetention    |  0                                                |
+|  Class              |  db.t3.micro                                      |
+|  DeletionProtection |  False                                            |
+|  Engine             |  postgres                                         |
+|  EngineVersion      |  16.13                                            |
+|  MultiAZ            |  False                                            |
+|  PubliclyAccessible |  False                                            |
+|  Status             |  available                                        |
+|  StorageEncrypted   |  True                                             |
+|  SubnetGroup        |  seir-m3-lab03-gate02-dbsubnetgroup-3iihkvudbcsr  |
+|  VpcSecurityGroups  |  sg-0e65d5d14becca9d0                             |
++---------------------+---------------------------------------------------+
+$ RDS subnets are the PRIVATE subnets (route 0.0.0.0/0 -> NAT, not IGW)
+  subnet-0e3c4aa06817e24c8  default route via: nat-0a7efab4ea65caa42	None
+  subnet-0746e957162525845  default route via: nat-0a7efab4ea65caa42	None
+  Stack outputs PrivateSubnetA/B: subnet-0746e957162525845 subnet-0e3c4aa06817e24c8
+$ aws secretsmanager describe-secret (metadata only; the value is NOT retrieved)
+--------------------------------------------------------------------------------
+|                                DescribeSecret                                |
++-----------------+------------------------------------------------------------+
+|  Created        |  2026-12-06T20:21:00.808000-08:00                          |
+|  Description    |  Disposable synthetic SEIR Gate02 PostgreSQL credentials   |
+|  Name           |  DbSecret-gHvM1X8XcpiQ                                     |
+|  RotationEnabled|  None                                                      |
++-----------------+------------------------------------------------------------+

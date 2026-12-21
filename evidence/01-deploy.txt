@@ -1,0 +1,115 @@
+### 01. Deploy (2026-12-07T04:20:23Z)
+$ bash scripts/deploy.sh
+Deploying to AWS account [REDACTED_ACCOUNT_ID] in us-east-1
+#0 building with "desktop-linux" instance using docker driver
+
+#1 transferring dockerfile: 782B done
+
+
+#3 transferring context: 2B done
+
+#4 transferring context: 17.06kB done
+
+#5 [builder 1/5] FROM docker.io/library/python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64
+#5 resolve docker.io/library/python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64 0.0s done
+
+#6 [stage-1 3/8] WORKDIR /app
+
+#7 [stage-1 2/8] RUN apt-get update && apt-get install -y --no-install-recommends libcob4 && rm -rf /var/lib/apt/lists/* && useradd -r -u 10001 appuser
+
+#8 [stage-1 4/8] COPY requirements.txt ./requirements.txt
+
+#9 [builder 4/5] COPY cobol/finance.cbl ./finance.cbl
+
+#10 [builder 5/5] RUN cobc -x -free -o /build/finance /build/finance.cbl
+
+#11 [builder 3/5] WORKDIR /build
+
+#12 [stage-1 5/8] RUN pip install --no-cache-dir -r requirements.txt
+
+#13 [builder 2/5] RUN apt-get update && apt-get install -y --no-install-recommends gnucobol && rm -rf /var/lib/apt/lists/*
+
+#14 [stage-1 6/8] COPY --from=builder /build/finance /usr/local/bin/finance
+
+#15 [stage-1 7/8] COPY app ./app
+
+#16 [stage-1 8/8] COPY db ./db
+
+#17 unpacking to [REDACTED_ACCOUNT_ID].dkr.ecr.us-east-1.amazonaws.com/seir-m3-lab03-gate02:gate02-20261207042032 0.0s done
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/rujmuvi0dbj23t8ha9s5qs5sw
+The push refers to repository [[REDACTED_ACCOUNT_ID].dkr.ecr.us-east-1.amazonaws.com/seir-m3-lab03-gate02]
+44136fa355b3: Waiting
+b1dd3d113aab: Waiting
+38f2d47d8c02: Waiting
+dd27e36d7b23: Waiting
+b1dd3d113aab: Waiting
+38f2d47d8c02: Waiting
+dd27e36d7b23: Waiting
+44136fa355b3: Waiting
+dd27e36d7b23: Waiting
+44136fa355b3: Waiting
+b1dd3d113aab: Waiting
+38f2d47d8c02: Waiting
+38f2d47d8c02: Waiting
+dd27e36d7b23: Waiting
+44136fa355b3: Waiting
+b1dd3d113aab: Waiting
+38f2d47d8c02: Waiting
+dd27e36d7b23: Waiting
+44136fa355b3: Waiting
+b1dd3d113aab: Waiting
+dd27e36d7b23: Waiting
+44136fa355b3: Pushed
+35c1cb66845b: Waiting
+35c1cb66845b: Waiting
+700042941e8d: Waiting
+35c1cb66845b: Waiting
+3a0aa0c343ec: Waiting
+dd27e36d7b23: Pushed
+700042941e8d: Waiting
+3a0aa0c343ec: Waiting
+3a0aa0c343ec: Waiting
+700042941e8d: Waiting
+38f2d47d8c02: Pushed
+dbfa205e5f72: Waiting
+dbfa205e5f72: Waiting
+1c07e67b8254: Waiting
+dbfa205e5f72: Waiting
+700042941e8d: Pushed
+1c07e67b8254: Waiting
+dbfa205e5f72: Waiting
+1c07e67b8254: Waiting
+1c07e67b8254: Waiting
+1c07e67b8254: Waiting
+dbfa205e5f72: Pushed
+916f66ffe28e: Waiting
+916f66ffe28e: Waiting
+1c07e67b8254: Pushed
+31610d039d76: Waiting
+916f66ffe28e: Waiting
+31610d039d76: Waiting
+31610d039d76: Waiting
+31610d039d76: Waiting
+4470d968d97f: Waiting
+31610d039d76: Pushed
+4470d968d97f: Waiting
+4470d968d97f: Pushed
+286a517b4b27: Waiting
+286a517b4b27: Waiting
+b1dd3d113aab: Pushed
+286a517b4b27: Pushed
+916f66ffe28e: Pushed
+35c1cb66845b: Pushed
+3a0aa0c343ec: Pushed
+gate02-20261207042032: digest: sha256:4c41b0110f7288f6a67f0b19cebfe3474f93662b8a56b218a9970dd95f72521f size: 856
+Deploying CloudFormation with immutable image [REDACTED_ACCOUNT_ID].dkr.ecr.us-east-1.amazonaws.com/seir-m3-lab03-gate02@sha256:4c41b0110f7288f6a67f0b19cebfe3474f93662b8a56b218a9970dd95f72521f
+
+Waiting for changeset to be created..
+Waiting for stack create/update to complete
+Successfully created/updated stack - seir-m3-lab03-gate02
+
+Stack completed. Database schema is NOT initialized yet.
+Next: ACK_MIGRATE=yes bash scripts/migrate.sh
+exit=0
+finished 2026-12-07T04:28:03Z

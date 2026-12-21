@@ -1,0 +1,31 @@
+### 06. verify_aws.sh (2026-12-07T04:31:01Z)
+$ bash scripts/verify_aws.sh
+--- RDS public access and status ---
+---------------------
+|DescribeDBInstances|
++-------------------+
+|  available        |
+|  False            |
+|  True             |
+|  postgres         |
++-------------------+
+--- ECS service counts ---
+------------------
+|DescribeServices|
++----------------+
+|  2             |
+|  2             |
+|  0             |
++----------------+
+--- Target group health ---
+-----------------------------
+|   DescribeTargetHealth    |
++---------------+-----------+
+|  10.83.11.245 |  healthy  |
+|  10.83.10.246 |  healthy  |
++---------------+-----------+
+--- Synthetic ledger API (writes $1.25 to disposable account state) ---
+PASS: COBOL interest, Postgres readiness, persisted transfer, replay idempotency and balance conservation
+Transfer ID: 05432fd9-c3e5-4f36-8d59-6c0b200c41a3 Balances: 998.75 501.25
+PASS: ECS two tasks, ALB targets, private RDS and DB-backed API
+exit=0
