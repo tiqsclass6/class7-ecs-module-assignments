@@ -21,7 +21,7 @@
 **Status.**
 
 | **Part**                                | Status                                                          |
-|-----------------------------------------|-----------------------------------------------------------------|
+| --------------------------------------- | --------------------------------------------------------------- |
 | **Local build and run**                 | Done                                                            |
 | **Deploy to ECS (`scripts/deploy.sh`)** | Done, task exit code 0                                          |
 | **Console verification**                | Done                                                            |
@@ -33,7 +33,7 @@
 ## **Requirements**
 
 | **Tool**                             | Needed?  | Notes                                                                                                                          |
-|--------------------------------------|----------|--------------------------------------------------------------------------------------------------------------------------------|
+| ------------------------------------ | -------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | **Docker Desktop**                   | Yes      | Linux containers. The engine must be running before `scripts/deploy.sh`.                                                       |
 | **AWS CLI v2**                       | Yes      | Logged in, checked with `aws sts get-caller-identity`. Tested with 2.42.7.                                                     |
 | **Bash**                             | Yes      | Git Bash or MSYS2 on Windows (tested in UCRT64). WSL2 or Linux also works.                                                     |
@@ -102,7 +102,7 @@ Evidence is in [**`docs/images/`**](docs/images/). Terminal output is saved as a
 Account IDs, VPC and security group IDs, task and request IDs, IP addresses, and IAM identifiers are redacted. Redacted values appear as placeholders such as `123456789012` and `sg-0example000000000`.
 
 | **Runbook step**       | Evidence                                       | What it shows                                        |
-|------------------------|------------------------------------------------|------------------------------------------------------|
+| ---------------------- | ---------------------------------------------- | ---------------------------------------------------- |
 | **1. Tools**           | `01-prerequisites.txt` / `.png`                | AWS CLI and Docker versions, identity, default VPC   |
 | **2. Local test**      | `02-local-build-and-run.txt` / `.png`          | Exit 0, `FINANCIAL INVARIANT PASSED`                 |
 | **3. Deploy**          | `03-deploy-output.txt` / `.png`                | Task exit code 0, CloudWatch lines                   |
@@ -160,7 +160,7 @@ Account IDs, VPC and security group IDs, task and request IDs, IP addresses, and
 ### **Failure exercise results (runbook section 5)**
 
 | **Exercise**             | Script                                        | Evidence                                                                            | Status        |
-|--------------------------|-----------------------------------------------|-------------------------------------------------------------------------------------|---------------|
+| ------------------------ | --------------------------------------------- | ----------------------------------------------------------------------------------- | ------------- |
 | **1. Compile failure**   | `scripts/tests/01-compile-failure.sh`         | `07-failure-exercises-local.txt`; passed locally                                    | Passed        |
 | **2. Invariant failure** | `scripts/tests/02-invariant-failure.sh --aws` | `07-failure-exercises-local.txt` (local) and `08-test-02-invariant-failure-aws.txt` | Passed on AWS |
 | **3. Bad image tag**     | `scripts/tests/03-bad-image-tag.sh`           | `05-test-03-bad-image-tag.txt`                                                      | Passed on AWS |
@@ -172,7 +172,7 @@ Exercises 1 and 2 are saved in `docs/images/07-failure-exercises-local.txt`.
 
 ## **Teardown**
 
-Done. The cluster, ECR repository, log group, and local lab images were removed. Evidence: `docs/images/09-teardown.txt`. The IAM role and security group were not removed (see below).
+Done. The cluster, ECR repository, log group, and local lab images were removed. The security group and the IAM role `seir-ecs-task-execution-lab` were deleted afterwards, so **no Lab 01 resources remain in AWS**. Evidence, including the final check: `docs/images/09-teardown.txt`.
 
 The runbook's cleanup (section 7) deletes the cluster, ECR repository, and log group:
 
@@ -183,7 +183,12 @@ aws ecr delete-repository --repository-name seir-cobol-finance --force --region 
 MSYS_NO_PATHCONV=1 aws logs delete-log-group --log-group-name /ecs/seir-cobol-batch --region "$AWS_REGION"
 ```
 
-These commands leave the IAM role `seir-ecs-task-execution-lab` and the security group `seir-cobol-no-ingress` in place. Delete them only after confirming nothing else uses them. If you provisioned with Terraform, `terraform destroy` removes everything.
+These commands leave the IAM role `seir-ecs-task-execution-lab` and the security group `seir-cobol-no-ingress` in place. Delete them only after confirming nothing else uses them; `scripts/deploy.sh` recreates both if you run the lab again. For the role, detach the policy first:
+
+```bash
+MSYS_NO_PATHCONV=1 aws iam detach-role-policy --role-name seir-ecs-task-execution-lab --policy-arn arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy
+aws iam delete-role --role-name seir-ecs-task-execution-lab
+``` If you provisioned with Terraform, `terraform destroy` removes everything.
 
 ---
 
@@ -199,7 +204,7 @@ These commands leave the IAM role `seir-ecs-task-execution-lab` and the security
 - **Silent failures.** The first script swallowed errors with `|| true`. The current one fails on unexpected errors and reports them.
 - **IAM propagation.** A new role isn't usable right away, so the script waits 15 seconds after creating it.
 
-**c. Teardown and savings.** Teardown is done, but I did not measure the savings. Fargate, ECR storage, and CloudWatch Logs charge while the resources exist. Record the savings here after teardown, including any problems with the cleanup.
+**c. Teardown and savings.** Teardown is done. The savings are small but real, because this lab is a one-shot batch job rather than an always-on service. Each task run (0.25 vCPU, 0.5 GB, about 10 seconds, billed for the 1-minute Fargate minimum) costs a fraction of a cent. What keeps charging after the lab are the leftovers: about 45 MB of ECR image storage and the CloudWatch log group, a few cents a month together at standard us-east-1 list prices. Deleting the repository, cluster and log group brings that to zero. The cleanup itself had no problems, because the commands already carried the `MSYS_NO_PATHCONV=1` prefix that the deploy needed. The real lesson for later labs: always-on resources such as a NAT gateway, a load balancer or an RDS instance cost roughly $0.15 an hour together, so teardown matters far more there.
 
 ---
 
@@ -236,13 +241,13 @@ These commands leave the IAM role `seir-ecs-task-execution-lab` and the security
 
 ## **Author**
 
-| **Role**            | **Name**                                  |
-| ------------------- | ----------------------------------------- |
-| **Author**          | T.I.Q.S.                                  |
-| **Group Leader**    | John Sweeney                              |
-| **Group Name**      | JerMutants - Brotherhood of the Wolfpack  |
-| **Cloud Platform**  | AWS                                       |
-| **Lab**             | Lab 1                                     |
-| **Project**         | COBOL on ECS Fargate                      |
-| **Version**         | 1.0                                       |
-| **Last Updated**    | November 30, 2026                         |
+| **Role**           | **Name**                                 |
+| ------------------ | ---------------------------------------- |
+| **Author**         | T.I.Q.S.                                 |
+| **Group Leader**   | John Sweeney                             |
+| **Group Name**     | JerMutants - Brotherhood of the Wolfpack |
+| **Cloud Platform** | AWS                                      |
+| **Lab**            | Lab 1                                    |
+| **Project**        | COBOL on ECS Fargate                     |
+| **Version**        | 1.0                                      |
+| **Last Updated**   | November 30, 2026                        |

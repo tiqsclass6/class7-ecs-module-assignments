@@ -1,5 +1,7 @@
 # **SEIR Foundations — Module 3 / Lab 01**
 
+---
+
 ## **Install and run COBOL on Amazon ECS Fargate**
 
 **Objective:** Move a COBOL batch program from the Module 1 EC2 model to a containerized ECS task. This introductory lab deliberately does **not** require FastAPI, RDS, an Application Load Balancer, or AI agents.

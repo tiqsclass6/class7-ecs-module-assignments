@@ -11,6 +11,8 @@ This directory provisions the same AWS resources as `../scripts/deploy.sh`, with
 
 **Choose one provisioning path per account: `scripts/deploy.sh` or Terraform, not both.** They create resources with identical names, so whichever runs second fails on the IAM role, security group, ECR repository, and cluster. If you already ran `scripts/deploy.sh`, clean up first (lab readme section 7, plus the role and security group) before using Terraform.
 
+---
+
 ## **Prerequisites**
 
 Everything in the lab readme, plus [**Terraform**](https://developer.hashicorp.com/terraform/install) >= 1.5. The configuration expects a default VPC in the target Region, same as the script.

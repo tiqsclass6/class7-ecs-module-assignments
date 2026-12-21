@@ -38,3 +38,13 @@ Deleted: sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
 
 $ docker images | grep -E 'seir-cobol-finance|dkr.ecr'
 (no lab images remain)
+
+### Follow-up teardown check (2026-12-11T01:47:04Z)
+The IAM role was detached and deleted by the student (aws iam detach-role-policy, then aws iam delete-role). Checks afterwards:
+IAM role seir-ecs-task-execution-lab: NoSuchEntity
+Security group seir-cobol-no-ingress: 0 found
+ECR repository seir-cobol-finance: RepositoryNotFoundException
+ECS cluster seir-module3 ACTIVE: 0
+Log group /ecs/seir-cobol-batch: 0 found
+ACTIVE task definitions seir-cobol-batch: 0
+Result: no Lab 01 resources remain in AWS.
