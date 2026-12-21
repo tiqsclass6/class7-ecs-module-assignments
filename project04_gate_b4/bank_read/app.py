@@ -2,31 +2,39 @@
 
 Do not mount this router onto the existing PUBLIC classroom banking ALB.
 Run with a database principal that has SELECT on accounts/transfers ONLY.
+The adapter accepts only a bank-audience gateway workload token and checks
+the requested account against the token account_ids claim.
 """
 from __future__ import annotations
-import hmac
 import os
-from datetime import datetime, timezone
 import time
 from fastapi import Request
 from contracts.audit import AuditEvent, emit, new_id, parse_id
-from uuid import UUID
 from fastapi import FastAPI, Header, HTTPException, Query
 from psycopg.rows import dict_row
 import psycopg
 from contracts.models import AccountOutput, HistoryOutput, TransferItem
 from bank_read.cursor import encode_cursor, decode_cursor
+from bank_read.workload import BankAuthFailed, authorize_account, bearer_token, verify_bank_token
 
 app = FastAPI(title="SEIR Private Banking Read Adapter", docs_url=None, redoc_url=None, openapi_url=None)
+
+def _workload_ok(authorization: str | None) -> bool:
+    token = bearer_token(authorization)
+    if token is None:
+        return False
+    try:
+        verify_bank_token(token)
+        return True
+    except BankAuthFailed:
+        return False
 
 @app.middleware("http")
 async def audit_requests(request: Request, call_next):
     start = time.monotonic()
     provided = request.headers.get("X-Correlation-ID")
-    # Accept a propagated correlation ID only when accompanied by a valid service credential.
-    # The application still authorizes the actual request independently.
-    token = os.getenv("BANK_READ_TOKEN", "")
-    authorized = len(token) >= 32 and hmac.compare_digest(token, request.headers.get("X-Internal-Service-Token", ""))
+    # Accept a propagated correlation ID only with a verified bank workload token.
+    authorized = _workload_ok(request.headers.get("authorization"))
     cid = (parse_id(provided) if authorized else None) or new_id()
     status = 500
     try:
@@ -40,10 +48,12 @@ async def audit_requests(request: Request, call_next):
                         outcome="allow" if reason == "OK" else "deny" if reason in ("UNAUTHORIZED", "NOT_FOUND", "INVALID_INPUT") else "error",
                         reason_code=reason, status_code=status, duration_ms=max(0,round((time.monotonic()-start)*1000))))
 
-def require_private_token(x_internal_service_token: str | None):
-    token = os.getenv("BANK_READ_TOKEN", "")
-    if len(token) < 32 or not x_internal_service_token or not hmac.compare_digest(token, x_internal_service_token):
-        raise HTTPException(status_code=403, detail="forbidden")
+def require_account(authorization: str | None, account_id: int) -> None:
+    try:
+        authorize_account(authorization, account_id)
+    except BankAuthFailed as exc:
+        status = 403
+        raise HTTPException(status_code=status, detail="forbidden") from exc
 
 def get_db():
     dsn = os.environ.get("BANK_READ_DSN", "")
@@ -65,10 +75,10 @@ def health():
     return {"status": "alive"}  # Do not route business data on this probe.
 
 @app.get("/internal/v1/accounts/{account_id}", response_model=AccountOutput)
-def account(account_id: int, x_internal_service_token: str | None = Header(default=None)):
-    require_private_token(x_internal_service_token)
+def account(account_id: int, authorization: str | None = Header(default=None)):
     if account_id <= 0:
         raise HTTPException(422, "invalid account_id")
+    require_account(authorization, account_id)
     try:
         with get_db() as db:
             row = db.execute("SELECT account_id, display_name, currency, balance_cents FROM accounts WHERE account_id=%s", (account_id,)).fetchone()
@@ -79,10 +89,10 @@ def account(account_id: int, x_internal_service_token: str | None = Header(defau
     return AccountOutput(account_id=row["account_id"],display_name=row["display_name"],currency=row["currency"].strip(),balance=money(row["balance_cents"]))
 
 @app.get("/internal/v1/accounts/{account_id}/transactions", response_model=HistoryOutput)
-def history(account_id: int, limit: int = Query(20,ge=1,le=50), cursor: str | None = Query(default=None,max_length=512), x_internal_service_token: str | None = Header(default=None)):
-    require_private_token(x_internal_service_token)
+def history(account_id: int, limit: int = Query(20,ge=1,le=50), cursor: str | None = Query(default=None,max_length=512), authorization: str | None = Header(default=None)):
     if account_id <= 0:
         raise HTTPException(422, "invalid account_id")
+    require_account(authorization, account_id)
     position = decode_cursor(cursor, account_id) if cursor else None
     try:
         with get_db() as db:

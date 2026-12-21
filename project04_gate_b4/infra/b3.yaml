@@ -17,6 +17,11 @@ Parameters:
   McpIssuer: {Type: String, AllowedPattern: '^https://[^ ]+$'}
   McpAudience: {Type: String, MinLength: 8}
   McpJwksUrl: {Type: String, AllowedPattern: '^https://[^ ]+$'}
+  BankAudience: {Type: String, MinLength: 8, Default: 'https://bank.seir-b3.internal/bank-read'}
+  GatewayClientSecretArn: {Type: String}
+  D2JwtSecretArn: {Type: String}
+  D2OpaSecretArn: {Type: String}
+  D2McpSecretArn: {Type: String}
 Resources:
   Namespace:
     Type: AWS::ServiceDiscovery::PrivateDnsNamespace
@@ -90,7 +95,7 @@ Resources:
         - PolicyName: ReadGatewaySecrets
           PolicyDocument:
             Version: '2012-10-17'
-            Statement: [{Effect: Allow, Action: 'secretsmanager:GetSecretValue', Resource: [!Ref SharedTokenArn, !Ref TlsSecretArn]}]
+            Statement: [{Effect: Allow, Action: 'secretsmanager:GetSecretValue', Resource: [!Ref GatewayClientSecretArn, !Ref TlsSecretArn, !Ref D2JwtSecretArn, !Ref D2OpaSecretArn, !Ref D2McpSecretArn]}]
   BankExecutionRole:
     Type: AWS::IAM::Role
     Properties:
@@ -102,13 +107,24 @@ Resources:
         - PolicyName: ReadBankSecrets
           PolicyDocument:
             Version: '2012-10-17'
-            Statement: [{Effect: Allow, Action: 'secretsmanager:GetSecretValue', Resource: [!Ref SharedTokenArn, !Ref ReaderSecretArn, !Ref CursorSecretArn, !Ref TlsSecretArn]}]
+            Statement: [{Effect: Allow, Action: 'secretsmanager:GetSecretValue', Resource: [!Ref ReaderSecretArn, !Ref CursorSecretArn, !Ref TlsSecretArn]}]
   GatewayTaskRole:
     Type: AWS::IAM::Role
     Properties:
       AssumeRolePolicyDocument:
         Version: '2012-10-17'
         Statement: [{Effect: Allow, Principal: {Service: ecs-tasks.amazonaws.com}, Action: 'sts:AssumeRole'}]
+      Policies:
+        - PolicyName: WriteD2Evidence
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: ['logs:CreateLogStream', 'logs:PutLogEvents']
+                Resource:
+                  - !Sub 'arn:aws:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/ecs/seir-m3-project04-live/jwt:*'
+                  - !Sub 'arn:aws:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/ecs/seir-m3-project04-live/opa:*'
+                  - !Sub 'arn:aws:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/ecs/seir-m3-project04-live/mcp:*'
   BankTaskRole:
     Type: AWS::IAM::Role
     Properties:
@@ -137,12 +153,26 @@ Resources:
             - {Name: MCP_AUDIENCE, Value: !Ref McpAudience}
             - {Name: MCP_JWKS_URL, Value: !Ref McpJwksUrl}
             - {Name: BANK_READ_BASE_URL, Value: 'https://bank.seir-b3.internal:8765'}
+            - {Name: BANK_AUDIENCE, Value: !Ref BankAudience}
+            - {Name: GATEWAY_CLIENT_ID, Value: classroom-gateway}
+            - {Name: B3_BANK_TOKEN_EXCHANGE, Value: 'yes'}
             - {Name: PYTHONDONTWRITEBYTECODE, Value: '1'}
+            - {Name: AWS_REGION, Value: !Ref 'AWS::Region'}
+            - {Name: D2_EMIT, Value: 'yes'}
+            - {Name: D2_JWT_KEY_ID, Value: 'jwt.lab-2026-12'}
+            - {Name: D2_OPA_KEY_ID, Value: 'opa.lab-2026-12'}
+            - {Name: D2_MCP_KEY_ID, Value: 'mcp.lab-2026-12'}
+            - {Name: D2_JWT_LOG_GROUP, Value: '/aws/ecs/seir-m3-project04-live/jwt'}
+            - {Name: D2_OPA_LOG_GROUP, Value: '/aws/ecs/seir-m3-project04-live/opa'}
+            - {Name: D2_MCP_LOG_GROUP, Value: '/aws/ecs/seir-m3-project04-live/mcp'}
           Secrets:
-            - {Name: BANK_READ_TOKEN, ValueFrom: !Ref SharedTokenArn}
+            - {Name: GATEWAY_CLIENT_SECRET, ValueFrom: !Ref GatewayClientSecretArn}
             - {Name: BANK_READ_CA_PEM, ValueFrom: !Sub '${TlsSecretArn}:ca_cert::'}
             - {Name: MCP_TLS_CERT_PEM, ValueFrom: !Sub '${TlsSecretArn}:proxy_cert::'}
             - {Name: MCP_TLS_KEY_PEM, ValueFrom: !Sub '${TlsSecretArn}:proxy_key::'}
+            - {Name: D2_JWT_KEY, ValueFrom: !Ref D2JwtSecretArn}
+            - {Name: D2_OPA_KEY, ValueFrom: !Ref D2OpaSecretArn}
+            - {Name: D2_MCP_KEY, ValueFrom: !Ref D2McpSecretArn}
           LogConfiguration:
             LogDriver: awslogs
             Options: {awslogs-group: !Ref GatewayLogs, awslogs-region: !Ref 'AWS::Region', awslogs-stream-prefix: proxy}
@@ -173,9 +203,12 @@ Resources:
             - {Name: B3_PRIVATE_ONLY, Value: 'yes'}
             - {Name: DB_HOST, Value: !Ref DatabaseEndpoint}
             - {Name: DB_NAME, Value: seir_lab03}
+            - {Name: MCP_ISSUER, Value: !Ref McpIssuer}
+            - {Name: MCP_JWKS_URL, Value: !Ref McpJwksUrl}
+            - {Name: BANK_AUDIENCE, Value: !Ref BankAudience}
+            - {Name: GATEWAY_CLIENT_ID, Value: classroom-gateway}
             - {Name: PYTHONDONTWRITEBYTECODE, Value: '1'}
           Secrets:
-            - {Name: BANK_READ_TOKEN, ValueFrom: !Ref SharedTokenArn}
             - {Name: CURSOR_SIGNING_KEY, ValueFrom: !Ref CursorSecretArn}
             - {Name: DB_READ_PASSWORD, ValueFrom: !Ref ReaderSecretArn}
             - {Name: BANK_TLS_CERT_PEM, ValueFrom: !Sub '${TlsSecretArn}:leaf_cert::'}

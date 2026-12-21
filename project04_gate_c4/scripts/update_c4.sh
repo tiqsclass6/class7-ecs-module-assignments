@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 : "${AWS_REGION:?}" "${CONFIRM_ACCOUNT_ID:?}" "${IMAGE_URI:?}" "${GATEWAY_SECURITY_GROUP_ID:?}"
-: "${TLS_SECRET_ARN:?}" "${ISSUER_CLIENT_SECRET_ARN:?}" "${REVIEWER_CLIENT_SECRET_ARN:?}"
+: "${TLS_SECRET_ARN:?}" "${ISSUER_CLIENT_SECRET_ARN:?}"
 : "${MCP_ISSUER:?}" "${MCP_AUDIENCE:?}" "${MCP_JWKS_URL:?}"
 [[ "${ACK_C4_COSTS:-}" == yes ]] || { echo 'ACK_C4_COSTS=yes required' >&2; exit 2; }
 [[ "$IMAGE_URI" == *@sha256:* ]] || { echo 'IMAGE_URI must be pinned by digest' >&2; exit 2; }
@@ -30,7 +30,6 @@ aws cloudformation create-change-set --region "$AWS_REGION" --stack-name "$stack
   "ParameterKey=GatewaySecurityGroupId,ParameterValue=$GATEWAY_SECURITY_GROUP_ID" \
   "ParameterKey=TlsSecretArn,ParameterValue=$TLS_SECRET_ARN" \
   "ParameterKey=IssuerClientSecretArn,ParameterValue=$ISSUER_CLIENT_SECRET_ARN" \
-  "ParameterKey=ReviewerClientSecretArn,ParameterValue=$REVIEWER_CLIENT_SECRET_ARN" \
   "ParameterKey=McpIssuer,ParameterValue=$MCP_ISSUER" \
   "ParameterKey=McpAudience,ParameterValue=$MCP_AUDIENCE" \
   "ParameterKey=McpJwksUrl,ParameterValue=$MCP_JWKS_URL" >/dev/null

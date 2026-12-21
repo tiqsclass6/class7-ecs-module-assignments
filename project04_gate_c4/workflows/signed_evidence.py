@@ -19,9 +19,9 @@ from common.d2_emit import RawEvent, canonical
 
 TRUST_PATH = Path(__file__).resolve().parents[1] / "trust" / "d2-public.json"
 REQUIRED = (
-    ("jwt", "token_verified", "allow"),
-    ("opa", "account_access_denied", "deny"),
-    ("mcp", "tool_call_blocked", "deny"),
+    ("jwt", "token_verified", "allow", "mcp.gateway"),
+    ("opa", "account_access_denied", "deny", "account/9999"),
+    ("mcp", "tool_call_blocked", "deny", "tool/get_account_summary"),
 )
 LOG_GROUPS = {
     "jwt": "D2_JWT_LOG_GROUP",
@@ -91,8 +91,13 @@ def matching_denial(events: list[tuple[str, RawEvent]], incident_id: UUID, corre
     for source, event in events:
         if event.incident_id != incident_id or event.correlation_id != correlation_id:
             continue
-        for required_source, event_type, outcome in REQUIRED:
-            if source == required_source and event.event_type == event_type and event.outcome == outcome:
+        for required_source, event_type, outcome, resource_ref in REQUIRED:
+            if (
+                source == required_source
+                and event.event_type == event_type
+                and event.outcome == outcome
+                and event.resource_ref == resource_ref
+            ):
                 found.add(required_source)
     return found == {"jwt", "opa", "mcp"}
 

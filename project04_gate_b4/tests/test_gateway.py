@@ -1,14 +1,22 @@
-import os
 import httpx
 import pytest
-from gateway.backend import BankingClient,BackendError
+from gateway.backend import BankingClient, BackendError
+from gateway.request_context import bind_request, reset_request
+
+BANK_TOKEN = "header.payload.signature"
+
+@pytest.fixture(autouse=True)
+def bank_hop():
+    tokens = bind_request("12345678-1234-4234-9234-123456789abc", "Bearer " + BANK_TOKEN)
+    yield
+    reset_request(tokens)
 
 def test_account_read_adapter(monkeypatch):
     monkeypatch.setenv('BANK_READ_BASE_URL','http://127.0.0.1:8765')
-    monkeypatch.setenv('BANK_READ_TOKEN','t'*40)
     def handler(req):
         assert req.url.path=='/internal/v1/accounts/1001'
-        assert req.headers['x-internal-service-token']=='t'*40
+        assert req.headers['authorization']=='Bearer ' + BANK_TOKEN
+        assert 'x-internal-service-token' not in req.headers
         return httpx.Response(200,json={'account_id':1001,'display_name':'Synthetic Checking','currency':'USD','balance':'1000.00'})
     with httpx.Client(transport=httpx.MockTransport(handler)) as client:
         result=BankingClient(client).get_account(1001)
@@ -17,7 +25,6 @@ def test_account_read_adapter(monkeypatch):
 
 def test_gateway_has_no_transfer_route(monkeypatch):
     monkeypatch.setenv('BANK_READ_BASE_URL','http://127.0.0.1:8765')
-    monkeypatch.setenv('BANK_READ_TOKEN','t'*40)
     def handler(req):
         assert req.method=='GET'
         assert not req.url.path.startswith('/v1/transfers')
@@ -27,5 +34,14 @@ def test_gateway_has_no_transfer_route(monkeypatch):
 
 def test_non_tls_remote_endpoint_denied(monkeypatch):
     monkeypatch.setenv('BANK_READ_BASE_URL','http://10.0.1.10:8000')
-    monkeypatch.setenv('BANK_READ_TOKEN','t'*40)
     with pytest.raises(BackendError): BankingClient().get_account(1001)
+
+def test_missing_bank_workload_token_fails_closed(monkeypatch):
+    monkeypatch.setenv('BANK_READ_BASE_URL','http://127.0.0.1:8765')
+    tokens = bind_request(None, None)
+    try:
+        with pytest.raises(BackendError) as err:
+            BankingClient().get_account(1001)
+        assert err.value.reason == 'INVALID_CONFIGURATION'
+    finally:
+        reset_request(tokens)

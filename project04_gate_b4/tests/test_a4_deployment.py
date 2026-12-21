@@ -4,13 +4,18 @@ import os
 import httpx
 import pytest
 from gateway.backend import BankingClient, BackendError
+from gateway.request_context import bind_request, reset_request
+
+BANK_TOKEN = "header.payload.signature"
 
 ROOT = Path(__file__).resolve().parents[1]
 
 @pytest.fixture(autouse=True)
 def isolate(monkeypatch):
-    monkeypatch.setenv('BANK_READ_TOKEN', 'a' * 40)
+    tokens = bind_request(None, 'Bearer ' + BANK_TOKEN)
     monkeypatch.delenv('BANK_READ_ALLOW_INTERNAL_HTTP', raising=False)
+    yield
+    reset_request(tokens)
 
 
 def test_private_http_must_be_explicit(monkeypatch):
@@ -33,7 +38,8 @@ def test_private_http_host_allowlisted(monkeypatch):
     monkeypatch.setenv('BANK_READ_BASE_URL', 'http://bank-read.seir.internal:8765')
     def handler(req):
         assert req.url.host == 'bank-read.seir.internal'
-        assert req.headers.get('x-internal-service-token') == 'a' * 40
+        assert req.headers.get('authorization') == 'Bearer ' + BANK_TOKEN
+        assert 'x-internal-service-token' not in req.headers
         return httpx.Response(503)
     with httpx.Client(transport=httpx.MockTransport(handler)) as client:
         with pytest.raises(BackendError) as e:

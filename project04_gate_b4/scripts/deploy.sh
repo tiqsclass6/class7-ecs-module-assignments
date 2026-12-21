@@ -2,6 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 : "${AWS_REGION:?}" "${CONFIRM_ACCOUNT_ID:?}" "${MCP_ISSUER:?}" "${MCP_AUDIENCE:?}" "${MCP_JWKS_URL:?}"
+: "${GATEWAY_CLIENT_SECRET_ARN:?}" "${D2_JWT_SECRET_ARN:?}" "${D2_OPA_SECRET_ARN:?}" "${D2_MCP_SECRET_ARN:?}"
 [[ "${ACK_B3_PRIVATE_ONLY:-}" == yes ]] || { echo 'ACK_B3_PRIVATE_ONLY=yes required' >&2; exit 2; }
 [[ "${ACK_SYNTHETIC_ONLY:-}" == yes ]] || { echo 'ACK_SYNTHETIC_ONLY=yes required' >&2; exit 2; }
 [[ "$MCP_ISSUER" == https://* && "$MCP_JWKS_URL" == https://* ]] || { echo 'Issuer and JWKS must both be HTTPS' >&2; exit 2; }
@@ -50,5 +51,8 @@ aws cloudformation deploy --region "$AWS_REGION" --stack-name "$B3_STACK" --temp
   "DatabaseEndpoint=$DB_HOST" "DatabaseSecurityGroupId=$DB_SG" \
   "ReaderSecretArn=$READER" "SharedTokenArn=$TOKEN" "CursorSecretArn=$CURSOR" "TlsSecretArn=$TLS_ARN" \
   "GatewayImage=$(image gateway)" "BankImage=$(image bank)" "OpaImage=$(image opa)" \
-  "McpIssuer=$MCP_ISSUER" "McpAudience=$MCP_AUDIENCE" "McpJwksUrl=$MCP_JWKS_URL"
+  "McpIssuer=$MCP_ISSUER" "McpAudience=$MCP_AUDIENCE" "McpJwksUrl=$MCP_JWKS_URL" \
+  "BankAudience=https://bank.seir-b3.internal/bank-read" \
+  "GatewayClientSecretArn=$GATEWAY_CLIENT_SECRET_ARN" \
+  "D2JwtSecretArn=$D2_JWT_SECRET_ARN" "D2OpaSecretArn=$D2_OPA_SECRET_ARN" "D2McpSecretArn=$D2_MCP_SECRET_ARN"
 printf '%s\n' 'Deployment submitted. Validate B3, then deliberately retire A4 legacy MCP service.'

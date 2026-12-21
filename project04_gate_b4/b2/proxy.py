@@ -20,6 +20,7 @@ from pydantic import ValidationError
 from b2.identity import JWTVerifier, AuthenticationFailed
 from b2.policy import OPAAuthorizer, PolicyUnavailable
 from b2.contracts import AuthorizationInput, ToolRequest
+from contracts.audit import parse_id
 
 LOG = logging.getLogger('gate_b2')
 ALLOWED_METHODS = {'initialize', 'notifications/initialized','ping','tools/list','tools/call'}
@@ -28,7 +29,7 @@ MAX_RESPONSE = 2 * 1024 * 1024
 
 
 def create_app(*, verifier: JWTVerifier, authorizer: OPAAuthorizer, upstream: str,
-               transport: httpx.AsyncBaseTransport | None = None):
+               transport: httpx.AsyncBaseTransport | None = None, emitter=None, token_exchanger=None):
     u = urlsplit(upstream)
     if u.scheme != 'http' or u.hostname not in ('127.0.0.1', 'localhost') or u.username or u.password or u.query or u.fragment or u.path not in ('/mcp','/mcp/'):
         raise ValueError('Upstream MUST be a loopback MCP URL on /mcp')
@@ -49,11 +50,15 @@ def create_app(*, verifier: JWTVerifier, authorizer: OPAAuthorizer, upstream: st
     @app.api_route('/mcp', methods=['POST','GET','DELETE'])
     async def protected_mcp(request: Request):
         start = time.monotonic()
-        correlation = str(uuid.uuid4())
+        requested_correlation = parse_id(request.headers.get('x-correlation-id'))
+        incident = parse_id(request.headers.get('x-incident-id'))
+        correlation = str(requested_correlation or uuid.uuid4())
         outcome = 'deny'
         reason = 'UNAUTHORIZED'
         method = ''
         principal = None
+        bank_token = None
+        trace = incident is not None and requested_correlation is not None
         try:
             auth = request.headers.get('authorization','')
             if not auth.startswith('Bearer ') or not auth[7:].strip() or ',' in auth:
@@ -62,6 +67,14 @@ def create_app(*, verifier: JWTVerifier, authorizer: OPAAuthorizer, upstream: st
                 principal = verifier.verify(auth[7:].strip())
             except AuthenticationFailed:
                 return JSONResponse({'error':'unauthorized'},status_code=401,headers={'WWW-Authenticate':'Bearer error="invalid_token"'})
+            if trace and emitter is not None:
+                actor = principal.subject if principal.subject.replace('.', '').replace('_', '').replace('-', '').isalnum() else 'authenticated.client'
+                try:
+                    emitter.emit(source='jwt', incident_id=incident, correlation_id=requested_correlation,
+                                 event_type='token_verified', outcome='allow', actor_ref=actor,
+                                 resource_ref='mcp.gateway', summary='Valid JWT with read scope')
+                except Exception:
+                    LOG.info(json.dumps({'component':'d2_emitter','outcome':'error','reason_code':'EMIT_FAILED'}))
             if request.method != 'POST':
                 # This first implementation deliberately supports stateless POST only.
                 reason='METHOD_NOT_SUPPORTED'
@@ -102,7 +115,20 @@ def create_app(*, verifier: JWTVerifier, authorizer: OPAAuthorizer, upstream: st
                         return JSONResponse({'error':'authorization_unavailable'},status_code=503)
                     if not allowed:
                         reason='POLICY_DENY'
-                        return JSONResponse({'error':'forbidden'},status_code=403)
+                        if trace and emitter is not None:
+                            actor = principal.subject
+                            try:
+                                emitter.emit(source='opa', incident_id=incident, correlation_id=requested_correlation,
+                                             event_type='account_access_denied', outcome='deny', actor_ref=actor,
+                                             resource_ref=f'account/{validated.account_id}',
+                                             summary='Account outside signed entitlements')
+                                emitter.emit(source='mcp', incident_id=incident, correlation_id=requested_correlation,
+                                             event_type='tool_call_blocked', outcome='deny', actor_ref=actor,
+                                             resource_ref=f'tool/{validated.tool}',
+                                             summary='MCP request blocked before bank adapter')
+                            except Exception:
+                                LOG.info(json.dumps({'component':'d2_emitter','outcome':'error','reason_code':'EMIT_FAILED'}))
+                        return JSONResponse({'error':'forbidden'},status_code=403,headers={'X-Correlation-ID':correlation})
                     # Gateway tool definitions do not accept 'purpose'; policy uses it only.
                     # Strip it before forwarding. The private MCP server has only read tools.
                     safe = dict(body)
@@ -110,6 +136,15 @@ def create_app(*, verifier: JWTVerifier, authorizer: OPAAuthorizer, upstream: st
                     safe_params['arguments'] = {k:v for k,v in args.items() if k!='purpose'}
                     safe['params'] = safe_params
                     raw = json.dumps(safe,separators=(',',':')).encode()
+                    if token_exchanger is not None:
+                        try:
+                            bank_token = await token_exchanger(auth[7:].strip())
+                        except Exception:
+                            reason='TOKEN_EXCHANGE_FAILED'
+                            return JSONResponse({'error':'authorization_unavailable'},status_code=503)
+                        if not isinstance(bank_token, str) or bank_token.count('.') != 2 or bank_token == auth[7:].strip():
+                            reason='TOKEN_EXCHANGE_FAILED'
+                            return JSONResponse({'error':'authorization_unavailable'},status_code=503)
                 elif method == 'tools/list' and 'banking:read' not in principal.scopes:
                     reason='SCOPE_DENY'
                     return JSONResponse({'error':'forbidden'},status_code=403)
@@ -121,6 +156,9 @@ def create_app(*, verifier: JWTVerifier, authorizer: OPAAuthorizer, upstream: st
                              'accept':request.headers.get('accept','application/json, text/event-stream'),
                              'mcp-protocol-version':request.headers.get('mcp-protocol-version','2025-06-18'),
                              'x-correlation-id':correlation}
+            # The client bearer stays on this proxy. Only a bank-audience workload token may cross to loopback MCP.
+            if bank_token is not None:
+                forward_headers['authorization'] = 'Bearer ' + bank_token
             try:
                 async with httpx.AsyncClient(timeout=10, transport=transport, follow_redirects=False,trust_env=False) as client:
                     upstream_response = await client.post(upstream,content=raw,headers=forward_headers)

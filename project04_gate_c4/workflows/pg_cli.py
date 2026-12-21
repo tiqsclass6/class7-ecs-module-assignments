@@ -94,17 +94,27 @@ def emit_review_events(snapshot) -> None:
         raise RuntimeError("financial actions are forbidden")
 
 
-def execute(graph, args):
+def execute(graph, args, event=None):
     closure = None
     if args.command == "start":
-        event = load_event(args)
+        event = event if event is not None else load_event(args)
         ident = str(event.incident_id)
-        if graph.get_state(config(ident)).values:
-            raise ValueError("incident already exists; no replay of analysis")
-        result = graph.invoke({"event": event.model_dump(mode="json"),
-                               "mode": args.mode, "status": "RECEIVED",
-                               "actions_executed": []}, config(ident))
-        emit_review_events(graph.get_state(config(ident)))
+        prior = graph.get_state(config(ident))
+        if prior.values:
+            # A checkpoint that already reached review must not be analyzed again.
+            # Re-running start only finishes a failed signed emit.
+            if prior.values.get("status") != "AWAITING_REVIEW" or prior.values.get("event", {}).get("incident_id") != ident:
+                raise ValueError("incident already exists; no replay of analysis")
+        else:
+            graph.invoke({"event": event.model_dump(mode="json"),
+                          "mode": args.mode, "status": "RECEIVED",
+                          "actions_executed": []}, config(ident))
+        try:
+            emit_review_events(graph.get_state(config(ident)))
+        except Exception as exc:
+            raise ValueError(
+                f"incident {ident} is saved; rerun emit --incident-id {ident} without replaying analysis"
+            ) from exc
     elif args.command == "emit":
         ident = str(UUID(args.incident_id))
         prior = graph.get_state(config(ident))
@@ -126,7 +136,8 @@ def execute(graph, args):
             # the subject of a verified classroom reviewer token.
             try:
                 reviewer = authenticated_reviewer(args.reviewer)
-                closure = adjudicate_closure()
+                saved = IncidentEvent.model_validate_json(json.dumps(prior.values["event"]))
+                closure = adjudicate_closure(saved.incident_id, saved.correlation_id)
             except (ReviewerRejected, ClosureDenied) as exc:
                 raise ValueError(str(exc)) from exc
             decision = HumanDecision(approved=args.approve, reviewer=reviewer,
@@ -169,10 +180,12 @@ def main():
             saver.setup()
             print(json.dumps({"status":"CHECKPOINT_SCHEMA_READY"}))
         else:
-            ident = (load_event(args).incident_id
-                     if args.command == "start" else UUID(args.incident_id))
+            # Live start mints a new incident. Load it once so the lock and the
+            # checkpoint use the same incident and the same gateway denial.
+            event = load_event(args) if args.command == "start" else None
+            ident = event.incident_id if event is not None else UUID(args.incident_id)
             with incident_lock(ident):
-                print(json.dumps(execute(graph, args), indent=2))
+                print(json.dumps(execute(graph, args, event), indent=2))
 
 
 if __name__ == "__main__":

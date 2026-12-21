@@ -9,14 +9,20 @@ logging.basicConfig(level=logging.INFO, format="%(message)s")
 from b2.identity import JWTVerifier
 from b2.policy import OPAAuthorizer
 from b2.proxy import create_app
+from b3.d2_emit import emitter_from_environment
+from gateway.workload import exchange_for_bank
 
 def make_app():
     if os.environ.get("B3_PRIVATE_ONLY") != "yes":
         raise RuntimeError("Private deployment required")
+    if os.environ.get("B3_BANK_TOKEN_EXCHANGE") != "yes":
+        raise RuntimeError("Bank token exchange required")
     verifier = JWTVerifier.from_environment()
     return create_app(verifier=verifier,
         authorizer=OPAAuthorizer("http://127.0.0.1:8181/v1/data/seir/mcp/decision"),
-        upstream="http://127.0.0.1:8001/mcp")
+        upstream="http://127.0.0.1:8001/mcp",
+        emitter=emitter_from_environment(("jwt", "opa", "mcp")),
+        token_exchanger=exchange_for_bank)
 
 if __name__ == "__main__":
     certificate = os.environ.get("MCP_TLS_CERT_PEM", "")

@@ -19,7 +19,7 @@
 
 ```text
 Agent / MCP client
-  -> MCP gateway (read-only tools, Pydantic-validated)        Track A
+  -> MCP gateway (read-only tools, Pydantic-validated)         Track A
   -> JWT identity + OPA policy, fail closed                    Track B
   -> private banking read adapter (SELECT-only DB role)        Track A
   -> RDS PostgreSQL ledger from Lab 03
@@ -54,6 +54,23 @@ Correlated, hash-chained security evidence + capstone report   Track D
 | **D2**   | Authenticated source collection                       | Local          | Done                     | [completion record](project04_gate_d2/README.md#gate-d2-completion-record-tiqs-2026-12-20) |
 | **D3**   | Controlled adversarial investigation                  | Local and live | Done                     | [completion record](project04_gate_d3/README.md#gate-d3-completion-record-tiqs-2026-12-20) |
 | **D4**   | Capstone assessment                                   | Local          | External review required | [completion record](project04_gate_d4/README.md#gate-d4-completion-record-tiqs-2026-12-20) |
+
+### **Module 3 branch index**
+
+Each Module 3 lab is a separate branch of this repository. This branch is the default, so the repository page opens on Project 04.
+
+| **Branch**                                                                                                          | Lab              | Topic                                                                | Runs on       |
+| ------------------------------------------------------------------------------------------------------------------- | ---------------- | -------------------------------------------------------------------- | ------------- |
+| **[`seir-cobol-ecs-lab`](https://github.com/tiqsclass6/class7-ecs-module-assignments/tree/seir-cobol-ecs-lab)**     | Lab 01           | Run COBOL once as an ECS Fargate task                                | AWS           |
+| **[`seir_lab02_cobol_ecs`](https://github.com/tiqsclass6/class7-ecs-module-assignments/tree/seir_lab02_cobol_ecs)** | Lab 02           | COBOL as an always-on service behind an ALB, all gates in one record | AWS           |
+| **[`seir_lab02_gate01`](https://github.com/tiqsclass6/class7-ecs-module-assignments/tree/seir_lab02_gate01)**       | Lab 02 / Gate 01 | Local COBOL + FastAPI service in Docker                              | Local         |
+| **[`seir_lab02_gate02`](https://github.com/tiqsclass6/class7-ecs-module-assignments/tree/seir_lab02_gate02)**       | Lab 02 / Gate 02 | COBOL + FastAPI on ECS Fargate                                       | AWS           |
+| **[`seir_lab02_gate03`](https://github.com/tiqsclass6/class7-ecs-module-assignments/tree/seir_lab02_gate03)**       | Lab 02 / Gate 03 | ECS desired-state recovery and incident response                     | AWS           |
+| **[`seir_lab03_gate01`](https://github.com/tiqsclass6/class7-ecs-module-assignments/tree/seir_lab03_gate01)**       | Lab 03 / Gate 01 | Persistent synthetic ledger with local PostgreSQL                    | Local         |
+| **[`seir_lab03_gate02`](https://github.com/tiqsclass6/class7-ecs-module-assignments/tree/seir_lab03_gate02)**       | Lab 03 / Gate 02 | Private RDS PostgreSQL + ECS Fargate ledger                          | AWS           |
+| **[`seir_lab03_gate03`](https://github.com/tiqsclass6/class7-ecs-module-assignments/tree/seir_lab03_gate03)**       | Lab 03 / Gate 03 | Concurrent transactions, failure injection, and recovery             | Local and AWS |
+| **[`seir_lab03_gate04`](https://github.com/tiqsclass6/class7-ecs-module-assignments/tree/seir_lab03_gate04)**       | Lab 03 / Gate 04 | Read-only agentic AI monitoring with LangGraph                       | Local         |
+| **[`seir_lab04_full`](https://github.com/tiqsclass6/class7-ecs-module-assignments/tree/seir_lab04_full)**           | Project 04       | Secure banking MCP gateway, 16 gates (this branch)                   | Local and AWS |
 
 ---
 

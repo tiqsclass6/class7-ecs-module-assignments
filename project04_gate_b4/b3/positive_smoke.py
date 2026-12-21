@@ -28,7 +28,9 @@ def record(ok: bool, message: str) -> None:
 
 
 def tls_context() -> ssl.SSLContext:
-    return ssl.create_default_context(cadata=CA_PEM)
+    context = ssl.create_default_context()
+    context.load_verify_locations(cadata=CA_PEM)
+    return context
 
 
 def mint(lab_case: str = "valid") -> str:

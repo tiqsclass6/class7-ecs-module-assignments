@@ -46,7 +46,8 @@ class BankingClient:
                 if "BEGIN CERTIFICATE" not in ca_pem:
                     reason = "INVALID_CONFIGURATION"
                     raise BackendError(reason, cid)
-                tls_context = ssl.create_default_context(cadata=ca_pem)
+                tls_context = ssl.create_default_context()
+                tls_context.load_verify_locations(cadata=ca_pem)
             else:
                 tls_context = True
             client = self._client or httpx.Client(timeout=3, follow_redirects=False, trust_env=False, verify=tls_context)

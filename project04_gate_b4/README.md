@@ -100,3 +100,5 @@ Recorded results:
 Evidence: [`evidence/b4-live-proof.txt`](evidence/b4-live-proof.txt), [`evidence/b4-local-summary.json`](evidence/b4-local-summary.json), and [`INCIDENT_REPORT_B4.md`](INCIDENT_REPORT_B4.md). Reviewer approval is still blank.
 
 The 2026-12-20 findings above are the original B4 observations. A 2026-12-21 retest closed the shared bank token, the split correlation id, the certificate expiry, and the A4 desired-count drift. The Lab 03 HTTP ALB resource remains, and its security group now has no ingress rules. Reviewer approval is still blank. Do not describe this classroom deployment as production Zero Trust. The retest is recorded in [`INCIDENT_REPORT_B4.md`](INCIDENT_REPORT_B4.md) and [`../project04_gate_b3/evidence/b3-open-items-retest.txt`](../project04_gate_b3/evidence/b3-open-items-retest.txt).
+
+Source follow-up: this folder's runtime copy now matches the current Gate B3 bank-token, correlation, issuer, and TLS controls. The historical B4 evidence files were left unchanged and are not proof of this source update. No stack was redeployed for this source follow-up.

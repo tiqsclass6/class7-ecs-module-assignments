@@ -30,7 +30,8 @@ def test_gateway_does_not_get_db_secret():
     task=r['GatewayTask']['Properties']['ContainerDefinitions'][0]
     names={x['Name'] for x in task['Secrets']}
     assert 'DB_READ_PASSWORD' not in names
-    assert 'BANK_READ_TOKEN' in names
+    assert 'BANK_READ_TOKEN' not in names
+    assert 'GATEWAY_CLIENT_SECRET' in names
     assert 'BANK_READ_CA_PEM' in names
     assert 'MCP_TLS_CERT_PEM' in names
 
@@ -49,7 +50,8 @@ def test_no_credential_in_smoke():
 def test_bank_uses_tls_and_reader_secret():
     r=stack()
     env={x['Name'] for x in r['BankTask']['Properties']['ContainerDefinitions'][0]['Secrets']}
-    assert {'DB_READ_PASSWORD','BANK_TLS_KEY_PEM','BANK_TLS_CERT_PEM','BANK_READ_TOKEN'} <= env
+    assert {'DB_READ_PASSWORD','BANK_TLS_KEY_PEM','BANK_TLS_CERT_PEM'} <= env
+    assert 'BANK_READ_TOKEN' not in env
 
 def test_legacy_cutover_is_required():
     assert 'ACK_RETIRE_A4_MCP' in (ROOT/'scripts/retire_legacy_a4.sh').read_text()

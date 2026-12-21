@@ -1,10 +1,13 @@
-"""Bind C4 resume to a classroom issuer reviewer token. The reviewer string is not enough."""
+"""Bind C4 resume to an externally supplied classroom reviewer token.
+
+The incident task verifies the token. It does not hold the reviewer client
+secret and it does not mint the token itself. The reviewer string is not enough.
+"""
 from __future__ import annotations
 
 import os
 from urllib.parse import urlsplit
 
-import httpx
 import jwt
 from jwt import PyJWKClient
 
@@ -18,30 +21,6 @@ def _https(url: str) -> str:
     if parsed.scheme != "https" or not parsed.netloc or parsed.query or parsed.fragment:
         raise ReviewerRejected("reviewer issuer is not configured")
     return url.rstrip("/")
-
-
-def mint_reviewer_token() -> str:
-    issuer = _https(os.environ.get("MCP_ISSUER", ""))
-    client_id = os.environ.get("REVIEWER_CLIENT_ID", "")
-    secret = os.environ.get("REVIEWER_CLIENT_SECRET", "")
-    if not client_id or len(secret) < 16:
-        raise ReviewerRejected("reviewer client is not configured")
-    try:
-        response = httpx.post(
-            issuer + "/token",
-            data={"grant_type": "client_credentials", "client_id": client_id, "client_secret": secret},
-            timeout=10,
-            follow_redirects=False,
-            trust_env=False,
-        )
-    except httpx.HTTPError as exc:
-        raise ReviewerRejected("reviewer issuer unavailable") from exc
-    if response.status_code != 200:
-        raise ReviewerRejected("reviewer token rejected")
-    token = response.json().get("access_token")
-    if not isinstance(token, str) or token.count(".") != 2:
-        raise ReviewerRejected("reviewer token rejected")
-    return token
 
 
 def verify_reviewer_token(token: str) -> str:
@@ -73,7 +52,10 @@ def verify_reviewer_token(token: str) -> str:
 
 
 def authenticated_reviewer(asserted: str) -> str:
-    subject = verify_reviewer_token(mint_reviewer_token())
+    token = os.environ.get("REVIEWER_TOKEN", "")
+    if not isinstance(token, str) or token.count(".") != 2 or len(token) > 8192:
+        raise ReviewerRejected("reviewer token is required")
+    subject = verify_reviewer_token(token)
     if asserted != subject:
         raise ReviewerRejected("reviewer label does not match the verified principal")
     return subject

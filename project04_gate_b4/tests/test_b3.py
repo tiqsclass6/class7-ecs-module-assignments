@@ -23,7 +23,9 @@ def test_bank_tls_required():
 
 def test_client_https_uses_ca_validation():
     s=(ROOT/'gateway/backend.py').read_text()
-    assert 'ssl.create_default_context(cadata=ca_pem)' in s
+    assert 'ssl.create_default_context()' in s
+    assert 'load_verify_locations(cadata=ca_pem)' in s
+    assert 'create_default_context(cadata=' not in s
     assert 'trust_env=False' in s
     assert 'follow_redirects=False' in s
 

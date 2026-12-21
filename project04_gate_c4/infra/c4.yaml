@@ -16,7 +16,6 @@ Parameters:
   GatewaySecurityGroupId: {Type: 'AWS::EC2::SecurityGroup::Id'}
   TlsSecretArn: {Type: String}
   IssuerClientSecretArn: {Type: String}
-  ReviewerClientSecretArn: {Type: String}
   McpIssuer: {Type: String, AllowedPattern: '^https://[^ ]+$'}
   McpAudience: {Type: String, MinLength: 8}
   McpJwksUrl: {Type: String, AllowedPattern: '^https://[^ ]+$'}
@@ -99,7 +98,7 @@ Resources:
             Statement:
               - Effect: Allow
                 Action: 'secretsmanager:GetSecretValue'
-                Resource: [!Ref AppSecret, !Ref D2CrewaiSecretArn, !Ref D2LanggraphSecretArn, !Ref ModelApiSecretArn, !Ref TlsSecretArn, !Ref IssuerClientSecretArn, !Ref ReviewerClientSecretArn]
+                Resource: [!Ref AppSecret, !Ref D2CrewaiSecretArn, !Ref D2LanggraphSecretArn, !Ref ModelApiSecretArn, !Ref TlsSecretArn, !Ref IssuerClientSecretArn]
   ProvisionExecutionRole:
     Type: AWS::IAM::Role
     Properties:
@@ -188,7 +187,6 @@ Resources:
             - {Name: MCP_JWKS_URL, Value: !Ref McpJwksUrl}
             - {Name: PRIVATE_MCP_URL, Value: 'https://mcp-auth.seir-b3.internal:8000/mcp'}
             - {Name: ISSUER_CLIENT_ID, Value: classroom-observer}
-            - {Name: REVIEWER_CLIENT_ID, Value: classroom-reviewer}
             - {Name: REVIEW_AUDIENCE, Value: 'https://mcp-auth.seir-b3.internal/review'}
           Secrets:
             - {Name: CHECKPOINT_PASSWORD, ValueFrom: !Sub '${AppSecret}:password::'}
@@ -197,7 +195,6 @@ Resources:
             - {Name: XAI_API_KEY, ValueFrom: !Ref ModelApiSecretArn}
             - {Name: BANK_READ_CA_PEM, ValueFrom: !Sub '${TlsSecretArn}:ca_cert::'}
             - {Name: ISSUER_CLIENT_SECRET, ValueFrom: !Ref IssuerClientSecretArn}
-            - {Name: REVIEWER_CLIENT_SECRET, ValueFrom: !Ref ReviewerClientSecretArn}
           LogConfiguration:
             LogDriver: awslogs
             Options:

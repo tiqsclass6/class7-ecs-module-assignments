@@ -71,6 +71,15 @@ export VPC_ID='vpc-...'
 export PRIVATE_SUBNET_A='subnet-...'
 export PRIVATE_SUBNET_B='subnet-...'
 export ECS_CLUSTER_ARN='arn:aws:ecs:REGION:ACCOUNT:cluster/...'
+export GATEWAY_SECURITY_GROUP_ID='sg-...'
+export TLS_SECRET_ARN='arn:aws:secretsmanager:REGION:ACCOUNT:secret:...'
+export ISSUER_CLIENT_SECRET_ARN='arn:aws:secretsmanager:REGION:ACCOUNT:secret:...'
+export D2_CREWAI_SECRET_ARN='arn:aws:secretsmanager:REGION:ACCOUNT:secret:...'
+export D2_LANGGRAPH_SECRET_ARN='arn:aws:secretsmanager:REGION:ACCOUNT:secret:...'
+export MODEL_API_SECRET_ARN='arn:aws:secretsmanager:REGION:ACCOUNT:secret:...'
+export MCP_ISSUER='https://...'
+export MCP_AUDIENCE='https://mcp-auth.seir-b3.internal/mcp'
+export MCP_JWKS_URL='https://.../jwks.json'
 export ACK_C4_COSTS=yes
 bash scripts/deploy.sh
 ```
@@ -93,8 +102,10 @@ The privileged provisioning task has the RDS master password; normal incident ta
 bash scripts/run_task.sh start --event fixtures/incident.json --mode deterministic
 bash scripts/run_task.sh inspect --incident-id eb5e6a8c-e025-4515-90be-24130246a9e7
 # Start and inspect each run as separate ECS tasks. The HIGH incident must be paused.
+# Mint the reviewer token outside the task, then pass it only as REVIEWER_TOKEN.
+export REVIEWER_TOKEN='...'
 bash scripts/run_task.sh resume --incident-id eb5e6a8c-e025-4515-90be-24130246a9e7 \
-  --reject --reviewer instructor --rationale 'Need independent evidence'
+  --reject --reviewer classroom-reviewer --rationale 'Need independent evidence'
 bash scripts/run_task.sh inspect --incident-id eb5e6a8c-e025-4515-90be-24130246a9e7
 ```
 
@@ -111,6 +122,8 @@ bash scripts/run_task.sh inspect --incident-id eb5e6a8c-e025-4515-90be-24130246a
 7. No generic destroy script provided: deletion of RDS stack/snapshots requires deliberate instructor review.
 
 Student note: caution 2 described the original gate run. Later runs called the live gateway, verified signed denial events, and recorded an OPA closure receipt. The classroom reviewer subject is not instructor signoff. The B3 OPA sidecar was not queried directly.
+
+Source follow-up: the incident task now verifies an externally supplied `REVIEWER_TOKEN` and no longer holds the reviewer client secret. Closure requires the live gateway and uses the verified observer claims. A start whose signed emit fails can be finished with `emit` or a repeated start of the same saved incident, without replaying analysis. These source changes are not a new live deployment.
 
 ### **Definition of Done (must be measured in AWS)**
 

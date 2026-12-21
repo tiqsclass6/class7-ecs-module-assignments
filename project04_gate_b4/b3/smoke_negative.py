@@ -8,7 +8,8 @@ def main():
     url = os.environ.get("PRIVATE_MCP_URL", "")
     if not root or not url.startswith("https://mcp-auth.seir-b3.internal:"):
         raise SystemExit("Private TLS smoke configuration missing")
-    context = ssl.create_default_context(cadata=root)
+    context = ssl.create_default_context()
+    context.load_verify_locations(cadata=root)
     with httpx.Client(verify=context, follow_redirects=False, trust_env=False, timeout=10) as client:
         for headers in ({"content-type":"application/json"},
                         {"content-type":"application/json","authorization":"Bearer invalid.jwt.token"}):
