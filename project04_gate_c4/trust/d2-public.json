@@ -1,0 +1,19 @@
+{
+  "keys": [
+    {
+      "key_id": "jwt.lab-2026-12",
+      "source": "jwt",
+      "public_key_b64": "UNUL0MadsqHHBW5RbkSKUloIUDgykbPwFbmJU7FpXQk="
+    },
+    {
+      "key_id": "opa.lab-2026-12",
+      "source": "opa",
+      "public_key_b64": "DIWL13WuSTSKSTjbRLzYU1Gyb27qj3pr9Hdf8Q75yE0="
+    },
+    {
+      "key_id": "mcp.lab-2026-12",
+      "source": "mcp",
+      "public_key_b64": "h9AiY8gH9+J4w3ZwNUUmYcGYzwG70P0E+hGV25Y5LOM="
+    }
+  ]
+}

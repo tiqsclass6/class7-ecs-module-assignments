@@ -1,0 +1,63 @@
+### Gate C4 live CrewAI follow-up (2026-12-21)
+Student: T.I.Q.S.
+Result: A C4 ECS task ran live CrewAI and returned a Pydantic-validated report with engine=crewai. The incident evidence was copied from the previously observed OPA and MCP denial records. This is not a compliance certification.
+
+## What ran
+Region: us-east-1
+Stack: seir-m3-project04-c4
+Stack status after the update: UPDATE_COMPLETE
+Incident task revision: seir-m3-project04-c4-incident:3
+Image digest: sha256:86fa68b0edde1bdaa09039d6bb85c64bc0158e3305cedfde6893e3e904b16344
+Workflow database: available, private, encrypted. The database was not replaced.
+Model: grok-4.7
+The model credential was injected as an ECS secret. It is not stored in this evidence.
+
+## Incident
+New incident id: e0ce8949-acaf-4cba-a08d-99f6a01511ba
+Correlation id: faa91112-25f5-412b-bd8d-3ffbaef9140a
+Observed source incident id: e5fffa6f-c71e-4803-ae63-79fb33fd5577
+Evidence live-opa-deny-001: source opa, event_type account_access_denied, verified false
+Evidence live-mcp-deny-001: source mcp, event_type tool_call_blocked, verified false
+The summaries and timestamps were copied from the saved D3 live collection. This C4 run did not re-verify those signatures.
+
+## Tasks
+Start task id: 385c9a6f6c834674bc28aec5bea731a4
+Start exit: 0
+Start status: COMPLETED
+Engine: crewai
+Overall severity: MEDIUM
+requires_human_review: false
+actions_executed: []
+Specialists: ComplianceAnalyst, EvidenceCollector, RiskAnalyst, SecurityAnalyst
+Report produced_at: 2026-03-22T00:00:00Z
+That timestamp came from the model output. The contract only required a timezone.
+Inspect task id: 27e8b1b7e384441faece888e6c9eb208
+Inspect exit: 0
+Inspect status: COMPLETED
+The inspect task id differs from the start task id and returned the same incident, correlation id, engine, and report timestamp.
+
+## Why the case did not pause
+The workflow pauses only when report severity is HIGH or CRITICAL. The live report severity was MEDIUM, so LangGraph completed the case without human review. No reject was submitted. Human review identity remains pending.
+
+## Signed emission
+The C4 emitter writes a specialist_report event only when the case pauses at AWAITING_REVIEW. This run did not pause, so no new signed CrewAI event was written for this incident.
+
+## Not claimed
+C4 did not call the MCP gateway during this run.
+OPA did not adjudicate case closure.
+The handoff evidence stayed verified=false.
+Cloud origin and complete log delivery remain unproven.
+Reviewer identity remains unauthenticated.
+The D4 verdict remains EXTERNAL_REVIEW_REQUIRED, not LIVE_VERIFIED.
+
+## Left running
+The C4 stack and workflow database were left running.
+Lab 03 application, A4 bank, and A4 MCP stayed at 0.
+B3 gateway and bank stayed at 1.
+No C4 task was still running after the follow-up.
+Nothing was torn down. Nothing was committed.
+
+## Later note
+This proof describes the earlier CrewAI follow-up. That follow-up did not call the MCP gateway.
+A 2026-12-21 integration run is recorded in evidence/c4-integration-proof.txt.
+That integration run did not replace this follow-up record.

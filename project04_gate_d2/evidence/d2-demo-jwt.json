@@ -1,0 +1,60 @@
+{
+  "claims": {
+    "cloud_origin_proven": false,
+    "complete_log_delivery_proven": false,
+    "signature_verified_count": 1
+  },
+  "manifests": [
+    {
+      "all_sources_verified": true,
+      "correlation_id": "d8e56740-a0cf-4ac8-90ba-6351388cc002",
+      "event_count": 1,
+      "final_sha256": "d5a261c154aeac3d72959a183d68ae0fc62ad98608375d13870cdc0f83da2a8a",
+      "first_sha256": "d5a261c154aeac3d72959a183d68ae0fc62ad98608375d13870cdc0f83da2a8a",
+      "generated_at": "2026-12-21T00:21:28.778703Z",
+      "incident_id": "e90f70bf-08a5-4c15-8e8e-67828b91ed31",
+      "records": [
+        {
+          "event": {
+            "actor_ref": "agent.ledger-observer",
+            "correlation_id": "d8e56740-a0cf-4ac8-90ba-6351388cc002",
+            "event_id": "a4c73751-f5f5-4ec6-8669-0f5d8333ea11",
+            "event_type": "token_verified",
+            "evidence_ref": "synthetic/jwt/001",
+            "incident_id": "e90f70bf-08a5-4c15-8e8e-67828b91ed31",
+            "observed_at": "2026-12-20T12:00:00Z",
+            "outcome": "allow",
+            "resource_ref": "mcp.gateway",
+            "schema_version": "1.0",
+            "source": "jwt",
+            "source_verified": true,
+            "summary": "Valid JWT with read scope"
+          },
+          "previous_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "record_sha256": "d5a261c154aeac3d72959a183d68ae0fc62ad98608375d13870cdc0f83da2a8a",
+          "sequence": 1
+        }
+      ],
+      "schema_version": "1.0",
+      "sources": [
+        "jwt"
+      ]
+    }
+  ],
+  "quarantine": [],
+  "receipts": [
+    {
+      "collected_at": "2026-12-21T00:21:28.778348Z",
+      "event_id": "a4c73751-f5f5-4ec6-8669-0f5d8333ea11",
+      "key_id": "jwt.demo-key",
+      "locator": "local/1",
+      "origin_verified": true,
+      "payload_sha256": "350057893323de8979074a2f091f56af7cc022b1fd5e16a512a91580b1d4a98c",
+      "receipt_version": "1.0",
+      "signature_verified": true,
+      "source": "jwt",
+      "transport": "local_file"
+    }
+  ],
+  "schema_version": "1.0"
+}

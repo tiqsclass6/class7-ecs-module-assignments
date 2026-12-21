@@ -1,0 +1,22 @@
+{
+  "incident_id": "a54b4241-b815-4c32-8fa0-e36d9d9547ee",
+  "correlation_id": "ce6ad137-5b79-4e55-9240-a1aa4e4737d5",
+  "engine": "crewai",
+  "overall_severity": "HIGH",
+  "requires_human_review": true,
+  "start_status": "AWAITING_REVIEW",
+  "resume_status": "REJECTED",
+  "reviewer": "classroom-reviewer",
+  "approved": false,
+  "actions_executed": [],
+  "evidence_verified": true,
+  "signature_check": "PASS",
+  "closure": {
+    "local_policy_sha256": "cbc3edeb52d5b503c3b985a0392a90900f4afa3d4c0cd0c96debbb94039ab4e0",
+    "local_allow_1001": true,
+    "local_deny_9999": true,
+    "live_gateway_allow_1001": true,
+    "live_gateway_deny_9999": true,
+    "sidecar_queried": false
+  }
+}

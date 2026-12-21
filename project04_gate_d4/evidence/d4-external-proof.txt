@@ -1,0 +1,28 @@
+SEIR Foundations Module 3 Project 04 Gate D4 external review submission
+Student: T.I.Q.S.
+Date: 2026-12-20 local, builder run 2026-12-21 UTC
+Result: EXTERNAL_REVIEW_REQUIRED. This is not LIVE_VERIFIED and not a compliance certification.
+
+Submission
+- Sanitized student observations were written under project04_gate_d4/external_evidence/.
+- index.json lists D4-01 through D4-08. Hashes were omitted from the index.
+- The capstone builder recomputed each artifact SHA-256 and accepted the files.
+- Command: python -m capstone --external-artifact-index external_evidence/index.json --external-root external_evidence --output evidence_output/d4-with-artifacts.json
+- Image: python:3.12-slim-bookworm
+- Builder output: verdict=EXTERNAL_REVIEW_REQUIRED; offline_chain_valid=True; mapped_controls=8
+- All 8 control rows are EXTERNAL_REVIEW_REQUIRED. Every compliance_assertion stayed false.
+- Recomputed SHA-256 values matched the assessment records.
+
+Review limits
+- The reviewer field is T.I.Q.S., a student record, not an authenticated instructor principal.
+- D4-06 verified_observation is false because authenticated reviewer proof is absent.
+- Human review identity in LIVE_ACCEPTANCE.md stays PENDING.
+- Cloud origin and complete log delivery remain unproven.
+- The earlier evidence/d4-assessment.json sample remains SYNTHETIC_ONLY_NOT_LIVE_VERIFIED.
+- No stack was deleted and nothing was committed.
+
+Later note
+- The submitted D4-05 artifact still describes the assessed deterministic incident.
+- That hashed artifact was not rewritten after the later CrewAI follow-up.
+- The later follow-up is recorded in project04_gate_c4/evidence/c4-crewai-proof.txt.
+- The builder verdict remains EXTERNAL_REVIEW_REQUIRED.

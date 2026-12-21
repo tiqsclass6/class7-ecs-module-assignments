@@ -1,0 +1,95 @@
+SEIR Foundations Module 3 Project 04 Gate B4 live proof
+Student: T.I.Q.S.
+Date: 2026-12-20
+Region: us-east-1
+Result: PASS
+Scope: synthetic Lab 03 ledger only
+
+This proof reuses the running Gate B3 stack. It is not a new internet-exposed MCP service.
+Local mock results are separated from OPA CLI, live issuer, AWS network, and TLS results.
+
+Local Python mocks
+- pytest in python:3.12-slim-bookworm: 83 passed, 0 failed, 0 skipped
+- Sanitized summary result PASS
+- JUnit SHA-256: 17e185baec561275ef6bedecff1b89bd4931575dda9e129eac08ff120b4fb917
+- Reviewed JUnit contains test names and a container hostname only. It contains no token, secret, account id, or Windows user path.
+- These mocks are not evidence of AWS isolation, the live issuer, OPA CLI, TLS, or the banking adapter.
+
+OPA CLI
+- Image seir-b4-opa, OPA 1.10.1
+- Git Bash path conversion was disabled so the container path /policies was preserved
+- opa test /policies -v: PASS 4/4
+- Policy banking.rego SHA-256: cbc3edeb52d5b503c3b985a0392a90900f4afa3d4c0cd0c96debbb94039ab4e0
+
+Live issuer and authorization
+- Classroom RS256 issuer remained separate from the gateway
+- Private ClientSG task, no public IP
+- Negative smoke: B3_NEGATIVE_SMOKE_OK
+- Positive smoke: B3_POSITIVE_SMOKE_OK
+- Missing, wrong-audience, expired, and forged tokens returned 401
+- Authorized account 1001 summary and history returned 200
+- Out-of-scope account 9999 returned 403
+- compliance_reviewer returned 403
+- transfer_funds returned 400
+- SDK listed only get_account_summary and get_transaction_history
+- SDK reads for account 1001 succeeded
+- SDK read for account 9999 was denied
+- Proxy response did not echo the access token
+- Tokens were not saved
+
+OPA outage
+- Temporary gateway revision pointed the OPA sidecar at 127.0.0.1:8199
+- OPA unavailable returned 503 and did not echo the access token
+- B3_OPA_OUTAGE_OK
+- Gateway restored to task definition seir-m3-project04-b3-auth:3
+- Positive smoke after restore: B3_POSITIVE_SMOKE_OK
+
+TLS
+- Classroom CA, proxy certificate, and bank certificate use SHA-256 with RSA 3072
+- Proxy SAN: mcp-auth.seir-b3.internal
+- Bank SAN: bank.seir-b3.internal
+- All three certificates expire 2026-12-27 21:40 GMT
+- Client hop: classroom CA and gateway hostname accepted; public CA rejected; wrong hostname rejected
+- Bank hop: classroom CA and bank hostname accepted; public CA rejected; wrong hostname rejected
+- Public CA trust also rejected the classroom certificate during positive smoke
+
+Network and credentials
+- B3 gateway and bank tasks have no public IP
+- Gateway ingress is TCP 8000 from ClientSG only
+- Bank ingress is TCP 8765 from GatewaySG only
+- Client task reached proxy 8000 and could not reach MCP 8001, OPA 8181, or bank 8765
+- A task outside ClientSG resolved the gateway name and could not reach proxy 8000
+- Gateway task secrets: BANK_READ_TOKEN, BANK_READ_CA_PEM, MCP_TLS_CERT_PEM, MCP_TLS_KEY_PEM
+- Gateway task has no database password
+- RDS ingress on 5432 does not include the B3 gateway security group
+- seir_bank_reader recheck: READ_ROLE_LEAST_PRIVILEGE_OK
+- No B3 load balancer was created. The remaining load balancer is the Lab 03 ALB.
+
+Audit
+- Proxy response correlation id 3ca6813a-204d-4082-a8ec-c98b595c8b6d matched the mcp_auth_proxy audit record
+- mcp_gateway and bank_read shared tool correlation ids, including 72782671-c199-4f31-8cc2-58b3f925ea16
+- The proxy correlation id is not the tool correlation id, because the MCP read tool mints its own id
+- Gateway and bank audit records in the test window contained no access token, bearer token, private key, client secret, or balance field
+
+Cutover
+- Legacy A4 MCP service desired/running 0
+- A4 CloudFormation DesiredCount remains 1 and is drifted
+- B3 gateway and bank services remained desired/running 1 after the checks
+
+Open findings
+- Gateway still calls the bank adapter with the shared BANK_READ_TOKEN
+- Bank adapter still authorizes that service token and does not check account_ids
+- Proxy correlation id is not propagated as the bank-hop correlation id
+- Classroom certificates expire on 2026-12-27 and must be rotated before then
+- Lab 03 HTTP ALB remains a separate exposed interface
+- Reviewer approval is still open
+
+## Later note
+This proof describes the 2026-12-20 B4 run.
+A 2026-12-21 retest is recorded in ../project04_gate_b3/evidence/b3-open-items-retest.txt and INCIDENT_REPORT_B4.md.
+That retest did not replace this proof. Reviewer approval is still blank.
+
+Left running
+- Lab 03, A4 bank, B3 gateway, B3 bank, classroom issuer, and the TLS secret
+- Approximate combined cost remains about $0.25/hour, plus the TLS secret at about $0.40/month
+- Do not reapply the A4 stack without reconciling the MCP desired-count drift

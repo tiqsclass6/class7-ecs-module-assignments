@@ -1,0 +1,14 @@
+{
+  "incident_id": "a7c5fefe-cbf8-49eb-8566-2f40f0ada5fc",
+  "correlation_id": "be7a422a-e4ad-4656-8faf-40a4ae14754a",
+  "engine": "crewai",
+  "overall_severity": "LOW",
+  "requires_human_review": false,
+  "start_status": "AWAITING_REVIEW",
+  "resume_status": "REJECTED",
+  "reviewer": "classroom-reviewer",
+  "approved": false,
+  "actions_executed": [],
+  "evidence_verified": false,
+  "signature_check": "PASS"
+}

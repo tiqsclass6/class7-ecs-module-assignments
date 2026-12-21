@@ -1,0 +1,6 @@
+D4-07 transport and isolation observation
+Positive smoke rejected the public CA and accepted the classroom CA.
+Certificates expire 2026-12-27 21:40 GMT.
+A4 MCP running count was 0. B3 gateway and bank were private tasks.
+A C4 task probe to the ledger port failed with TimeoutError.
+The Lab 03 HTTP ALB remains. This observation is not a production isolation claim.

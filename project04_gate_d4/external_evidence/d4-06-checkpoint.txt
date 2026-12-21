@@ -1,0 +1,6 @@
+D4-06 checkpoint and review observation
+Start task 0ba310736e384d949e4282d6c75d475c reached AWAITING_REVIEW.
+Inspect task 809515fc8bc349b8ad8e75039fb1cc33 read the same incident.
+Resume task 075f6184fba04816b7027ff454553846 rejected the case with actions_executed empty.
+Later inspect task 595b86de84b1471f87f51e57d820eb04 read REJECTED.
+Reviewer string instructor is not an authenticated principal. Authenticated reviewer proof is absent.

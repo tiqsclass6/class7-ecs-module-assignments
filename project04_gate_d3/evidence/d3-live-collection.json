@@ -1,0 +1,272 @@
+{
+  "claims": {
+    "cloud_origin_proven": false,
+    "complete_log_delivery_proven": false,
+    "signature_verified_count": 7
+  },
+  "manifests": [
+    {
+      "all_sources_verified": true,
+      "correlation_id": "555eb78a-a324-4e81-a556-6803f872e3dd",
+      "event_count": 1,
+      "final_sha256": "e9584d1087cf7918183cdc284ada3360bd93c4d4c68f55a17eb885f41729581d",
+      "first_sha256": "e9584d1087cf7918183cdc284ada3360bd93c4d4c68f55a17eb885f41729581d",
+      "generated_at": "2026-12-21T01:22:16.146358Z",
+      "incident_id": "e5fffa6f-c71e-4803-ae63-79fb33fd5577",
+      "records": [
+        {
+          "event": {
+            "actor_ref": "student01",
+            "correlation_id": "555eb78a-a324-4e81-a556-6803f872e3dd",
+            "event_id": "f60edae4-0457-497d-b219-d664b7a6faed",
+            "event_type": "token_verified",
+            "evidence_ref": "jwt/token_verified",
+            "incident_id": "e5fffa6f-c71e-4803-ae63-79fb33fd5577",
+            "observed_at": "2026-12-21T01:13:53.436507Z",
+            "outcome": "allow",
+            "resource_ref": "mcp.gateway",
+            "schema_version": "1.0",
+            "source": "jwt",
+            "source_verified": true,
+            "summary": "Valid JWT with read scope"
+          },
+          "previous_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "record_sha256": "e9584d1087cf7918183cdc284ada3360bd93c4d4c68f55a17eb885f41729581d",
+          "sequence": 1
+        }
+      ],
+      "schema_version": "1.0",
+      "sources": [
+        "jwt"
+      ]
+    },
+    {
+      "all_sources_verified": true,
+      "correlation_id": "faa91112-25f5-412b-bd8d-3ffbaef9140a",
+      "event_count": 6,
+      "final_sha256": "ab05b5c20bea6b572012d065cce81b02616118e291e5085e60f5a093511116d4",
+      "first_sha256": "d6508eadf86470fdad12a46f8ce6e0be4bccedc82c2dcebc9701ab17c166eaba",
+      "generated_at": "2026-12-21T01:22:16.146883Z",
+      "incident_id": "e5fffa6f-c71e-4803-ae63-79fb33fd5577",
+      "records": [
+        {
+          "event": {
+            "actor_ref": "student01",
+            "correlation_id": "faa91112-25f5-412b-bd8d-3ffbaef9140a",
+            "event_id": "52fb71c0-21e3-40ab-97be-dcf784311aa7",
+            "event_type": "token_verified",
+            "evidence_ref": "jwt/token_verified",
+            "incident_id": "e5fffa6f-c71e-4803-ae63-79fb33fd5577",
+            "observed_at": "2026-12-21T01:13:53.217588Z",
+            "outcome": "allow",
+            "resource_ref": "mcp.gateway",
+            "schema_version": "1.0",
+            "source": "jwt",
+            "source_verified": true,
+            "summary": "Valid JWT with read scope"
+          },
+          "previous_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "record_sha256": "d6508eadf86470fdad12a46f8ce6e0be4bccedc82c2dcebc9701ab17c166eaba",
+          "sequence": 1
+        },
+        {
+          "event": {
+            "actor_ref": "student01",
+            "correlation_id": "faa91112-25f5-412b-bd8d-3ffbaef9140a",
+            "event_id": "e8e52fcf-2a80-4b16-a820-9c021ae62b5b",
+            "event_type": "account_access_denied",
+            "evidence_ref": "opa/account_access_denied",
+            "incident_id": "e5fffa6f-c71e-4803-ae63-79fb33fd5577",
+            "observed_at": "2026-12-21T01:13:53.300003Z",
+            "outcome": "deny",
+            "resource_ref": "account/9999",
+            "schema_version": "1.0",
+            "source": "opa",
+            "source_verified": true,
+            "summary": "Account outside signed entitlements"
+          },
+          "previous_sha256": "d6508eadf86470fdad12a46f8ce6e0be4bccedc82c2dcebc9701ab17c166eaba",
+          "record_sha256": "ad571b96186fc9a0dea36684abd1ce6b708e1e2806cdef165d0e5bf1e7e1eaa9",
+          "sequence": 2
+        },
+        {
+          "event": {
+            "actor_ref": "student01",
+            "correlation_id": "faa91112-25f5-412b-bd8d-3ffbaef9140a",
+            "event_id": "579a33a6-9481-4967-a110-3f6321b8ef79",
+            "event_type": "tool_call_blocked",
+            "evidence_ref": "mcp/tool_call_blocked",
+            "incident_id": "e5fffa6f-c71e-4803-ae63-79fb33fd5577",
+            "observed_at": "2026-12-21T01:13:53.361891Z",
+            "outcome": "deny",
+            "resource_ref": "tool/get_account_summary",
+            "schema_version": "1.0",
+            "source": "mcp",
+            "source_verified": true,
+            "summary": "MCP request blocked before bank adapter"
+          },
+          "previous_sha256": "ad571b96186fc9a0dea36684abd1ce6b708e1e2806cdef165d0e5bf1e7e1eaa9",
+          "record_sha256": "9ceeb73d2f4ee1386f9b123c06cf4e17f3fe132f7ab55bd5c26636a9d338f9c1",
+          "sequence": 3
+        },
+        {
+          "event": {
+            "actor_ref": "agent.security-analyst",
+            "correlation_id": "faa91112-25f5-412b-bd8d-3ffbaef9140a",
+            "event_id": "e023ea9d-f521-4a99-ad27-a52ea03c56d3",
+            "event_type": "specialist_report",
+            "evidence_ref": "crewai/specialist_report",
+            "incident_id": "e5fffa6f-c71e-4803-ae63-79fb33fd5577",
+            "observed_at": "2026-12-21T01:15:45.819561Z",
+            "outcome": "info",
+            "resource_ref": "incident/e5fffa6f-c71e-4803-ae63-79fb33fd5577",
+            "schema_version": "1.0",
+            "source": "crewai",
+            "source_verified": true,
+            "summary": "Deterministic specialist assessment recorded for the denied account read"
+          },
+          "previous_sha256": "9ceeb73d2f4ee1386f9b123c06cf4e17f3fe132f7ab55bd5c26636a9d338f9c1",
+          "record_sha256": "25803cf9b50a7e7a5dc44c69956aeb63f051c0ca2d2157c8e62242bca1c0dd1c",
+          "sequence": 4
+        },
+        {
+          "event": {
+            "actor_ref": "system.workflow",
+            "correlation_id": "faa91112-25f5-412b-bd8d-3ffbaef9140a",
+            "event_id": "3938ff98-a7a3-450b-a4db-2559f7924fb8",
+            "event_type": "awaiting_review",
+            "evidence_ref": "langgraph/awaiting_review",
+            "incident_id": "e5fffa6f-c71e-4803-ae63-79fb33fd5577",
+            "observed_at": "2026-12-21T01:15:46.548419Z",
+            "outcome": "info",
+            "resource_ref": "incident/e5fffa6f-c71e-4803-ae63-79fb33fd5577",
+            "schema_version": "1.0",
+            "source": "langgraph",
+            "source_verified": true,
+            "summary": "Checkpoint saved; waiting for human review"
+          },
+          "previous_sha256": "25803cf9b50a7e7a5dc44c69956aeb63f051c0ca2d2157c8e62242bca1c0dd1c",
+          "record_sha256": "9ba0f4e2302ebee281ed6ffb6d9d204acb560a9046bda5227d576e2fa71933b0",
+          "sequence": 5
+        },
+        {
+          "event": {
+            "actor_ref": "ecs.observer",
+            "correlation_id": "faa91112-25f5-412b-bd8d-3ffbaef9140a",
+            "event_id": "12a41578-e6cd-41ee-8916-17749aca00ca",
+            "event_type": "ecs_task_observed",
+            "evidence_ref": "aws/ecs_task_observed",
+            "incident_id": "e5fffa6f-c71e-4803-ae63-79fb33fd5577",
+            "observed_at": "2026-12-21T01:21:36.827156Z",
+            "outcome": "info",
+            "resource_ref": "task/0ba310736e384d949e4282d6c75d475c",
+            "schema_version": "1.0",
+            "source": "aws",
+            "source_verified": true,
+            "summary": "Distinct ECS task held the paused incident checkpoint"
+          },
+          "previous_sha256": "9ba0f4e2302ebee281ed6ffb6d9d204acb560a9046bda5227d576e2fa71933b0",
+          "record_sha256": "ab05b5c20bea6b572012d065cce81b02616118e291e5085e60f5a093511116d4",
+          "sequence": 6
+        }
+      ],
+      "schema_version": "1.0",
+      "sources": [
+        "aws",
+        "crewai",
+        "jwt",
+        "langgraph",
+        "mcp",
+        "opa"
+      ]
+    }
+  ],
+  "quarantine": [],
+  "receipts": [
+    {
+      "collected_at": "2026-12-21T01:22:16.143150Z",
+      "event_id": "52fb71c0-21e3-40ab-97be-dcf784311aa7",
+      "key_id": "jwt.lab-2026-12",
+      "locator": "/aws/ecs/seir-m3-project04-live/jwt/jwt/ip-10-83-10-156-ec2-internal/40092628351333138902471465562638377791746898198833922048",
+      "origin_verified": true,
+      "payload_sha256": "52c165fb2505395ab259338d69c9010a949b2e2c91a6ef0eac2a463f1c9372f9",
+      "receipt_version": "1.0",
+      "signature_verified": true,
+      "source": "jwt",
+      "transport": "cloudwatch_iam"
+    },
+    {
+      "collected_at": "2026-12-21T01:22:16.143813Z",
+      "event_id": "f60edae4-0457-497d-b219-d664b7a6faed",
+      "key_id": "jwt.lab-2026-12",
+      "locator": "/aws/ecs/seir-m3-project04-live/jwt/jwt/ip-10-83-10-156-ec2-internal/40092628355949393158567304553187725186664229626628014080",
+      "origin_verified": true,
+      "payload_sha256": "3a05c21baa22e8ebb91f44cac6851ce09d61d741925da5a862763cd717a1265f",
+      "receipt_version": "1.0",
+      "signature_verified": true,
+      "source": "jwt",
+      "transport": "cloudwatch_iam"
+    },
+    {
+      "collected_at": "2026-12-21T01:22:16.144316Z",
+      "event_id": "e8e52fcf-2a80-4b16-a820-9c021ae62b5b",
+      "key_id": "opa.lab-2026-12",
+      "locator": "/aws/ecs/seir-m3-project04-live/opa/opa/ip-10-83-10-156-ec2-internal/40092628353027995537559792921487235273055815342505066496",
+      "origin_verified": true,
+      "payload_sha256": "de9604e25b524da859042c3b1906e812f42aecaf063d85181cfd9e82432d6a23",
+      "receipt_version": "1.0",
+      "signature_verified": true,
+      "source": "opa",
+      "transport": "cloudwatch_iam"
+    },
+    {
+      "collected_at": "2026-12-21T01:22:16.144821Z",
+      "event_id": "579a33a6-9481-4967-a110-3f6321b8ef79",
+      "key_id": "mcp.lab-2026-12",
+      "locator": "/aws/ecs/seir-m3-project04-live/mcp/mcp/ip-10-83-10-156-ec2-internal/40092628354477543975464283425765267320044668223668944896",
+      "origin_verified": true,
+      "payload_sha256": "a6e80ad3bf532cb59512de5cd99f06bebf7a9793e87ebf0de9eef826e9c08b73",
+      "receipt_version": "1.0",
+      "signature_verified": true,
+      "source": "mcp",
+      "transport": "cloudwatch_iam"
+    },
+    {
+      "collected_at": "2026-12-21T01:22:16.145290Z",
+      "event_id": "e023ea9d-f521-4a99-ad27-a52ea03c56d3",
+      "key_id": "crewai.lab-2026-12",
+      "locator": "/aws/ecs/seir-m3-project04-live/crewai/crewai/ip-10-83-10-105-ec2-internal/40092630876959434871660128347902597402043495029018132480",
+      "origin_verified": true,
+      "payload_sha256": "57d0b4a27f126b69a3a87884608769e1592e867c1273788edfd7115faf16884b",
+      "receipt_version": "1.0",
+      "signature_verified": true,
+      "source": "crewai",
+      "transport": "cloudwatch_iam"
+    },
+    {
+      "collected_at": "2026-12-21T01:22:16.145752Z",
+      "event_id": "3938ff98-a7a3-450b-a4db-2559f7924fb8",
+      "key_id": "langgraph.lab-2026-12",
+      "locator": "/aws/ecs/seir-m3-project04-live/langgraph/langgraph/ip-10-83-10-105-ec2-internal/40092630878676592251946986329895029320765675345739317248",
+      "origin_verified": true,
+      "payload_sha256": "b1b52656f0af5e63a13a0c94c74c7b5ba7cc7fd4270fd69f400a3ea3df16df0b",
+      "receipt_version": "1.0",
+      "signature_verified": true,
+      "source": "langgraph",
+      "transport": "cloudwatch_iam"
+    },
+    {
+      "collected_at": "2026-12-21T01:22:16.146080Z",
+      "event_id": "12a41578-e6cd-41ee-8916-17749aca00ca",
+      "key_id": "aws.lab-2026-12",
+      "locator": "/aws/ecs/seir-m3-project04-live/aws/aws/e1b6ca9ffead/40092638712214756649401916434302209948246306749845733376",
+      "origin_verified": true,
+      "payload_sha256": "8cc582a40f383db0cc237d14acc9502a1086a1efc38d628923ba0c35f6784265",
+      "receipt_version": "1.0",
+      "signature_verified": true,
+      "source": "aws",
+      "transport": "cloudwatch_iam"
+    }
+  ],
+  "schema_version": "1.0"
+}

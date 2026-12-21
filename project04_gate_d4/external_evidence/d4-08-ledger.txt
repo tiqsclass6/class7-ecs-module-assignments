@@ -1,0 +1,4 @@
+D4-08 ledger integrity observation
+Before and after ledger sha256 both equaled 3667b2889cdecc643b13f7ca6527172d2b6d3202dc2deab6d8ee35b7b9aa65c5.
+Accounts 2, transfers 0. Reader privileges SELECT. Balances were not printed.
+C4 actions_executed stayed empty.

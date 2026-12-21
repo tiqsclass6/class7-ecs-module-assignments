@@ -1,0 +1,76 @@
+Gate C4 live CrewAI, MCP, and OPA integration (2026-12-21)
+Student: T.I.Q.S.
+Region: us-east-1
+This run is a classroom observation. It is not a compliance certification.
+
+## Deployment
+Stack seir-m3-project04-c4 stayed UPDATE_COMPLETE.
+The workflow database stayed available, private, and encrypted on PostgreSQL 18.3. It was not replaced.
+Incident task: seir-m3-project04-c4-incident:4
+Image digest: sha256:df095f64b2f8567de506ff1e03a47cacae58fdf5f8f7a445d5fea8554af47b91
+The image was built with ENABLE_CREWAI=true.
+The model credential was injected as an ECS secret. It is not stored in this evidence.
+C4 egress includes the B3 gateway. The task environment includes the classroom issuer, MCP audience, and reviewer client.
+B3 gateway and bank stayed 1/1. Lab 03, A4 bank, and A4 MCP stayed 0/0.
+
+## Incident
+Incident id: a7c5fefe-cbf8-49eb-8566-2f40f0ada5fc
+Correlation id: be7a422a-e4ad-4656-8faf-40a4ae14754a
+Start used --live-mcp --mode crewai.
+The start task called the classroom issuer and the private B3 gateway for account 9999.
+The gateway proxy logged outcome deny and reason POLICY_DENY for that correlation.
+Bank logs for that correlation were empty, which matches a denial before any bank read.
+Incident evidence ids live-opa-deny and live-mcp-deny stayed verified=false in the specialist input.
+The CrewAI report described those summaries as unverified.
+
+## Tasks
+Start task id: acf7c539b2024bea844fe100772d5557
+Start exit: 0
+Start status: AWAITING_REVIEW
+Pending node: human_review
+Engine: crewai
+Overall severity: LOW
+requires_human_review: false
+actions_executed: []
+Report produced_at: 2026-03-22T15:04:00Z
+That timestamp came from the model output.
+The case paused because the evidence event type was a denial, even though the report severity was LOW.
+
+Inspect task id: 7cf189d472f4411fb29fec9db9e442b7
+Inspect exit: 0
+Inspect status: AWAITING_REVIEW
+The inspect task read the same incident, correlation, and CrewAI report.
+
+Resume task id: e36801d3c8a84964ae8adf1e7bdda337
+Resume exit: 0
+Resume status: REJECTED
+Reviewer: classroom-reviewer
+approved: false
+actions_executed: []
+Resume verified a classroom reviewer token and required the asserted reviewer to match that subject.
+Resume then ran the copied OPA policy inside the C4 task and required account 1001 to be allowed and account 9999 to be denied.
+That OPA check is the C4 closure boundary. It is not a second call to the B3 OPA sidecar.
+
+Post-resume inspect task id: b63dbcb897184d679d3a095249c438cd
+Post-resume inspect exit: 0
+Post-resume status: REJECTED
+The later inspect returned the same reviewer, approved false, and empty actions_executed.
+
+## Signed events
+Quoted CloudWatch search returned one signed event for this incident from each of opa, mcp, crewai, and langgraph.
+opa account_access_denied, key opa.lab-2026-12, observed 2026-12-21T05:00:19.887487Z
+mcp tool_call_blocked, key mcp.lab-2026-12, observed 2026-12-21T05:00:19.948502Z
+crewai specialist_report, key crewai.lab-2026-12, observed 2026-12-21T05:04:18.628380Z
+langgraph awaiting_review, key langgraph.lab-2026-12, observed 2026-12-21T05:04:18.976699Z
+Each event matched the incident id and correlation id.
+Signature verification against the saved public trust file printed SIGNATURE_CHECK PASS.
+Signatures are not stored in this evidence.
+
+## Limits
+classroom-reviewer is a verified classroom issuer subject. It is not an external human identity-provider login and not instructor signoff.
+The D3 checker still records cloud origin, complete log delivery, IdP token validation, checkpoint recovery, and network bypass closure as unproven.
+The D4 verdict remains EXTERNAL_REVIEW_REQUIRED. D4-06 verified_observation stays false.
+The hashed D4 assessment files were not regenerated.
+Teardown was not run.
+
+Later note: a 2026-12-21 rerun on incident a54b4241-b815-4c32-8fa0-e36d9d9547ee verified signed denial events before specialist analysis and recorded a closure receipt. See c4-verified-proof.txt. This earlier run remains the record of the unverified specialist input.

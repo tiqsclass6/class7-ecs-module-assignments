@@ -1,16 +1,20 @@
-# SEIR Foundations / Module 3 / Project 04 / Gate A2
+# **SEIR Foundations / Module 3 / Project 04 / Gate A2**
 
-## Scope: two MCP tools and a dedicated private banking read adapter
+---
+
+## **Scope: two MCP tools and a dedicated private banking read adapter**
 
 **Option A:** MCP client -> MCPServer (stdio) -> Pydantic v2 -> authenticated private FastAPI read adapter -> PostgreSQL.
 
 This package is an **additive implementation**, not an edit/replacement of Lab 03's existing FastAPI or transfer service. Existing data must stay intact. There is **no network-exposed MCP server in Gate A2**. The stdio gateway is for local instructor-controlled MCP client testing only. The separate banking-read adapter is intended for private network deployment in Gate A4; do not attach it to the public Lab 03 ALB.
 
-### Why a separate adapter instead of attaching to existing FastAPI?
+### **Why a separate adapter instead of attaching to existing FastAPI?**
 
 Existing Lab 03 `GET /v1/accounts/...` has no application authentication and shares an ALB with the transfer endpoint. A new dedicated private FastAPI adapter with SELECT-only database credentials avoids accidentally expanding that public attack surface. It remains the banking service's read-only API, not a DB connection owned by MCP.
 
-## Files
+---
+
+## **Files**
 
 - `gateway/server.py`: MCP SDK v2 `MCPServer` with exactly two read-only tools and stdio transport.
 - `gateway/backend.py`: fixed-path Banking API HTTP client with service token and TLS-or-loopback enforcement.
@@ -20,7 +24,9 @@ Existing Lab 03 `GET /v1/accounts/...` has no application authentication and sha
 - `bank_read/sql/grant_readonly.sql`: provisioning template for an isolated SELECT-only database role.
 - `tests/`: contract, gateway isolation and adapter-auth tests.
 
-## Prerequisites
+---
+
+## **Prerequisites**
 
 Python 3.11+, Lab 03 synthetic database initialized. Install from project root:
 
@@ -54,7 +60,7 @@ curl -fsS -H "X-Internal-Service-Token: $BANK_READ_TOKEN" \
   http://127.0.0.1:8765/internal/v1/accounts/1001
 ```
 
-### Limits and security
+### **Limits and security**
 
 - No tools for transfer submission, mutations, arbitrary SQL, or URL fetch.
 - MCP gateway contains no database credentials and never connects to TCP/5432.
@@ -66,7 +72,7 @@ curl -fsS -H "X-Internal-Service-Token: $BANK_READ_TOKEN" \
 - Audit correlation IDs are passed to the bank adapter; Gate A3 will expand audit schema and propagation.
 - MCP SDK uses `MCPServer` in v2; legacy v1 calls it `FastMCP`. Pin SDK major version for reproducibility.
 
-### Definition of done
+### **Definition of done**
 
 1. Test suite passes in a suitably equipped environment.
 2. MCP tool list contains only two permitted reads.
@@ -80,11 +86,11 @@ curl -fsS -H "X-Internal-Service-Token: $BANK_READ_TOKEN" \
 
 ---
 
-## Gate A2 completion record (T.I.Q.S., 2026-12-20)
+## **Gate A2 completion record (T.I.Q.S., 2026-12-20)**
 
 **Result: all 7 definition-of-done items met**, locally in Docker. No AWS was used.
 
-### How it was verified
+### **How it was verified**
 
 ```bash
 # 1. Unit tests (container, so no packages are needed on Windows)
@@ -101,21 +107,21 @@ bash scripts/a2_live_proof.sh | tee evidence/a2-live-proof.txt
 - **Test:** they run the adapter and a real MCP stdio client.
 - **Cleanup:** they remove the stack on exit. The retained `seir-m3-lab03_pgdata` volume is never touched.
 
-### Definition of done
+### **Definition of done**
 
-| # | Item | Evidence |
-|---|---|---|
-| 1 | Test suite passes | **10 passed** (MCP SDK 2.4.0, FastAPI 0.168, Pydantic 2.14) |
-| 2 | MCP tool list contains only the two reads | Real MCP client `tools/list`: `get_account_summary`, `get_transaction_history`; an unknown `submit_transfer` call returns `Unknown tool` |
-| 3 | Invalid identifiers, limits, extra fields or malformed cursors fail | Over MCP: negative account, text with SQL, limit 500 and forged cursor are all `isError=True`. On the adapter: account 0 and limit 51 return 422, a tampered cursor returns 422, and a cursor issued for 1001 and replayed on 1002 returns 422 |
-| 4 | Missing or invalid service token gets 403; missing config fails closed | No token: 403; wrong token: 403. Unit tests cover the missing DSN (503) and the short or missing token |
-| 5 | MCP cannot mutate RDS or call transfer endpoints | No write tool exists; the adapter has no POST route (404) and no docs or OpenAPI (404); the gateway has no DB credentials |
-| 6 | Independent DB role is SELECT-only, with real DB proof | `seir_bank_reader`: SELECT on `accounts` and `transfers` only. Real `UPDATE`, `INSERT`, `DELETE`, `SELECT ledger_entries` and `CREATE TABLE` are all **permission denied**. Not superuser, no createrole, no createdb |
-| 7 | Account and history reads against seeded data, with no ledger mutation | Both tools return synthetic balances (997.50 and 502.50) and paged history with no overlap between pages. The ledger checksum is **identical** before and after |
+| **#** | Item                                                                   | Evidence                                                                                                                                                                                                                                       |
+| ----- | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **1** | Test suite passes                                                      | **10 passed** (MCP SDK 2.4.0, FastAPI 0.168, Pydantic 2.14)                                                                                                                                                                                    |
+| **2** | MCP tool list contains only the two reads                              | Real MCP client `tools/list`: `get_account_summary`, `get_transaction_history`; an unknown `submit_transfer` call returns `Unknown tool`                                                                                                       |
+| **3** | Invalid identifiers, limits, extra fields or malformed cursors fail    | Over MCP: negative account, text with SQL, limit 500 and forged cursor are all `isError=True`. On the adapter: account 0 and limit 51 return 422, a tampered cursor returns 422, and a cursor issued for 1001 and replayed on 1002 returns 422 |
+| **4** | Missing or invalid service token gets 403; missing config fails closed | No token: 403; wrong token: 403. Unit tests cover the missing DSN (503) and the short or missing token                                                                                                                                         |
+| **5** | MCP cannot mutate RDS or call transfer endpoints                       | No write tool exists; the adapter has no POST route (404) and no docs or OpenAPI (404); the gateway has no DB credentials                                                                                                                      |
+| **6** | Independent DB role is SELECT-only, with real DB proof                 | `seir_bank_reader`: SELECT on `accounts` and `transfers` only. Real `UPDATE`, `INSERT`, `DELETE`, `SELECT ledger_entries` and `CREATE TABLE` are all **permission denied**. Not superuser, no createrole, no createdb                          |
+| **7** | Account and history reads against seeded data, with no ledger mutation | Both tools return synthetic balances (997.50 and 502.50) and paged history with no overlap between pages. The ledger checksum is **identical** before and after                                                                                |
 
 Full output: [`evidence/a2-live-proof.txt`](evidence/a2-live-proof.txt), with **23 PASS and 0 FAIL**.
 
-### Notes on the course package
+### **Notes on the course package**
 
 - **No `.env.example`:** the README tells you to copy `.env.example`, but the package doesn't include one. The settings are `BANK_READ_DSN`, `BANK_READ_TOKEN` (32+ characters), `CURSOR_SIGNING_KEY` (32+ characters) and `BANK_READ_BASE_URL` (HTTPS, or `http://127.0.0.1`). The live-proof script generates them for each run.
 - **MCP SDK v2 field names:** v2 renamed tool-result fields to snake_case (`structured_content`, `is_error`). Clients written for v1 (`structuredContent`, `isError`) fail.

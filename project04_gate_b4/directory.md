@@ -1,0 +1,14 @@
+# **Gate B4 Directory Changes**
+
+Reuses all Gate B3 application and infrastructure files. Adds:
+
+- `b4/report.py` — strict Pydantic evidence summary from pytest JUnit XML.
+- `tests/test_b4_adversarial.py` — synthetic JWT, OPA, bypass and privacy negative tests.
+- `scripts/b4_validate_local.sh` — local pytest + JSON evidence runner.
+- `scripts/b4_verify_aws_readonly.sh` — non-mutating AWS infrastructure inspection.
+- `README.md` — student runbook and live acceptance conditions.
+- `INCIDENT_REPORT_B4.md` — student security validation report; reviewer approval left open.
+- `evidence/b4-live-proof.txt` — redacted local, OPA, issuer, TLS, network, and audit proof.
+- `evidence/b4-local-summary.json` — reviewed local pytest summary. The generated JUnit file stays untracked.
+
+Gate B3 `README.md`, `architecture.md` and deployment scripts are retained for prerequisite deployment. Student B3 runtime fixes are carried forward: Cloud Map `RegistryArn` only, OPA `--log-level=error`, classroom issuer, and INFO audit logging.

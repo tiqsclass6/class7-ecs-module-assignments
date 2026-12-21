@@ -1,0 +1,96 @@
+### Gate C4 live proof (2026-12-20)
+Course source: SEIR-Foundations 0d8ada2 project04_gate_c4
+Student: T.I.Q.S.
+Result: ECS LangGraph PostgreSQL checkpoint checks passed. No model call was made. No banking ledger write was made.
+
+## Local checks
+Image: python:3.12-slim-bookworm
+python -m pytest -q -p no:cacheprovider -rs
+35 passed, 0 skipped
+python -m compileall -q common crews workflows
+compileall passed
+bash -n scripts/*.sh
+bash syntax passed
+Live CrewAI: not started
+
+## Deployment
+Region: us-east-1
+Stack: seir-m3-project04-c4
+Stack status: CREATE_COMPLETE
+Image digest: sha256:d656755f6f26efeb8d6807da5e3c2f4ce95429a39df99b047f2b4704ddc3506f
+Workflow database: available, private, encrypted, db.t3.micro, 20 GB gp3, PostgreSQL 18.3
+Database name: seir_workflows
+Publicly accessible: false
+The course template does not pin EngineVersion, so RDS created the current default, PostgreSQL 18.3.
+Lab 03 ledger database stayed separate and was not used as the checkpoint store.
+
+## Isolation
+Incident task secrets: CHECKPOINT_PASSWORD
+Incident task environment: CHECKPOINT_HOST
+Provision task secrets: CHECKPOINT_PASSWORD, CHECKPOINT_MASTER_PASSWORD
+Incident task has no master secret.
+C4 task security group has no ingress.
+C4 task egress: TCP 443 to 0.0.0.0/0, and TCP 5432 only to the C4 workflow database security group.
+Workflow database ingress: TCP 5432 only from the C4 task security group.
+Ledger database security group does not allow the C4 task security group.
+A one-off incident task with public IP disabled tried TCP 5432 to the ledger host and failed with TimeoutError.
+Probe task id: 41581c725a6440f7918cf094361a97c3
+
+## Tasks
+Provision task id: 4813982019fd40489cbe7c394befb334
+Provision exit: 0
+Provision log: WORKFLOW_ROLE_READY
+Migrate task id: 228bc844f5e74a23abc7d4c7a298864e
+Migrate exit: 0
+Migrate log: CHECKPOINT_SCHEMA_READY
+Start task id: 744af1dad080452d940fa217d910be14
+Start exit: 0
+Start status: AWAITING_REVIEW
+Start pending node: human_review
+Inspect-before-resume task id: 6b153a7a4c8543348d15710e86b05ef1
+Inspect-before-resume exit: 0
+Inspect-before-resume status: AWAITING_REVIEW
+The inspect task id differs from the start task id and returned the same incident, correlation id, report timestamp, and pause.
+Resume task id: ac85ad34a6d243309c0306b7ec6b19bb
+Resume exit: 0
+Resume status: REJECTED
+Resume decision: approved false, reviewer instructor, rationale Need independent evidence
+Inspect-after-resume task id: c7d84ce596424f9c8e1ea60ee7bb5fb4
+Inspect-after-resume exit: 0
+Inspect-after-resume status: REJECTED
+Duplicate start task id: e19c171db72e426baf90a598767265a2
+Duplicate start exit: 1
+Duplicate start error: incident already exists; no replay of analysis
+Terminal resume task id: 9ca11b854f7a49b39aebb80664af1664
+Terminal resume exit: 1
+Terminal resume error: terminal case cannot resume
+
+## State checks
+Incident id: eb5e6a8c-e025-4515-90be-24130246a9e7
+Correlation id: 14ce3e27-6f08-47e3-a915-a499cc4a3c4f
+Engine: deterministic
+Overall severity: HIGH
+Evidence id: evt-001
+Specialists: ComplianceAnalyst, EvidenceCollector, RiskAnalyst, SecurityAnalyst
+actions_executed stayed empty on start, both inspects, and resume.
+Reviewer instructor is a classroom string, not authenticated operator identity.
+
+## Left running
+C4 stack and workflow database were left running.
+Lab 03 application, A4 bank, and A4 MCP stayed at desired and running 0.
+B3 gateway and bank stayed at desired and running 1.
+No C4 task was still running after the proof.
+Stacks were not deleted.
+
+## Not claimed
+Live CrewAI was not run.
+C4 did not ingest live MCP evidence.
+B3 identity, TLS, and OPA were not part of this checkpoint proof.
+Human reviewer identity is not cryptographically bound.
+
+## Later note
+This proof describes the 2026-12-20 checkpoint run. That run did not call a model.
+A later C4 follow-up is recorded in evidence/c4-crewai-proof.txt.
+That later follow-up did not replace this checkpoint proof.
+A 2026-12-21 integration run is recorded in evidence/c4-integration-proof.txt.
+That integration run did not replace this checkpoint proof.

@@ -14,6 +14,7 @@ venv/
 # Generated lab evidence & demo outputs (regenerate locally; do not commit)
 evidence_output/
 demo_output.json
+**/demo_output/
 b4-junit.xml
 b4-local-evidence.json
 *.junit.xml
@@ -25,3 +26,10 @@ b4-local-evidence.json
 **/secrets/
 **/raw_unredacted/
 .terraform/
+**/.audit-run/
+**/.issuer-build/
+**/.tls-build/
+**/.b4-run/
+**/.local/
+*.sqlite
+*.sqlite-journal

@@ -1,0 +1,26 @@
+{
+  "incident_id": "eb5e6a8c-e025-4515-90be-24130246a9e7",
+  "status": "REJECTED",
+  "pending_nodes": [],
+  "correlation_id": "14ce3e27-6f08-47e3-a915-a499cc4a3c4f",
+  "engine": "deterministic",
+  "overall_severity": "HIGH",
+  "requires_human_review": true,
+  "evidence_ids": [
+    "evt-001"
+  ],
+  "specialists": [
+    "ComplianceAnalyst",
+    "EvidenceCollector",
+    "RiskAnalyst",
+    "SecurityAnalyst"
+  ],
+  "decision": {
+    "approved": false,
+    "reviewer": "instructor",
+    "rationale": "Need independent evidence",
+    "decided_at": "2026-12-20T23:52:18.680942Z"
+  },
+  "actions_executed": [],
+  "report_actions_executed": []
+}

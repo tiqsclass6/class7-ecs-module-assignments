@@ -1,0 +1,23 @@
+{
+  "incident_id": "eb5e6a8c-e025-4515-90be-24130246a9e7",
+  "status": "AWAITING_REVIEW",
+  "pending_nodes": [
+    "human_review"
+  ],
+  "correlation_id": "14ce3e27-6f08-47e3-a915-a499cc4a3c4f",
+  "engine": "deterministic",
+  "overall_severity": "HIGH",
+  "requires_human_review": true,
+  "evidence_ids": [
+    "evt-001"
+  ],
+  "specialists": [
+    "ComplianceAnalyst",
+    "EvidenceCollector",
+    "RiskAnalyst",
+    "SecurityAnalyst"
+  ],
+  "decision": null,
+  "actions_executed": [],
+  "report_actions_executed": []
+}

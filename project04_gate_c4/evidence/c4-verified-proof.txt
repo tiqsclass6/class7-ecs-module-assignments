@@ -1,0 +1,83 @@
+Gate C4 signed specialist input and closure receipt (2026-12-21)
+Student: T.I.Q.S.
+Region: us-east-1
+This run is a classroom observation. It is not a compliance certification.
+
+## Deployment
+Stack seir-m3-project04-c4 stayed UPDATE_COMPLETE.
+The workflow database stayed available, private, and encrypted on PostgreSQL 18.3. It was not replaced.
+Incident task: seir-m3-project04-c4-incident:5
+Image digest: sha256:8f1c91148d0e5b7b27dd0df0df59747bb5a4996f7f3f9d6b5ce87e215770ff06
+The image was built with ENABLE_CREWAI=true.
+The model credential was injected as an ECS secret. It is not stored in this evidence.
+The incident task can read the signed jwt, opa, and mcp log groups. It still cannot write those groups.
+B3 gateway and bank stayed 1/1. Lab 03, A4 bank, and A4 MCP stayed 0/0.
+Classroom certificates expire 2026-12-28 04:39 GMT.
+
+## Incident
+Incident id: a54b4241-b815-4c32-8fa0-e36d9d9547ee
+Correlation id: ce6ad137-5b79-4e55-9240-a1aa4e4737d5
+Start used --live-mcp --mode crewai.
+The start task called the classroom issuer and the private B3 gateway for account 9999.
+Before specialist analysis, the task verified signed jwt token_verified, opa account_access_denied, and mcp tool_call_blocked events for that incident and correlation.
+The specialist evidence items live-opa-deny and live-mcp-deny were stored with verified=true only after those signature checks.
+The gateway proxy logged POLICY_DENY for that correlation.
+Bank logs for that correlation were empty, which matches a denial before any bank read.
+
+## Tasks
+Start task id: 082ddb904c984cfbaf2743c8aaa809cb
+Start exit: 0
+Start status: AWAITING_REVIEW
+Pending node: human_review
+Engine: crewai
+Overall severity: HIGH
+requires_human_review: true
+actions_executed: []
+Report produced_at: 2026-03-22T12:00:00Z
+That timestamp came from the model output.
+The CrewAI report treated verified=true as an evidence flag. The specialist packet does not contain the signature bytes.
+
+Inspect task id: 3cea69352bc944c9a39880be5d67588a
+Inspect exit: 0
+Inspect status: AWAITING_REVIEW
+The inspect task read the same incident, correlation, and CrewAI report.
+
+Resume task id: cd266f3f880546efabcb2c05e91c3bc5
+Resume exit: 0
+Resume status: REJECTED
+Reviewer: classroom-reviewer
+approved: false
+actions_executed: []
+Resume verified a classroom reviewer token and required the asserted reviewer to match that subject.
+Resume then recorded a closure receipt:
+local policy sha256 cbc3edeb52d5b503c3b985a0392a90900f4afa3d4c0cd0c96debbb94039ab4e0
+local allow for account 1001: true
+local deny for account 9999: true
+live gateway allow for account 1001: true
+live gateway deny for account 9999: true
+sidecar queried: false
+The B3 OPA sidecar still listens on loopback only. The live check used the gateway decision path. It was not a direct call to port 8181.
+
+Post-resume inspect task id: 2177ec1009e747de9782c4d2ac29e36a
+Post-resume inspect exit: 0
+Post-resume status: REJECTED
+The later inspect returned the same reviewer, approved false, and empty actions_executed.
+
+## Signed events
+Quoted CloudWatch search returned one signed event for this incident from each of jwt, opa, mcp, crewai, and langgraph.
+jwt token_verified, key jwt.lab-2026-12
+opa account_access_denied, key opa.lab-2026-12
+mcp tool_call_blocked, key mcp.lab-2026-12
+crewai specialist_report, key crewai.lab-2026-12
+langgraph awaiting_review, key langgraph.lab-2026-12
+Each event matched the incident id and correlation id.
+Signature verification against the saved public trust file printed SIGNATURE_CHECK PASS.
+Signatures are not stored in this evidence.
+No aws ecs_task_observed event was published for this incident.
+
+## Limits
+classroom-reviewer is a verified classroom issuer subject. It is not an external human identity-provider login and not instructor signoff.
+The D3 checker flags stay false. This incident was not collected as a replacement D3 assessment.
+The D4 verdict remains EXTERNAL_REVIEW_REQUIRED. D4-06 verified_observation stays false.
+The hashed D4 assessment files were not regenerated.
+Teardown was not run.

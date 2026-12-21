@@ -1,0 +1,6 @@
+D4-01 identity observation
+Classroom issuer token was minted for the live smoke and the traced deny/allow calls.
+Missing, wrong-audience, expired, and forged tokens returned 401.
+The signed deny correlation includes jwt token_verified with outcome allow.
+The D3 checker still sets idp_token_validation_proven false.
+Tokens were not saved.

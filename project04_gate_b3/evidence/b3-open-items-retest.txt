@@ -1,0 +1,40 @@
+Gate B3 open-item retest (2026-12-21)
+Student: T.I.Q.S.
+Region: us-east-1
+This retest is a classroom observation. It is not a compliance certification.
+
+## Bank workload identity
+Stack seir-m3-project04-b3 stayed UPDATE_COMPLETE.
+Gateway task seir-m3-project04-b3-auth:7 image digest sha256:892e88b66efe4eda925bace5a75ae35b50da267f4baaa93fc9acd21d29ab85ac
+Bank task seir-m3-project04-b3-bank:4 image digest sha256:fe3d5719d62b44132e5711db448c49bbf2ddd5ff13aedefb261c8d8b16653a65
+Gateway secrets no longer include BANK_READ_TOKEN. Gateway secrets include GATEWAY_CLIENT_SECRET.
+Bank environment includes BANK_AUDIENCE, MCP_ISSUER, MCP_JWKS_URL, and GATEWAY_CLIENT_ID. Bank environment has no shared token.
+B3 gateway and bank stayed 1/1.
+
+Live proof correlation: cfac5b9f-e127-42f6-900f-b5c39bb84d4b
+MCP proof printed OPEN_ITEMS_PROOF_OK mcp.
+PASS entitled account 1001 -> 200
+PASS entitled response echoes the requested correlation id
+PASS account 9999 -> 403
+PASS denied response echoes the requested correlation id
+Bank proof printed OPEN_ITEMS_PROOF_OK bank.
+PASS bank workload token reads account 1001 -> 200
+PASS bank echoes the requested correlation id
+PASS bank workload token cannot read account 9999 -> 403
+PASS MCP audience token rejected by bank -> 403
+PASS missing bank token rejected -> 403
+PASS shared token bearer rejected -> 403
+PASS shared service header rejected -> 403
+Quoted CloudWatch search found the same correlation on mcp_auth_proxy, mcp_gateway, and bank_read.
+
+## Classroom TLS
+The classroom TLS secret was rotated. The previous certificates expired 2026-12-27 21:40 GMT.
+CA notAfter: Dec 28 04:39:00 2026 GMT
+Leaf notAfter: Dec 28 04:39:00 2026 GMT
+Proxy notAfter: Dec 28 04:39:01 2026 GMT
+Private keys and certificate bodies are not stored in this evidence.
+
+## What this retest does not claim
+The A4 services remain scaled to 0 and still reference the earlier A4 shared-token design. Those A4 tasks were not restarted.
+The Lab 03 HTTP ALB resource remains. Its security group has no remaining ingress rules. A later Lab 03 stack update can restore that ingress.
+Cloud origin and complete log delivery are not proven by this retest.

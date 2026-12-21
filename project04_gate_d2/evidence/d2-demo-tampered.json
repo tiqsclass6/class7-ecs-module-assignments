@@ -1,0 +1,19 @@
+{
+  "claims": {
+    "cloud_origin_proven": false,
+    "complete_log_delivery_proven": false,
+    "signature_verified_count": 0
+  },
+  "manifests": [],
+  "quarantine": [
+    {
+      "configured_source": "jwt",
+      "locator": "local/1",
+      "raw_sha256": "b34717f5ee1217baf41021e61e46f8d6a39f9ffc006b903523912beb9551a180",
+      "reason": "ValueError",
+      "source_verified": false
+    }
+  ],
+  "receipts": [],
+  "schema_version": "1.0"
+}

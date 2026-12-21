@@ -1,0 +1,6 @@
+D4-02 account scope observation
+Account 9999 returned 403. Account 1001 returned 200. Token echo was no.
+Signed events for correlation faa91112-25f5-412b-bd8d-3ffbaef9140a:
+opa account_access_denied deny
+mcp tool_call_blocked deny
+Bank logs omitted the deny correlation and included the allow correlation.

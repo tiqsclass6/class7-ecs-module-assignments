@@ -1,0 +1,66 @@
+{
+  "keys": [
+    {
+      "key_id": "jwt.lab-2026-12",
+      "source": "jwt",
+      "public_key_b64": "UNUL0MadsqHHBW5RbkSKUloIUDgykbPwFbmJU7FpXQk="
+    },
+    {
+      "key_id": "opa.lab-2026-12",
+      "source": "opa",
+      "public_key_b64": "DIWL13WuSTSKSTjbRLzYU1Gyb27qj3pr9Hdf8Q75yE0="
+    },
+    {
+      "key_id": "mcp.lab-2026-12",
+      "source": "mcp",
+      "public_key_b64": "h9AiY8gH9+J4w3ZwNUUmYcGYzwG70P0E+hGV25Y5LOM="
+    },
+    {
+      "key_id": "crewai.lab-2026-12",
+      "source": "crewai",
+      "public_key_b64": "9VWh2VQpq/ZxNOX/l7WZYGzLS01ZBsd9GswpG7tB+AM="
+    },
+    {
+      "key_id": "langgraph.lab-2026-12",
+      "source": "langgraph",
+      "public_key_b64": "aqzNA3LONa0vZeFOEpMzHE8Fdt4jfhcOrb6Q7bUq2v4="
+    },
+    {
+      "key_id": "aws.lab-2026-12",
+      "source": "aws",
+      "public_key_b64": "Mp3LzEGjV1mrUFT/Oyta0IE2kzMQqBUli6f/ESMwmLk="
+    }
+  ],
+  "log_groups": [
+    {
+      "source": "jwt",
+      "log_group": "/aws/ecs/seir-m3-project04-live/jwt",
+      "stream_prefix": ""
+    },
+    {
+      "source": "opa",
+      "log_group": "/aws/ecs/seir-m3-project04-live/opa",
+      "stream_prefix": ""
+    },
+    {
+      "source": "mcp",
+      "log_group": "/aws/ecs/seir-m3-project04-live/mcp",
+      "stream_prefix": ""
+    },
+    {
+      "source": "crewai",
+      "log_group": "/aws/ecs/seir-m3-project04-live/crewai",
+      "stream_prefix": ""
+    },
+    {
+      "source": "langgraph",
+      "log_group": "/aws/ecs/seir-m3-project04-live/langgraph",
+      "stream_prefix": ""
+    },
+    {
+      "source": "aws",
+      "log_group": "/aws/ecs/seir-m3-project04-live/aws",
+      "stream_prefix": ""
+    }
+  ]
+}

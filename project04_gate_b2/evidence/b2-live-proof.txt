@@ -1,0 +1,57 @@
+### Gate B2 unit tests (2026-12-20T21:21:10Z)
+......................                                                   [100%]
+=============================== warnings summary ===============================
+../usr/local/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /usr/local/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+22 passed, 1 warning in 1.24s
+
+### Gate B2 OPA policy tests
+policies\banking_test.rego:11:
+data.seir.mcp.test_missing_scope: PASS (1.5748ms)
+policies\banking_test.rego:7:
+data.seir.mcp.test_valid: PASS (1.5748ms)
+policies\banking_test.rego:16:
+data.seir.mcp.test_different_account: PASS (2.075ms)
+policies\banking_test.rego:21:
+data.seir.mcp.test_unknown_tool: PASS (2.075ms)
+--------------------------------------------------------------------------------
+PASS: 4/4
+
+### Gate B2 loopback proof (2026-12-20T21:21:29Z)
+Disposable Lab 03 stack: Compose project seir-p04-b2
+Issuer: disposable HTTPS JWKS on 127.0.0.1 inside the proof container
+Audience: https://mcp-auth.seir-b3.internal/mcp
+PostgreSQL: 16.16 (Debian 16.16-1.pgdg12+1)
+PASS  proxy bind address is 127.0.0.1
+PASS  MCP upstream bind address is 127.0.0.1
+PASS  OPA bind address is 127.0.0.1
+PASS  missing bearer token -> 401
+PASS  bank audience on MCP request -> 401
+PASS  expired token -> 401
+PASS  entitled only to 1001, read 1002 -> 403
+PASS  transfer_funds -> 400
+PASS  authorized account summary -> 200
+PASS  authorized account summary is not an MCP error
+PASS  proxy response does not echo the access token
+PASS  loopback MCP upstream still answers without a JWT; exposure control is the loopback bind
+PASS  SDK lists exactly the two read tools: get_account_summary,get_transaction_history
+PASS  SDK get_account_summary for entitled account 1001
+PASS  SDK get_transaction_history for entitled account 1001
+PASS  SDK get_account_summary for account 1002 is denied: MCPError
+PASS  bank adapter received 3 business reads
+PASS  every bank business read carried the service token
+PASS  no bank business read carried the client Authorization header
+PASS  proxy audit contains correlation IDs
+PASS  proxy audit does not contain the access token
+PASS  proxy audit does not contain account balance or display name
+B2_LOOPBACK_PROOF_OK
+
+### Gate B2 follow-up proxy checks
+Same TestClient harness as the unit tests. Tokens were minted in memory and were not written to this transcript.
+PASS  forged signature -> 401
+PASS  missing tool name -> 400
+PASS  extra tool argument -> 400
+PASS  valid control -> 200

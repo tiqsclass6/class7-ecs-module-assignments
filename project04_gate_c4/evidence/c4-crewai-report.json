@@ -1,0 +1,37 @@
+{
+  "incident_id": "e0ce8949-acaf-4cba-a08d-99f6a01511ba",
+  "correlation_id": "faa91112-25f5-412b-bd8d-3ffbaef9140a",
+  "observed_source_incident_id": "e5fffa6f-c71e-4803-ae63-79fb33fd5577",
+  "status": "COMPLETED",
+  "engine": "crewai",
+  "overall_severity": "MEDIUM",
+  "requires_human_review": false,
+  "actions_executed": [],
+  "produced_at": "2026-03-22T00:00:00Z",
+  "produced_at_source": "model output",
+  "start_task_id": "385c9a6f6c834674bc28aec5bea731a4",
+  "inspect_task_id": "27e8b1b7e384441faece888e6c9eb208",
+  "evidence": [
+    {
+      "evidence_id": "live-opa-deny-001",
+      "source": "opa",
+      "event_type": "account_access_denied",
+      "verified": false
+    },
+    {
+      "evidence_id": "live-mcp-deny-001",
+      "source": "mcp",
+      "event_type": "tool_call_blocked",
+      "verified": false
+    }
+  ],
+  "specialists": [
+    "ComplianceAnalyst",
+    "EvidenceCollector",
+    "RiskAnalyst",
+    "SecurityAnalyst"
+  ],
+  "inspect_matched_start": true,
+  "handoff_signatures_reverified": false,
+  "human_review_identity": "PENDING"
+}

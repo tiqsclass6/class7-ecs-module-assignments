@@ -1,0 +1,95 @@
+SEIR Foundations Module 3 Project 04 Gate B3 live proof
+Student: T.I.Q.S.
+Date: 2026-12-20
+Region: us-east-1
+Result: PASS
+
+Stacks
+- Lab 03 stack seir-m3-lab03-gate02: CREATE_COMPLETE
+- A4 stack seir-m3-project04-a4: UPDATE_COMPLETE, legacy MCP desired/running 0
+- B3 stack seir-m3-project04-b3: CREATE_COMPLETE, then updated for the OPA log-level fix and audit logging
+- A4 bank service remains desired/running 1
+- No B3 load balancer was created. The only load balancer remains the Lab 03 ALB.
+
+Local checks before and after student fixes
+- bash -n scripts/*.sh: OK
+- pytest in python:3.12-slim-bookworm: 58 passed
+- Student fixes required for this Windows host and this OPA image:
+  - Cloud Map A records register only RegistryArn
+  - OPA 1.10.1 rejects --log-level=warn; the sidecar now uses --log-level=error
+  - Classroom TLS generation unsets the incompatible Windows OPENSSL_CONF, writes certificates under the gate folder, and passes a Windows file URI to the AWS CLI
+  - B3 proxy, MCP, and bank launchers configure INFO logging so audit records reach CloudWatch
+  - Positive smoke builds the metadata URL from the MCP path suffix, not by replacing the hostname
+
+Classroom issuer
+- Instructor-managed RS256 issuer, separate from the gateway
+- JWKS is public and contains no private key fields
+- Token endpoint rejects an unauthenticated client with 401
+- Issued access token claims verified locally: iss, sub, aud, exp, iat, nbf, scope banking:read, roles [ledger_observer], account_ids [1001], client_id, token_use access
+- Wrong-audience and expired lab cases were minted for the negative checks
+- Tokens, client secret, and signing key were not saved in this evidence
+
+Negative smoke
+- Private ClientSG task, no public IP
+- CloudWatch: B3_NEGATIVE_SMOKE_OK: TLS chain and invalid-token rejection verified
+
+Positive smoke after the audit-logging deploy, and again after the OPA outage restore
+PASS  public CA trust rejects the classroom certificate
+PASS  protected resource metadata advertises the MCP audience
+PASS  missing bearer token -> 401
+PASS  bank audience on MCP request -> 401
+PASS  expired token -> 401
+PASS  forged token -> 401
+PASS  authorized account summary -> 200
+PASS  authorized account summary is not an MCP error
+PASS  proxy response does not echo the access token
+PASS  authorized response returns a correlation id
+PASS  authorized transaction history -> 200
+PASS  account 9999 -> 403
+PASS  compliance_reviewer -> 403
+PASS  transfer_funds -> 400
+PASS  SDK lists the two read tools
+PASS  SDK get_account_summary for entitled account 1001
+PASS  SDK get_transaction_history for entitled account 1001
+PASS  SDK get_account_summary for account 9999 is denied: MCPError
+B3_POSITIVE_SMOKE_OK
+
+OPA outage
+- Temporary gateway task revision pointed the OPA sidecar at 127.0.0.1:8199 while the process stayed up
+- PASS  OPA unavailable -> 503
+- PASS  OPA outage response does not echo the access token
+- B3_OPA_OUTAGE_OK
+- Gateway task definition restored to the CloudFormation revision
+- Positive smoke rerun after restore: B3_POSITIVE_SMOKE_OK
+
+Network and credentials
+- B3 gateway and bank tasks have no public IP
+- Gateway security group ingress is TCP 8000 from ClientSG only
+- Bank security group ingress is TCP 8765 from GatewaySG only
+- No security-group ingress exists for MCP 8001 or OPA 8181
+- Gateway task secrets: BANK_READ_TOKEN, BANK_READ_CA_PEM, MCP_TLS_CERT_PEM, MCP_TLS_KEY_PEM
+- Gateway task has no database password
+- A4 operations log still contains READ_ROLE_LEAST_PRIVILEGE_OK for seir_bank_reader
+- Classroom TLS secret seir/m3/project04/b3/classroom-tls is a 7-day lab CA, not production PKI
+
+Audit
+- Proxy response correlation id matched the mcp_auth_proxy audit record
+- mcp_gateway and bank_read audit records shared the tool correlation id for the same read
+- The proxy correlation id is not the bank-hop correlation id, because the MCP read tool mints its own id
+- Gateway and bank audit samples contained no access token, Bearer header, JWT prefix, client secret, private key, or balance field
+
+Cutover
+- Positive and negative tests passed before retirement
+- scripts/retire_legacy_a4.sh scaled the A4 MCP service to desired/running 0
+- scripts/verify.sh: both B3 services running 1, legacy A4 MCP running 0
+- A4 CloudFormation DesiredCount remains 1 and is drifted until a future A4 update reconciles it
+
+Open gaps carried forward
+- Gateway still calls the bank adapter with the shared BANK_READ_TOKEN, not the B1 bank-audience workload token
+- Bank adapter still authorizes the service token and does not check account_ids
+- B2/B3 principal and audit models remain narrower than the B1 contracts
+
+Left running
+- Lab 03, A4 bank, B3 gateway, B3 bank, classroom issuer, and the TLS secret stay up for later gates
+- Approximate combined cost after A4 MCP scale-to-zero: about $0.25/hour, plus the TLS secret at about $0.40/month
+- Do not reapply the A4 stack without reconciling the MCP desired-count drift

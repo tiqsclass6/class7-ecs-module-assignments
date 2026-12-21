@@ -1,0 +1,91 @@
+### Gate A3 live proof (2026-12-20T20:10:59Z)
+Disposable Lab 03 stack: Compose project seir-p04-a3 (not the retained seir-m3-lab03 volume)
+PostgreSQL: 16.16 (Debian 16.16-1.pgdg12+1)
+Seeded 6 synthetic transfers through the Lab 03 API
+
+--- Ledger checksum BEFORE
+accounts=2 total_cents=150000 md5=3ac97780b9a1f01abebe07b3edbf6b8c
+transfers=6 md5=010d20f62fa0a8ea29bccbf3d5aad0cd
+ledger_entries=12 net_cents=0
+
+--- DoD 7: SELECT-only reader role (grant_readonly.sql) and no write tool
+PASS  UPDATE accounts SET balance_cents = 0 WHERE account_id = 1001  ->  permission denied for table accounts
+PASS  INSERT INTO transfers VALUES (gen_random_uuid(), 1001, 1002, 1, now())  ->  permission denied for table transfers
+PASS  DELETE FROM transfers  ->  permission denied for table transfers
+MCP tools defined in gateway/server.py: 2 (get_account_summary, get_transaction_history; no write tool)
+MCP SDK 2.4.0
+
+=== Phase 1: normal (database up)
+--- DoD 2: the gateway's correlation ID is the one the bank adapter logs and returns
+PASS  get_account_summary: envelope correlation_id 8b5a61d9… = gateway 'allow/OK' event = bank 'http_read 200' event
+PASS  get_transaction_history: envelope correlation_id 968fe33f… = gateway 'allow/OK' event = bank 'http_read 200' event
+
+--- DoD 5: invalid tool input is denied before any HTTP call
+PASS  get_account_summary{'account_id': -5}: isError, gateway event INVALID_INPUT/422
+PASS  get_transaction_history{'account_id': 1001, 'limit': 500}: isError, gateway event INVALID_INPUT/422
+PASS  bank adapter logged no request for either invalid call (no HTTP made)
+
+--- DoD 4: backend 404 becomes a safe error with no internal payload
+PASS  account 9999 -> Error executing tool get_account_summary: bank read request failed [NOT_FOUND] (correlation_id=22394460-4c20-4
+PASS  same correlation ID in the gateway 'deny/NOT_FOUND' and bank '404' events
+
+--- DoD 4 + 3: gateway with a WRONG service token
+PASS  safe error: Error executing tool get_account_summary: bank read request failed [UNAUTHORIZED] (correlation_id=7d1b35b6-893
+PASS  bank logged 403 under its OWN new ID: an unauthenticated caller cannot plant a correlation ID
+
+--- Fail closed on bad configuration: non-loopback plain-HTTP bank URL
+PASS  refused before any request: Error executing tool get_account_summary: bank read request failed [INVALID_CONFIGURATION] (correlat
+
+--- DoD 3: only an authenticated service header can set the correlation ID (direct HTTP)
+PASS  no token + valid UUID -> header ignored, new ID issued
+PASS  wrong token + valid UUID -> header ignored
+PASS  valid token + canonical UUID -> propagated
+PASS  valid token + upper-case UUID -> normalized to lower case and propagated (by design)
+PASS  valid token + non-canonical '{154835a6-154f-40e4-975c…' -> replaced
+PASS  valid token + non-canonical 'not-a-uuid…' -> replaced
+PASS  valid token + non-canonical '154835a6-154f-40e4-975c-…' -> replaced
+PASS  valid token + non-canonical '154835a6154f40e4975ca3e5…' -> replaced
+
+Phase 'normal': 18 PASS, 0 FAIL
+
+=== Phase 2: database outage
+PostgreSQL container stopped
+--- DoD 4: database outage becomes DEPENDENCY_UNAVAILABLE with no internal detail
+PASS  safe error: Error executing tool get_account_summary: bank read request failed [DEPENDENCY_UNAVAILABLE] (correlation_id=33
+PASS  bank 503/error (7992 ms) and gateway DEPENDENCY_UNAVAILABLE share one correlation ID
+
+Phase 'outage': 2 PASS, 0 FAIL
+PostgreSQL restarted
+
+=== Phase 3: audit log schema and privacy scan
+--- DoD 1 + 6: every audit line matches the strict schema and holds no sensitive data
+PASS  23 audit events, all valid AuditEvent with exactly 10 fields
+PASS  AuditEvent rejects an unknown field (account_id=1001)
+PASS  no service token / cursor key / DB password in any audit line
+PASS  no SQL text in any audit line
+PASS  no URL or query string in any audit line
+PASS  no account data (names, balances) in any audit line
+PASS  no exception text in any audit line
+
+Audit event counts: {
+ "bank_read:allow:OK": 10,
+ "bank_read:deny:NOT_FOUND": 1,
+ "bank_read:deny:UNAUTHORIZED": 3,
+ "bank_read:error:DEPENDENCY_UNAVAILABLE": 1,
+ "mcp_gateway:allow:OK": 2,
+ "mcp_gateway:deny:INVALID_INPUT": 2,
+ "mcp_gateway:deny:NOT_FOUND": 1,
+ "mcp_gateway:deny:UNAUTHORIZED": 1,
+ "mcp_gateway:error:DEPENDENCY_UNAVAILABLE": 1,
+ "mcp_gateway:error:INVALID_CONFIGURATION": 1
+}
+
+Phase 'scan': 7 PASS, 0 FAIL
+
+--- Ledger checksum AFTER
+accounts=2 total_cents=150000 md5=3ac97780b9a1f01abebe07b3edbf6b8c
+transfers=6 md5=010d20f62fa0a8ea29bccbf3d5aad0cd
+ledger_entries=12 net_cents=0
+PASS  ledger unchanged
+Audit logs saved: evidence/a3-audit-bank_read.jsonl (15 events), evidence/a3-audit-mcp_gateway.jsonl (8 events)
+Disposable stack and runner removed on exit.

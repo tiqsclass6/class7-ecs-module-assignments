@@ -1,0 +1,5 @@
+D4-03 MCP capability observation
+Positive smoke listed only get_account_summary and get_transaction_history.
+transfer_funds returned 400.
+A4 MCP desired and running count was rechecked at 0.
+The C4 incident task could not open TCP 5432 to the ledger database.

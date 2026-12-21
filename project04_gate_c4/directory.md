@@ -1,0 +1,17 @@
+# **Gate C4 directory map**
+
+- `infra/c4.yaml`: new private workflow RDS, secrets, runtime/provision task definitions and IAM/SG resources.
+- `workflows/graph.py`: inherited C3 LangGraph state graph, sole lifecycle owner.
+- `workflows/pg_cli.py`: PostgreSQL checkpoint CLI (start, inspect, resume, migrate).
+- `crews/`: inherited bounded C2 specialists; deterministic by default, live CrewAI opt-in.
+- `common/schemas/contracts.py`: strict Pydantic event/evidence/report contracts.
+- `fixtures/incident.json`: synthetic security denial event.
+- `tests/`: contract and safety checks; live tests are explicitly separate.
+- `scripts/build_push.sh`: build x86_64 Docker image, push to ECR with immutable tag.
+- `scripts/deploy.sh`: guarded CloudFormation deployment, refuses to replace existing state.
+- `scripts/run_task.sh`: RunTask one-off commands, waits for completion; CloudWatch holds command evidence.
+- `Dockerfile`, `requirements.txt`, `requirements-live.txt`: runtime packaging.
+- Student additions: `evidence/c4-live-proof.txt` and the redacted checkpoint snapshots `evidence/c4-start.json`, `evidence/c4-inspect-awaiting.json`, `evidence/c4-resume-rejected.json`, and `evidence/c4-inspect-rejected.json`.
+- Live CrewAI follow-up: `evidence/c4-crewai-proof.txt` and `evidence/c4-crewai-report.json`.
+- Live integration run: `evidence/c4-integration-proof.txt` and `evidence/c4-integration-result.json`.
+- Verified specialist and closure run: `evidence/c4-verified-proof.txt` and `evidence/c4-verified-result.json`.

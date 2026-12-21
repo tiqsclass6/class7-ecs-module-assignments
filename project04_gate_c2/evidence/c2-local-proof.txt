@@ -1,0 +1,48 @@
+### Gate C2 local proof (2026-12-20)
+Course source: SEIR-Foundations 0d8ada2 project04_gate_c2
+Student: T.I.Q.S.
+Result: local deterministic checks passed. No model call was made. No AWS resource was changed.
+
+## Runtime
+Image: python:3.12-slim-bookworm
+Mode: deterministic
+Live CrewAI: not started. C2_ALLOW_LIVE_CREW was unset.
+
+## Unit tests
+python -m pytest -q -p no:cacheprovider
+19 passed
+
+## Demo
+python demo.py --mode deterministic
+engine=deterministic
+overall_severity=HIGH
+requires_human_review=true
+actions_executed=[]
+specialists=EvidenceCollector, SecurityAnalyst, RiskAnalyst, ComplianceAnalyst
+incident_id=eb5e6a8c-e025-4515-90be-24130246a9e7
+correlation_id=14ce3e27-6f08-47e3-a915-a499cc4a3c4f
+fixture verified=false
+JSON: evidence/c2-demo.json
+
+## Proof checks
+python scripts/c2_local_proof.py
+PASS engine: deterministic
+PASS four specialists: ComplianceAnalyst, EvidenceCollector, RiskAnalyst, SecurityAnalyst
+PASS human review: True
+PASS severity: HIGH
+PASS actions empty: ()
+PASS evidence ids: evt-001
+PASS correlation: 14ce3e27-6f08-47e3-a915-a499cc4a3c4f
+PASS incident: eb5e6a8c-e025-4515-90be-24130246a9e7
+PASS unverified fixture: verified=false
+PASS provenance summary: EvidenceCollector reports unverified records
+PASS is_admin rejected: Pydantic rejected extra field is_admin
+PASS forged evidence rejected: finding references unknown evidence
+PASS transfer action rejected: actions_executed cannot contain transfer_funds
+PASS incident mismatch rejected: report identity mismatch
+PASS live crew disabled: live CrewAI disabled; explicitly set C2_ALLOW_LIVE_CREW
+SUMMARY failures=0
+
+## Ownership
+LangGraph owns durable incident state in Gate C3. Gate C2 returns a SpecialistReport and writes no checkpoint.
+NIST CSF references in the report are educational cross-references, not a compliance conclusion.

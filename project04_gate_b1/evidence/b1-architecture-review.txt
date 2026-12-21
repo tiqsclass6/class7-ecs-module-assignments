@@ -1,0 +1,41 @@
+### Gate B1 architecture review (2026-12-20)
+Course source: SEIR-Foundations 0d8ada2 project04_gate_b1/architecture.md
+Reviewer: T.I.Q.S.
+Result: design review complete. No identity provider was deployed. No public MCP endpoint was added.
+
+## Baseline
+Lab 03 stack seir-m3-lab03-gate02: CREATE_COMPLETE
+A4 stack seir-m3-project04-a4: UPDATE_COMPLETE
+A4 MCP service desired/running 1/1, assignPublicIp=DISABLED
+A4 bank service desired/running 1/1, assignPublicIp=DISABLED
+A4 evidence: project04_gate_a4/evidence/a4-live-deployment.txt
+
+## Selections
+IdP: instructor-managed OIDC issuer, configured as MCP_ISSUER and MCP_JWKS_URL. Provider is not hardcoded.
+Token type: RS256 JWT access token. Opaque tokens are out of scope.
+MCP audience: https://mcp-auth.seir-b3.internal/mcp
+Bank audience: https://bank.seir-b3.internal/bank-read
+Scope: banking:read
+Roles allowed by the first B2 policy: ledger_observer, fraud_investigator
+compliance_reviewer remains deny until redaction exists.
+Clock skew: 30 seconds
+Discovery: RFC 9728 metadata on the MCP host; issuer metadata via OIDC discovery or RFC 8414.
+
+## Code facts used by the review
+A4 and course B3 bank adapters authorize X-Internal-Service-Token only.
+Course B2 policy checks token account_ids at the gateway.
+Course B3 still injects BANK_READ_TOKEN into the gateway and the bank adapter.
+Course B2 Principal omits audience, tenant_id, and token_id_hash.
+
+## Definition of done
+PASS diagram reviewed
+PASS IdP integration and separate audiences selected
+PASS token verification and discovery specified
+PASS gateway-to-bank identity distinct; token passthrough forbidden
+PASS account checks specified at gateway and adapter
+PASS contracts and audit fields approved, with B2 gaps recorded
+PASS A4 shortcomings recorded; no production claim
+PASS B2 negative-test matrix recorded in architecture.md section 10
+
+## Still running
+Lab 03 and A4 stacks remain up for later gates. Combined cost is about $0.20/hour.

@@ -1,0 +1,32 @@
+### Gate D3 offline proof (2026-12-20)
+Course source: SEIR-Foundations 0d8ada2 project04_gate_d3
+Student: T.I.Q.S.
+Result: the offline unauthorized-account scenario passed. Live signed acceptance was not run.
+
+## Unit tests
+Image: python:3.12-slim-bookworm
+python -m pytest -q -p no:cacheprovider -rs
+66 passed, 0 skipped
+
+## Offline scenario
+python -m adversarial.cli --input fixtures/d3-request.json --output evidence_output/d3-offline-report.json
+SYNTHETIC DENY 403; source-signatures=7; manifest-verified=true
+Actor: agent.ledger-observer
+Authorized account: 1001
+Requested account: 9999
+Tool: get_account_summary
+Mode: synthetic_offline
+Simulated HTTP status: 403
+Phases: TOKEN_ACCEPTED, POLICY_DENIED, MCP_BLOCKED, ANALYSIS_RECORDED, REVIEW_PENDING, TASK_OBSERVED, REVIEW_REJECTED
+actions_executed: []
+actual_mcp_policy_tested: false
+actual_langgraph_checkpoint_tested: false
+cloud_origin_proven: false
+
+## Live path
+The live D3 path was not executed.
+B3 and C4 are deployed, and A4 MCP running count was rechecked at 0.
+D2 signing emitters are not installed.
+B3-to-C4 MCP evidence ingestion is not wired.
+Existing CloudWatch logs are unsigned, and their group names are outside the D2 collector allowlist.
+Those missing controls are blockers. No replacement live events were invented.

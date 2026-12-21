@@ -1,0 +1,286 @@
+{
+  "gate": "D4",
+  "assessment_type": "educational_security_assessment",
+  "generated_at": "2026-12-21T01:36:52.482642Z",
+  "scenario_mode": "synthetic_offline",
+  "offline_chain_valid": true,
+  "local_test_count": 0,
+  "source_types": [
+    "aws",
+    "crewai",
+    "jwt",
+    "langgraph",
+    "mcp",
+    "opa"
+  ],
+  "control_results": [
+    {
+      "control_id": "D4-01",
+      "control_name": "Identity and token audience",
+      "references": {
+        "nist_csf_2": "NIST CSF 2.0 PR.AA",
+        "nist_sp_800_53_rev5": "NIST SP 800-53 IA-2 / AC-3",
+        "cis_v8_1": "CIS Controls v8.1 5 / 6",
+        "owasp_llm_2025": "OWASP LLM Top 10 2025 LLM06"
+      },
+      "required_live_evidence": "Real IdP JWT validation with issuer, audience and scope; negative and positive results",
+      "relevant_source_types": [
+        "jwt",
+        "opa"
+      ],
+      "mapping_type": "illustrative_assessment_crosswalk_not_certification",
+      "synthetic_evidence_present": true,
+      "external_artifacts_submitted": 1,
+      "external_artifact_filenames": [
+        "d4-01-identity.txt"
+      ],
+      "status": "EXTERNAL_REVIEW_REQUIRED",
+      "compliance_assertion": false
+    },
+    {
+      "control_id": "D4-02",
+      "control_name": "Per-account authorization",
+      "references": {
+        "nist_csf_2": "NIST CSF 2.0 PR.AA",
+        "nist_sp_800_53_rev5": "NIST SP 800-53 AC-3 / AC-6",
+        "cis_v8_1": "CIS Controls v8.1 6",
+        "owasp_llm_2025": "OWASP LLM Top 10 2025 LLM06"
+      },
+      "required_live_evidence": "OPA deny of unauthorized account and allow of permitted account; independent API evidence",
+      "relevant_source_types": [
+        "opa",
+        "mcp"
+      ],
+      "mapping_type": "illustrative_assessment_crosswalk_not_certification",
+      "synthetic_evidence_present": true,
+      "external_artifacts_submitted": 1,
+      "external_artifact_filenames": [
+        "d4-02-account-scope.txt"
+      ],
+      "status": "EXTERNAL_REVIEW_REQUIRED",
+      "compliance_assertion": false
+    },
+    {
+      "control_id": "D4-03",
+      "control_name": "Restrict MCP agent capabilities",
+      "references": {
+        "nist_csf_2": "NIST CSF 2.0 PR.PS",
+        "nist_sp_800_53_rev5": "NIST SP 800-53 AC-6 / CM-7",
+        "cis_v8_1": "CIS Controls v8.1 4 / 6",
+        "owasp_llm_2025": "OWASP LLM Top 10 2025 LLM06"
+      },
+      "required_live_evidence": "Tool inventory; transfer not exposed; direct MCP bypass blocked; agent no banking DB rights",
+      "relevant_source_types": [
+        "mcp",
+        "aws"
+      ],
+      "mapping_type": "illustrative_assessment_crosswalk_not_certification",
+      "synthetic_evidence_present": true,
+      "external_artifacts_submitted": 1,
+      "external_artifact_filenames": [
+        "d4-03-tool-scope.txt"
+      ],
+      "status": "EXTERNAL_REVIEW_REQUIRED",
+      "compliance_assertion": false
+    },
+    {
+      "control_id": "D4-04",
+      "control_name": "Protected evidence and audit",
+      "references": {
+        "nist_csf_2": "NIST CSF 2.0 DE.CM",
+        "nist_sp_800_53_rev5": "NIST SP 800-53 AU-2 / AU-9 / AU-12",
+        "cis_v8_1": "CIS Controls v8.1 8",
+        "owasp_llm_2025": "OWASP LLM Top 10 2025 LLM02"
+      },
+      "required_live_evidence": "Signed source-bound events, CloudWatch collection receipt, chain verification, independently enrolled keys",
+      "relevant_source_types": [
+        "jwt",
+        "opa",
+        "mcp",
+        "aws"
+      ],
+      "mapping_type": "illustrative_assessment_crosswalk_not_certification",
+      "synthetic_evidence_present": true,
+      "external_artifacts_submitted": 1,
+      "external_artifact_filenames": [
+        "d4-04-signed-trace.txt"
+      ],
+      "status": "EXTERNAL_REVIEW_REQUIRED",
+      "compliance_assertion": false
+    },
+    {
+      "control_id": "D4-05",
+      "control_name": "Incident detection and classification",
+      "references": {
+        "nist_csf_2": "NIST CSF 2.0 DE.AE",
+        "nist_sp_800_53_rev5": "NIST SP 800-53 IR-4 / SI-4",
+        "cis_v8_1": "CIS Controls v8.1 8 / 17",
+        "owasp_llm_2025": "OWASP LLM Top 10 2025 LLM06"
+      },
+      "required_live_evidence": "CrewAI evidence-linked specialist report, structured Pydantic validation and deterministic reproducibility",
+      "relevant_source_types": [
+        "crewai"
+      ],
+      "mapping_type": "illustrative_assessment_crosswalk_not_certification",
+      "synthetic_evidence_present": true,
+      "external_artifacts_submitted": 1,
+      "external_artifact_filenames": [
+        "d4-05-specialist.txt"
+      ],
+      "status": "EXTERNAL_REVIEW_REQUIRED",
+      "compliance_assertion": false
+    },
+    {
+      "control_id": "D4-06",
+      "control_name": "Durable incident response and review",
+      "references": {
+        "nist_csf_2": "NIST CSF 2.0 RS.MA",
+        "nist_sp_800_53_rev5": "NIST SP 800-53 IR-4 / CP-10",
+        "cis_v8_1": "CIS Controls v8.1 17",
+        "owasp_llm_2025": "OWASP LLM Top 10 2025 LLM06"
+      },
+      "required_live_evidence": "Separate ECS task IDs for start, inspect, resume; checkpoint IDs; authenticated reviewer proof",
+      "relevant_source_types": [
+        "langgraph",
+        "aws"
+      ],
+      "mapping_type": "illustrative_assessment_crosswalk_not_certification",
+      "synthetic_evidence_present": true,
+      "external_artifacts_submitted": 1,
+      "external_artifact_filenames": [
+        "d4-06-checkpoint.txt"
+      ],
+      "status": "EXTERNAL_REVIEW_REQUIRED",
+      "compliance_assertion": false
+    },
+    {
+      "control_id": "D4-07",
+      "control_name": "Transport and service isolation",
+      "references": {
+        "nist_csf_2": "NIST CSF 2.0 PR.IR",
+        "nist_sp_800_53_rev5": "NIST SP 800-53 SC-8 / SC-13",
+        "cis_v8_1": "CIS Controls v8.1 12 / 13",
+        "owasp_llm_2025": "OWASP LLM Top 10 2025 LLM06"
+      },
+      "required_live_evidence": "TLS verification on both hops, scoped SGs, retired A4 listener, RDS read role tests",
+      "relevant_source_types": [
+        "aws",
+        "mcp"
+      ],
+      "mapping_type": "illustrative_assessment_crosswalk_not_certification",
+      "synthetic_evidence_present": true,
+      "external_artifacts_submitted": 1,
+      "external_artifact_filenames": [
+        "d4-07-isolation.txt"
+      ],
+      "status": "EXTERNAL_REVIEW_REQUIRED",
+      "compliance_assertion": false
+    },
+    {
+      "control_id": "D4-08",
+      "control_name": "Financial ledger integrity",
+      "references": {
+        "nist_csf_2": "NIST CSF 2.0 PR.DS",
+        "nist_sp_800_53_rev5": "NIST SP 800-53 AC-6 / SI-7",
+        "cis_v8_1": "CIS Controls v8.1 3 / 6",
+        "owasp_llm_2025": "OWASP LLM Top 10 2025 LLM06"
+      },
+      "required_live_evidence": "Authoritative banking ledger snapshot before/after; no banking writes; DB role SELECT-only",
+      "relevant_source_types": [
+        "aws",
+        "mcp"
+      ],
+      "mapping_type": "illustrative_assessment_crosswalk_not_certification",
+      "synthetic_evidence_present": true,
+      "external_artifacts_submitted": 1,
+      "external_artifact_filenames": [
+        "d4-08-ledger.txt"
+      ],
+      "status": "EXTERNAL_REVIEW_REQUIRED",
+      "compliance_assertion": false
+    }
+  ],
+  "live_artifacts": [
+    {
+      "control_id": "D4-01",
+      "filename": "d4-01-identity.txt",
+      "sha256": "67595935bab83bdee53ae385639f980cb99ff6dfa3a8a16d2519d050da9bceec",
+      "description": "Live issuer smoke and signed JWT allow observation",
+      "reviewer": "T.I.Q.S.",
+      "reviewed_at": "2026-12-21T01:30:00Z",
+      "verified_observation": true
+    },
+    {
+      "control_id": "D4-02",
+      "filename": "d4-02-account-scope.txt",
+      "sha256": "d2a142447450c33dfad69b05d44abb790c94cd5ca65a2621006ec6b7c5c1cd01",
+      "description": "Live account 9999 deny and account 1001 allow observation",
+      "reviewer": "T.I.Q.S.",
+      "reviewed_at": "2026-12-21T01:30:00Z",
+      "verified_observation": true
+    },
+    {
+      "control_id": "D4-03",
+      "filename": "d4-03-tool-scope.txt",
+      "sha256": "dcdff7b8518369906a0f3c59740e53941049df662b7f68ee32d3ddcc728ea530",
+      "description": "Live read-tool inventory, transfer rejection, and retired A4 path",
+      "reviewer": "T.I.Q.S.",
+      "reviewed_at": "2026-12-21T01:30:00Z",
+      "verified_observation": true
+    },
+    {
+      "control_id": "D4-04",
+      "filename": "d4-04-signed-trace.txt",
+      "sha256": "07ccb529d1c2170c7d01208c6abc69ed74b72679d2160beb9bdcde8553de63c8",
+      "description": "Signed CloudWatch collection and D3 checker PASS observation",
+      "reviewer": "T.I.Q.S.",
+      "reviewed_at": "2026-12-21T01:30:00Z",
+      "verified_observation": true
+    },
+    {
+      "control_id": "D4-05",
+      "filename": "d4-05-specialist.txt",
+      "sha256": "280dc2fcfc33ffa837ca3b28d78cb797dcf2221ba9ffee9f27904725d6292713",
+      "description": "Deterministic specialist report linked to the live incident",
+      "reviewer": "T.I.Q.S.",
+      "reviewed_at": "2026-12-21T01:30:00Z",
+      "verified_observation": true
+    },
+    {
+      "control_id": "D4-06",
+      "filename": "d4-06-checkpoint.txt",
+      "sha256": "dded5becd1c2f35ddfc20c55018d33fbdd7b172bddfd001593fb9d4189eba62f",
+      "description": "Distinct ECS tasks and checkpoint review; reviewer identity pending",
+      "reviewer": "T.I.Q.S.",
+      "reviewed_at": "2026-12-21T01:30:00Z",
+      "verified_observation": false
+    },
+    {
+      "control_id": "D4-07",
+      "filename": "d4-07-isolation.txt",
+      "sha256": "497535cb405db2720f0a967d43d4509e3f1ad0fd543ee67ed09cf4e29a363192",
+      "description": "TLS smoke, retired A4 listener, and ledger port timeout observation",
+      "reviewer": "T.I.Q.S.",
+      "reviewed_at": "2026-12-21T01:30:00Z",
+      "verified_observation": true
+    },
+    {
+      "control_id": "D4-08",
+      "filename": "d4-08-ledger.txt",
+      "sha256": "d23dc990e24faa5b19890586d63701d3e7d1694df5ce3abf00ed8d21f4662928",
+      "description": "Before and after ledger digest match with SELECT-only reader",
+      "reviewer": "T.I.Q.S.",
+      "reviewed_at": "2026-12-21T01:30:00Z",
+      "verified_observation": true
+    }
+  ],
+  "verdict": "EXTERNAL_REVIEW_REQUIRED",
+  "critical_limitations": [
+    "Offline chain verification does not establish actual source provenance, evidence completeness or immutable storage.",
+    "The D3 scenario models auth, OPA, MCP, CrewAI, LangGraph and ECS; it did not execute them live.",
+    "External artifact hashes are checked locally; recorded reviewer statements are not independently authenticated.",
+    "Control references are illustrative mappings, not certifications, audits or normative control interpretations.",
+    "Live signoff requires verified issuer tokens, independent OPA and MCP results, restart across ECS tasks, signer enrollment, TLS and DB isolation evidence."
+  ],
+  "synthetic_report_sha256": "4d2134ee05cbf78e98943dd82a235b57eb16dea3ae87c103e79f9fc2d4b84843"
+}

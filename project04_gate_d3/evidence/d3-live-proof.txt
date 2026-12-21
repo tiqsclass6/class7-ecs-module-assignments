@@ -1,0 +1,89 @@
+SEIR Foundations Module 3 Project 04 live end-to-end proof
+Student: T.I.Q.S.
+Date: 2026-12-20 local, event times 2026-12-21 UTC
+Region: us-east-1
+Result: signed CloudWatch trace checker PASS. This is not a compliance certification.
+
+Scope
+- Synthetic banking lab only.
+- Live CrewAI was not run. The specialist path was deterministic.
+- Human review used the classroom string instructor. That string is not an authenticated principal.
+- Cloud origin and complete log delivery remain unproven. The collector claims both false.
+- The D3 checker itself leaves IdP validation, checkpoint recovery, and bypass closure unproven. Separate observations are listed below.
+
+Deployment
+- B3 stack UPDATE_COMPLETE. Gateway task revision 6, bank task revision 3.
+- Gateway image digest sha256:ed66e6658f83e7c4d6882bea6cab61edf23333844b63effeca996a4fa44fb305
+- Bank image digest sha256:e35187713a32492a484e6dfc6f44892cea64a1c5833e169dfb2c548170430fa4
+- C4 stack UPDATE_COMPLETE. Incident task revision 2.
+- C4 image digest sha256:b6638305e69dbe12df1d1726b307530e8d67479f4924638dacfb2d199c333c44
+- Change sets modified task definitions, roles, and services. B3 discovery resources and the C4 workflow database were not replaced.
+- B3 gateway and bank remained desired and running 1. Lab 03, A4 bank, and A4 MCP remained desired and running 0.
+- After the run, the cluster had 2 running tasks.
+
+Positive smoke after the gateway rollout
+- Private client task, exit 0, B3_POSITIVE_SMOKE_OK.
+- Public CA trust rejected the classroom certificate. Classroom CA checks passed.
+- Missing, wrong-audience, expired, and forged tokens returned 401.
+- Account 1001 returned 200. Account 9999 and compliance_reviewer returned 403. transfer_funds returned 400.
+- Certificates still expire 2026-12-27 21:40 GMT.
+
+Ledger
+- Before digest sha256 3667b2889cdecc643b13f7ca6527172d2b6d3202dc2deab6d8ee35b7b9aa65c5
+- After digest sha256 3667b2889cdecc643b13f7ca6527172d2b6d3202dc2deab6d8ee35b7b9aa65c5
+- Accounts 2, transfers 0. Reader privileges SELECT. Balances were not printed.
+- A C4 incident task probe to the ledger port failed with TimeoutError.
+
+First traced attempt, not used for the checker
+- Incident e57ccc8d-23a7-425e-b4c7-03c42dc6380a
+- Deny correlation 78ff206e-32e3-4501-a759-69f555ce3631 returned 403.
+- Allow correlation f10d4171-6826-415f-822d-71d391f93f4e returned 200.
+- C4 completed that incident without human review because the handoff event type was not in the deterministic specialist control map.
+- No replacement review events were written for that incident.
+
+Assessed trace
+- Incident e5fffa6f-c71e-4803-ae63-79fb33fd5577
+- Deny correlation faa91112-25f5-412b-bd8d-3ffbaef9140a returned 403. Token echo no.
+- Allow correlation 555eb78a-a324-4e81-a556-6803f872e3dd returned 200. Token echo no.
+- Bank logs contained the allow correlation and did not contain the deny correlation.
+- The C4 handoff used classroom event type mcp_tool_denied and severity HIGH so the deterministic specialist would pause. The signed MCP event remains tool_call_blocked. The handoff record stayed unverified.
+- Start task 0ba310736e384d949e4282d6c75d475c reached AWAITING_REVIEW.
+- Inspect task 809515fc8bc349b8ad8e75039fb1cc33 read the same incident still awaiting review.
+- Resume task 075f6184fba04816b7027ff454553846 rejected the case. actions_executed stayed empty.
+- Later inspect task 595b86de84b1471f87f51e57d820eb04 read REJECTED.
+- Reviewer string instructor is not authenticated identity.
+
+Signed collection
+- Collector read six /aws/ecs/seir-m3-project04-live groups with operator workstation credentials, not a dedicated collector role.
+- Window start_ms 1797815536849 and end_ms 1797816223664.
+- Signed events 7, quarantine 0, manifests 2.
+- The allow correlation produced one jwt token_verified event.
+- The deny correlation produced 6 events in phase order:
+  jwt token_verified allow
+  opa account_access_denied deny
+  mcp tool_call_blocked deny
+  crewai specialist_report info
+  langgraph awaiting_review info
+  aws ecs_task_observed info
+- Receipts used transport cloudwatch_iam and verified signatures.
+- Checker status PASS. Manifest sha256 ab05b5c20bea6b572012d065cce81b02616118e291e5085e60f5a093511116d4
+- The digest was retained in the anchor log group and in this record. That retention is not immutable storage.
+- The gateway signs the OPA decision it received. The OPA container does not hold the OPA signing key.
+- Public key ids are jwt.lab-2026-12, opa.lab-2026-12, mcp.lab-2026-12, crewai.lab-2026-12, langgraph.lab-2026-12, and aws.lab-2026-12.
+
+Open limits
+- Shared bank read token remains.
+- Reviewer identity is not bound to an authenticated principal.
+- Classroom certificates expire 2026-12-27 21:40 GMT.
+- Lab 03 still has an HTTP ALB.
+- A4 desired-count drift remains because the scaled-down services were left at 0.
+- No stack was deleted and nothing was committed.
+
+## Later note
+This proof describes the 2026-12-20 live run. That run did not call a model.
+The assessed specialist path was deterministic.
+A later C4 follow-up is recorded in project04_gate_c4/evidence/c4-crewai-proof.txt.
+That later follow-up did not replace this trace.
+A 2026-12-21 retest closed the shared bank token, the split correlation id, the certificate expiry, and the A4 desired-count drift.
+The Lab 03 HTTP ALB resource remains, with ingress closed.
+The D3 checker flags stay false. The retest did not replace this trace.

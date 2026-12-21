@@ -1,0 +1,7 @@
+D4-04 signed evidence observation
+D2 CloudWatch collection returned 7 signed events, quarantine 0, and transport cloudwatch_iam.
+Checker status PASS for incident e5fffa6f-c71e-4803-ae63-79fb33fd5577.
+Manifest sha256 ab05b5c20bea6b572012d065cce81b02616118e291e5085e60f5a093511116d4.
+Public key ids: jwt, opa, mcp, crewai, langgraph, and aws, suffix lab-2026-12.
+cloud_origin_proven and complete_log_delivery_proven remained false.
+The gateway signed the OPA decision. The OPA container did not hold that key.

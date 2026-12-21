@@ -1,0 +1,66 @@
+[
+  {
+    "control_id": "D4-01",
+    "filename": "d4-01-identity.txt",
+    "description": "Live issuer smoke and signed JWT allow observation",
+    "reviewer": "T.I.Q.S.",
+    "reviewed_at": "2026-12-21T01:30:00Z",
+    "verified_observation": true
+  },
+  {
+    "control_id": "D4-02",
+    "filename": "d4-02-account-scope.txt",
+    "description": "Live account 9999 deny and account 1001 allow observation",
+    "reviewer": "T.I.Q.S.",
+    "reviewed_at": "2026-12-21T01:30:00Z",
+    "verified_observation": true
+  },
+  {
+    "control_id": "D4-03",
+    "filename": "d4-03-tool-scope.txt",
+    "description": "Live read-tool inventory, transfer rejection, and retired A4 path",
+    "reviewer": "T.I.Q.S.",
+    "reviewed_at": "2026-12-21T01:30:00Z",
+    "verified_observation": true
+  },
+  {
+    "control_id": "D4-04",
+    "filename": "d4-04-signed-trace.txt",
+    "description": "Signed CloudWatch collection and D3 checker PASS observation",
+    "reviewer": "T.I.Q.S.",
+    "reviewed_at": "2026-12-21T01:30:00Z",
+    "verified_observation": true
+  },
+  {
+    "control_id": "D4-05",
+    "filename": "d4-05-specialist.txt",
+    "description": "Deterministic specialist report linked to the live incident",
+    "reviewer": "T.I.Q.S.",
+    "reviewed_at": "2026-12-21T01:30:00Z",
+    "verified_observation": true
+  },
+  {
+    "control_id": "D4-06",
+    "filename": "d4-06-checkpoint.txt",
+    "description": "Distinct ECS tasks and checkpoint review; reviewer identity pending",
+    "reviewer": "T.I.Q.S.",
+    "reviewed_at": "2026-12-21T01:30:00Z",
+    "verified_observation": false
+  },
+  {
+    "control_id": "D4-07",
+    "filename": "d4-07-isolation.txt",
+    "description": "TLS smoke, retired A4 listener, and ledger port timeout observation",
+    "reviewer": "T.I.Q.S.",
+    "reviewed_at": "2026-12-21T01:30:00Z",
+    "verified_observation": true
+  },
+  {
+    "control_id": "D4-08",
+    "filename": "d4-08-ledger.txt",
+    "description": "Before and after ledger digest match with SELECT-only reader",
+    "reviewer": "T.I.Q.S.",
+    "reviewed_at": "2026-12-21T01:30:00Z",
+    "verified_observation": true
+  }
+]

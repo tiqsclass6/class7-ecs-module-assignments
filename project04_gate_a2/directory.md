@@ -1,4 +1,4 @@
-# Gate A2 Directory Map
+# **Gate A2 Directory Map**
 
 - `gateway/server.py` — MCP SDK v2 stdio tool registry.
 - `gateway/backend.py` — private Banking FastAPI client, not a database driver.

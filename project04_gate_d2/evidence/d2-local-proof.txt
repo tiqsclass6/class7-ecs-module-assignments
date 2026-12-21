@@ -1,0 +1,34 @@
+### Gate D2 local proof (2026-12-20)
+Course source: SEIR-Foundations 0d8ada2 project04_gate_d2
+Student: T.I.Q.S.
+Result: local signed-envelope checks passed. Live CloudWatch collection was not claimed.
+
+## Unit tests
+Image: python:3.12-slim-bookworm
+python -m pytest -q -p no:cacheprovider -rs
+46 passed, 0 skipped
+
+## Synthetic collection
+python scripts/build_synthetic_evidence.py
+6 synthetic source signatures verified
+cloud_origin_proven: false
+complete_log_delivery_proven: false
+deployed_issuer_or_service_identity_proven: false
+signature_verified_count: 6
+A true source_verified flag here means the ephemeral demo key verified. It is not AWS provenance.
+
+## Demo and tamper
+python scripts/make_demo.py demo_output
+python -m collectors.cli --config demo_output/trust.demo.json --input-jsonl demo_output/jwt.jsonl --source jwt --output evidence_output/d2-demo-jwt.json
+signed_events: 1
+quarantined: 0
+The JWT summary was then changed after signing.
+Tampered collection exit: 2
+signed_events: 0
+quarantined: 1
+The quarantine record stores a digest and reason, not the raw log body.
+
+## Live collection gap
+B3 and C4 log groups do not start with /aws/ecs/, and the D2 collector refuses any other prefix.
+Those live logs are also unsigned. They must not be upgraded to source-verified.
+No D2 signing key was enrolled, and no live CloudWatch manifest was produced.

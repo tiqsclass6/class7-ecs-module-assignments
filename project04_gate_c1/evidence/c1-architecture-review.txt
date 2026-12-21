@@ -1,0 +1,43 @@
+### Gate C1 architecture review (2026-12-20)
+Course source: SEIR-Foundations 0d8ada2 project04_gate_c1/architecture.md and directory.md
+Reviewer: T.I.Q.S.
+Result: design review complete. No CrewAI or LangGraph runtime was started. No AWS resource was created or changed for C1.
+
+## Assignment
+1. Only a LangGraph transition may advance incident status.
+2. A CrewAI specialist must not write financial data or checkpoint state. The ledger stays behind the SELECT-only bank adapter. Checkpoint writes would give recovery a second owner.
+3. Trust boundaries are recorded in architecture.md section 14. The incident API, worker, MCP gateway, banking adapter, workflow PostgreSQL, and ledger PostgreSQL are separate boundaries.
+4. Designed, not executed: denied MCP read for account 9999, lost-worker resume from a checkpoint, and duplicate incident submit.
+5. The originating IncidentEvent.correlation_id is stored with the inbox and checkpoint and copied onto audit, MCP, bank, report, approval, and evidence records. thread_id stays incident_id. run_id is not a substitute.
+6. The C1 architecture checklist in architecture.md section 11 is checked.
+
+## Baseline
+Gate B3 and Gate B4 live checks passed on 2026-12-20.
+B4 evidence: project04_gate_b4/evidence/b4-live-proof.txt
+Open B4 findings remain: shared bank service token, split proxy and tool correlation ids, certificate expiry 2026-12-27 21:40 GMT, Lab 03 HTTP ALB, and desired-count drift.
+Before this review, the A4 bank service and the Lab 03 application service were scaled to desired and running count 0.
+A4 MCP desired/running remained 0. B3 gateway and bank remained 1/1. RDS remained available.
+
+## Code and package facts used by the review
+Course C2 specialists receive no MCP, shell, database, or cloud tools.
+Course C2 rejects a SpecialistReport whose correlation_id does not match the event.
+Course C3 status names are RECEIVED, VALIDATED, ANALYZED, AWAITING_REVIEW, COMPLETED, REJECTED, and FAILED.
+Course C3 uses local SQLite checkpoints.
+Course C4 uses a separate workflow RDS database and does not yet ingest live MCP evidence.
+B3 proxy correlation id and bank tool correlation id are still different values.
+
+## Definition of done
+PASS LangGraph is the single owner of workflow state
+PASS CrewAI boundary and SpecialistReport contract documented
+PASS MCP/OPA boundary is not bypassed by workers
+PASS ledger and checkpoint store ownership separated
+PASS Pydantic fields and forbidden actions documented
+PASS transitions, retries, failures, and approvals explicit
+PASS network diagram reviewed; no public agent endpoint
+PASS threat matrix and future tests approved
+PASS no production or live AWS deployment claimed
+
+## Still not done
+The three designed tests were not executed.
+Live MCP evidence collection by a workflow worker is not implemented.
+The B3 correlation-id split is not fixed.

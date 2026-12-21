@@ -1,0 +1,88 @@
+### Gate A4 live deployment evidence (2026-12-20)
+Region: us-east-1
+Baseline restored for this gate: seir-m3-lab03-gate02 CREATE_COMPLETE
+A4 stack: seir-m3-project04-a4 UPDATE_COMPLETE
+Account ID, secret ARNs, and the Lab 03 ALB allowlist CIDR are omitted.
+Rechecked 2026-12-20T20:58Z: both stacks still present, A4 services 1/1, replacement task ENIs still have no public IP.
+
+## 1. Stack and image digests
+Lab 03 stack was absent at the start of A4. It had been deleted at 2026-12-20T19:35:23Z, after the A1 baseline check. It was redeployed and the synthetic schema was migrated (migration task exit 0).
+A4 was then created as a separate stack. The Lab 03 stack stayed CREATE_COMPLETE.
+MCP image: seir-project04-mcp-a4@sha256:9eee63f225edb5cca00ebf4cc2967bfa025153b42f82ec9cd8a6f5b24754bf68
+Bank image: seir-project04-bank-a4@sha256:a12aaf8e472126999876889e7e3c9b15b76505f2fd23d89aeddd195907733741
+The bank image was rebuilt after the first reader-provision task failed. See the deviation below.
+
+Stack outputs (task-definition ARNs omitted because they contain the account ID):
+  ClusterArn: seir-m3-lab03-gate02-Cluster-G0Z15Rqmh71I
+  McpServiceName: seir-m3-project04-a4-McpService-E2yhttBqD3bT
+  BankServiceName: seir-m3-project04-a4-BankService-D9IvoN9Irrqf
+  McpTaskArn: seir-project04-mcp-a4:1
+  BankTaskArn: seir-project04-bank-read-a4:2
+  ProvisionTaskArn: seir-project04-read-role-provision-a4:2
+  VerifyTaskArn: seir-project04-read-role-verify-a4:2
+  SmokeTaskArn: seir-project04-mcp-smoke-a4:1
+  PrivateSubnetA: subnet-05d0ba16a9546bf23
+  PrivateSubnetB: subnet-0e086380601115aff
+  McpSG: sg-03e6d569d8c2a849e
+  BankSG: sg-0bf39ca3379b6de35
+  SmokeSG: sg-042f7202bdebf0c96
+  NamespaceName: seir.internal
+
+## 2. RDS
+Instance: seir-m3-lab03-gate02-database-juiudjmmosux
+Engine 16.16, PubliclyAccessible=False, StorageEncrypted=True, status available
+Database security group sg-02525427338ecd461 ingress TCP 5432:
+  from Lab 03 task SG sg-0ccc908296bf6e94b
+  from A4 BankSG sg-0bf39ca3379b6de35
+  no CIDR ranges
+BankSG is the only new RDS ingress principal added by A4.
+
+## 3. Security groups
+McpSG sg-03e6d569d8c2a849e ingress: TCP 8000 from SmokeSG sg-042f7202bdebf0c96 only
+BankSG sg-0bf39ca3379b6de35 ingress: TCP 8765 from McpSG sg-03e6d569d8c2a849e only
+SmokeSG sg-042f7202bdebf0c96 ingress: none
+
+## 4. No public A4 exposure
+A4 services assignPublicIp=DISABLED
+Replacement tasks 2492b53b4c244825a38f54156c0c776c and b903a9a86e2c41198e3a9576e596bc57: ENI public IP absent
+The only load balancer in the account view is the legacy Lab 03 internet-facing ALB. A4 created no ALB.
+
+## 5. IAM and secrets
+McpExecutionRole: AmazonECSTaskExecutionRolePolicy + GetSecretValue on SharedToken only
+BankExecutionRole: AmazonECSTaskExecutionRolePolicy + GetSecretValue on SharedToken, ReaderSecret, CursorSecret
+ProvisionExecutionRole: AmazonECSTaskExecutionRolePolicy + GetSecretValue on ReaderSecret and the Lab 03 DB secret
+McpTaskRole, BankTaskRole, ProvisionTaskRole: no inline or attached application policies
+
+## 6 and 7. Role check and MCP smoke
+CloudWatch:
+  READ_ROLE_PROVISIONED (1 event)
+  READ_ROLE_LEAST_PRIVILEGE_OK (3 events, including the post-replacement check)
+  A4_PRIVATE_MCP_SMOKE_OK (2 events, including the post-replacement check)
+verify.sh: both A4 services desired/running 1/1, then A4_VERIFICATION_OK
+
+## 8. Correlated audit
+Smoke call correlation f2f2af30-7c42-4398-aef9-6733831f8a32:
+  mcp_gateway get_account_summary allow/OK 200
+  bank_read http_read allow/OK 200
+Smoke call correlation 7ddd92ac-17cc-4f48-bbd9-32bc1924a492:
+  mcp_gateway get_transaction_history allow/OK 200
+  bank_read http_read allow/OK 200
+Audit JSON keys are component, correlation_id, duration_ms, event_id, operation, outcome, reason_code, schema_version, status_code, timestamp.
+Audit JSON contains no token, balance, display name, or SQL.
+Service stdout also contains httpx request lines with the internal URL, account id, and limit query. Those lines are outside the AuditEvent schema.
+
+## 9. Task replacement
+Before: 1001=1000.00 1002=500.00
+Forced new deployment of both A4 services. Task IDs changed. Services returned to 1/1.
+After: 1001=1000.00 1002=500.00
+Post-replacement verify: READ_ROLE_LEAST_PRIVILEGE_OK and A4_PRIVATE_MCP_SMOKE_OK
+
+## Failures recorded
+First provision task exit 1:
+  psycopg.errors.SyntaxError: syntax error at or near "$1"
+  CREATE ROLE ... PASSWORD $1
+PostgreSQL does not accept a bind parameter in CREATE/ALTER ROLE PASSWORD.
+The course file deployment/provision_role.py was updated to sql.Literal after the student copy was taken. The bank image was rebuilt and the A4 stack updated. The second provision exited 0.
+
+Local tests before deploy: 23 passed.
+Local tests re-run after the provision_role.py update: 23 passed.

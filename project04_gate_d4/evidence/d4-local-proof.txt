@@ -1,0 +1,27 @@
+### Gate D4 local assessment (2026-12-20)
+Course source: SEIR-Foundations 0d8ada2 project04_gate_d4
+Student: T.I.Q.S.
+Result: the synthetic capstone assessment was generated. The verdict is not a live certification.
+
+## Prerequisite sample
+The course tests read evidence_output/d3-offline-report.json. That generated sample was absent from the copied package.
+python -m adversarial.cli --input fixtures/d3-request.json --output evidence_output/d3-offline-report.json
+SYNTHETIC DENY 403; source-signatures=7; manifest-verified=true
+
+## Unit tests
+Image: python:3.12-slim-bookworm
+python -m pytest -q -p no:cacheprovider -rs
+71 passed, 0 skipped
+
+## Assessment
+python -m capstone --report evidence_output/d3-offline-report.json --matrix frameworks/control_matrix.json --output evidence_output/d4-assessment.json
+verdict: SYNTHETIC_ONLY_NOT_LIVE_VERIFIED
+offline_chain_valid: true
+mapped_controls: 8
+source types: aws, crewai, jwt, langgraph, mcp, opa
+Every control row stayed LIVE_EVIDENCE_MISSING with compliance_assertion false.
+
+## Claims boundary
+Earlier B3, B4, and C4 evidence remains in those gate folders.
+This assessment does not promote that earlier evidence to a signed end-to-end audit.
+Source signing, authenticated reviewer identity, ledger reconciliation, and an independent digest anchor are still open.

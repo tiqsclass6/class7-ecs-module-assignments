@@ -1,0 +1,52 @@
+### Gate C3 local proof (2026-12-20)
+Course source: SEIR-Foundations 0d8ada2 project04_gate_c3
+Student: T.I.Q.S.
+Result: local LangGraph lifecycle checks passed. No model call was made. No AWS resource was changed.
+
+## Runtime
+Image: python:3.12-slim-bookworm
+Mode: deterministic
+Checkpoint store: local SQLite, gitignored under project04_gate_c3/.local/
+Live CrewAI: not started
+
+## Unit tests
+python -m pytest -q -p no:cacheprovider -rs
+32 passed, 0 skipped
+C3 contracts match the C2 contract file.
+
+## Lifecycle proof
+python scripts/c3_local_proof.py
+PASS high start
+PASS paused for review: AWAITING_REVIEW
+PASS human_review pending
+PASS actions empty at pause
+PASS report incident, correlation, and evidence ids match the fixture
+PASS four specialists
+PASS fresh process kept report and stayed paused
+PASS invalid decision rejected: rationale shorter than 8 characters
+PASS invalid decision left pause: AWAITING_REVIEW
+PASS reject resume
+PASS rejected status: REJECTED
+PASS rejected actions empty
+PASS duplicate start blocked
+PASS terminal resume blocked
+PASS unknown incident rejected
+PASS approve resume
+PASS approved status: COMPLETED
+PASS approved actions empty
+PASS unverified low evidence auto-completes: COMPLETED with overall_severity MEDIUM
+PASS auto-complete skips review
+SUMMARY failures=0
+
+## Recorded snapshots
+evidence/c3-inspect-awaiting.json
+evidence/c3-inspect-after-invalid.json
+evidence/c3-inspect-rejected.json
+evidence/c3-inspect-completed.json
+evidence/c3-inspect-autocomplete.json
+
+## Limits
+The reviewer value instructor is a classroom string. It is not authenticated identity.
+SQLite is local and single-writer. It is not the ledger and not the C4 PostgreSQL checkpointer.
+A checkpoint is not an append-only audit log.
+Gate C3 records closure approval only. It performs no remediation and no financial write.

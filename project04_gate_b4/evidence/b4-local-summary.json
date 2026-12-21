@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "gate": "B4",
+  "generated_at": "2026-12-20T22:44:06.680466+00:00",
+  "result": "PASS",
+  "tests": 83,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "junit_sha256": "17e185baec561275ef6bedecff1b89bd4931575dda9e129eac08ff120b4fb917",
+  "source": "local_pytest_junit",
+  "notes": [
+    "Synthetic local mocks only; not evidence of AWS network isolation, live IdP, OPA CLI, TLS, or banking integration.",
+    "JUnit was reviewed and contains no token, secret, account id, or Windows user path.",
+    "Live issuer, OPA CLI, AWS network, and TLS results are recorded separately in b4-live-proof.txt."
+  ]
+}

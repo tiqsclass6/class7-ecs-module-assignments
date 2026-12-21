@@ -1,0 +1,4 @@
+D4-05 specialist report observation
+The live incident used the deterministic specialist path. No model-backed CrewAI call was made.
+The signed crewai event was specialist_report for the same incident and correlation.
+The C4 handoff record stayed unverified. The report required human review and executed no actions.

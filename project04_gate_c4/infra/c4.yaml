@@ -1,0 +1,240 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: SEIR Project04 C4 - isolated workflow RDS + private one-off ECS LangGraph tasks
+Parameters:
+  VpcId: {Type: 'AWS::EC2::VPC::Id'}
+  PrivateSubnetA: {Type: 'AWS::EC2::Subnet::Id'}
+  PrivateSubnetB: {Type: 'AWS::EC2::Subnet::Id'}
+  ClusterArn: {Type: String}
+  ImageUri: {Type: String}
+  DatabaseInstanceClass:
+    Type: String
+    Default: db.t3.micro
+    AllowedValues: [db.t3.micro, db.t3.small, db.t4g.micro, db.t4g.small]
+  D2CrewaiSecretArn: {Type: String}
+  D2LanggraphSecretArn: {Type: String}
+  ModelApiSecretArn: {Type: String}
+  GatewaySecurityGroupId: {Type: 'AWS::EC2::SecurityGroup::Id'}
+  TlsSecretArn: {Type: String}
+  IssuerClientSecretArn: {Type: String}
+  ReviewerClientSecretArn: {Type: String}
+  McpIssuer: {Type: String, AllowedPattern: '^https://[^ ]+$'}
+  McpAudience: {Type: String, MinLength: 8}
+  McpJwksUrl: {Type: String, AllowedPattern: '^https://[^ ]+$'}
+Resources:
+  DbSubnetGroup:
+    Type: AWS::RDS::DBSubnetGroup
+    Properties:
+      DBSubnetGroupDescription: C4 private checkpoint subnet placement
+      SubnetIds: [!Ref PrivateSubnetA, !Ref PrivateSubnetB]
+  TaskSG:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: C4 incident tasks outbound TLS and checkpoint only
+      VpcId: !Ref VpcId
+      SecurityGroupEgress:
+        - {IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: '0.0.0.0/0'}
+  DbSG:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: C4 workflow DB accepts only C4 tasks
+      VpcId: !Ref VpcId
+      SecurityGroupEgress: []
+  DbIngress:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties: {GroupId: !Ref DbSG, IpProtocol: tcp, FromPort: 5432, ToPort: 5432, SourceSecurityGroupId: !Ref TaskSG}
+  TaskToDbEgress:
+    Type: AWS::EC2::SecurityGroupEgress
+    Properties: {GroupId: !Ref TaskSG, IpProtocol: tcp, FromPort: 5432, ToPort: 5432, DestinationSecurityGroupId: !Ref DbSG}
+  TaskToGateway:
+    Type: AWS::EC2::SecurityGroupEgress
+    Properties: {GroupId: !Ref TaskSG, IpProtocol: tcp, FromPort: 8000, ToPort: 8000, DestinationSecurityGroupId: !Ref GatewaySecurityGroupId}
+  GatewayFromC4:
+    Type: AWS::EC2::SecurityGroupIngress
+    Properties: {GroupId: !Ref GatewaySecurityGroupId, IpProtocol: tcp, FromPort: 8000, ToPort: 8000, SourceSecurityGroupId: !Ref TaskSG}
+  WorkflowDB:
+    Type: AWS::RDS::DBInstance
+    DeletionPolicy: Snapshot
+    UpdateReplacePolicy: Snapshot
+    Properties:
+      Engine: postgres
+      DBName: seir_workflows
+      MasterUsername: workflow_admin
+      ManageMasterUserPassword: true
+      DBInstanceClass: !Ref DatabaseInstanceClass
+      AllocatedStorage: 20
+      StorageType: gp3
+      StorageEncrypted: true
+      PubliclyAccessible: false
+      MultiAZ: false
+      BackupRetentionPeriod: 1
+      DeletionProtection: false
+      DBSubnetGroupName: !Ref DbSubnetGroup
+      VPCSecurityGroups: [!Ref DbSG]
+  AppSecret:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Description: Gate C4 dedicated checkpoint role password
+      GenerateSecretString:
+        SecretStringTemplate: '{"username":"workflow_app"}'
+        GenerateStringKey: password
+        PasswordLength: 32
+        ExcludePunctuation: true
+  LogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      RetentionInDays: 30
+  ExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - {Effect: Allow, Principal: {Service: ecs-tasks.amazonaws.com}, Action: 'sts:AssumeRole'}
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy
+      Policies:
+        - PolicyName: ReadC4AppPassword
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: 'secretsmanager:GetSecretValue'
+                Resource: [!Ref AppSecret, !Ref D2CrewaiSecretArn, !Ref D2LanggraphSecretArn, !Ref ModelApiSecretArn, !Ref TlsSecretArn, !Ref IssuerClientSecretArn, !Ref ReviewerClientSecretArn]
+  ProvisionExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - {Effect: Allow, Principal: {Service: ecs-tasks.amazonaws.com}, Action: 'sts:AssumeRole'}
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy
+      Policies:
+        - PolicyName: ReadC4ProvisionSecrets
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: 'secretsmanager:GetSecretValue'
+                Resource: [!Ref AppSecret, !GetAtt WorkflowDB.MasterUserSecret.SecretArn]
+  TaskRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - {Effect: Allow, Principal: {Service: ecs-tasks.amazonaws.com}, Action: 'sts:AssumeRole'}
+      Policies:
+        - PolicyName: WriteD2Evidence
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: ['logs:CreateLogStream', 'logs:PutLogEvents']
+                Resource:
+                  - !Sub 'arn:aws:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/ecs/seir-m3-project04-live/crewai:*'
+                  - !Sub 'arn:aws:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/ecs/seir-m3-project04-live/langgraph:*'
+              - Effect: Allow
+                Action: ['logs:FilterLogEvents']
+                Resource:
+                  - !Sub 'arn:aws:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/ecs/seir-m3-project04-live/jwt'
+                  - !Sub 'arn:aws:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/ecs/seir-m3-project04-live/jwt:*'
+                  - !Sub 'arn:aws:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/ecs/seir-m3-project04-live/opa'
+                  - !Sub 'arn:aws:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/ecs/seir-m3-project04-live/opa:*'
+                  - !Sub 'arn:aws:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/ecs/seir-m3-project04-live/mcp'
+                  - !Sub 'arn:aws:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/ecs/seir-m3-project04-live/mcp:*'
+  IncidentTask:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      Family: seir-m3-project04-c4-incident
+      Cpu: '1024'
+      Memory: '2048'
+      NetworkMode: awsvpc
+      RequiresCompatibilities: [FARGATE]
+      RuntimePlatform: {CpuArchitecture: X86_64, OperatingSystemFamily: LINUX}
+      TaskRoleArn: !GetAtt TaskRole.Arn
+      ExecutionRoleArn: !GetAtt ExecutionRole.Arn
+      Volumes:
+        - Name: tmp
+      ContainerDefinitions:
+        - Name: incident
+          Image: !Ref ImageUri
+          Essential: true
+          ReadonlyRootFilesystem: true
+          MountPoints:
+            - {SourceVolume: tmp, ContainerPath: /tmp, ReadOnly: false}
+          Environment:
+            - {Name: CHECKPOINT_HOST, Value: !GetAtt WorkflowDB.Endpoint.Address}
+            - {Name: AWS_REGION, Value: !Ref AWS::Region}
+            - {Name: D2_EMIT, Value: 'yes'}
+            - {Name: D2_CREWAI_KEY_ID, Value: 'crewai.lab-2026-12'}
+            - {Name: D2_LANGGRAPH_KEY_ID, Value: 'langgraph.lab-2026-12'}
+            - {Name: D2_CREWAI_LOG_GROUP, Value: '/aws/ecs/seir-m3-project04-live/crewai'}
+            - {Name: D2_LANGGRAPH_LOG_GROUP, Value: '/aws/ecs/seir-m3-project04-live/langgraph'}
+            - {Name: D2_JWT_LOG_GROUP, Value: '/aws/ecs/seir-m3-project04-live/jwt'}
+            - {Name: D2_OPA_LOG_GROUP, Value: '/aws/ecs/seir-m3-project04-live/opa'}
+            - {Name: D2_MCP_LOG_GROUP, Value: '/aws/ecs/seir-m3-project04-live/mcp'}
+            - {Name: D2_PUBLIC_TRUST, Value: '/srv/trust/d2-public.json'}
+            - {Name: HOME, Value: /tmp}
+            - {Name: TMPDIR, Value: /tmp}
+            - {Name: XDG_CACHE_HOME, Value: /tmp}
+            - {Name: CREWAI_DISABLE_TELEMETRY, Value: 'true'}
+            - {Name: OTEL_SDK_DISABLED, Value: 'true'}
+            - {Name: OPENAI_API_BASE, Value: 'https://api.grok.com/v1'}
+            - {Name: OPENAI_MODEL_NAME, Value: 'openai/grok-4.7'}
+            - {Name: C2_ALLOW_LIVE_CREW, Value: I_ACCEPT_MODEL_COSTS}
+            - {Name: MCP_ISSUER, Value: !Ref McpIssuer}
+            - {Name: MCP_AUDIENCE, Value: !Ref McpAudience}
+            - {Name: MCP_JWKS_URL, Value: !Ref McpJwksUrl}
+            - {Name: PRIVATE_MCP_URL, Value: 'https://mcp-auth.seir-b3.internal:8000/mcp'}
+            - {Name: ISSUER_CLIENT_ID, Value: classroom-observer}
+            - {Name: REVIEWER_CLIENT_ID, Value: classroom-reviewer}
+            - {Name: REVIEW_AUDIENCE, Value: 'https://mcp-auth.seir-b3.internal/review'}
+          Secrets:
+            - {Name: CHECKPOINT_PASSWORD, ValueFrom: !Sub '${AppSecret}:password::'}
+            - {Name: D2_CREWAI_KEY, ValueFrom: !Ref D2CrewaiSecretArn}
+            - {Name: D2_LANGGRAPH_KEY, ValueFrom: !Ref D2LanggraphSecretArn}
+            - {Name: XAI_API_KEY, ValueFrom: !Ref ModelApiSecretArn}
+            - {Name: BANK_READ_CA_PEM, ValueFrom: !Sub '${TlsSecretArn}:ca_cert::'}
+            - {Name: ISSUER_CLIENT_SECRET, ValueFrom: !Ref IssuerClientSecretArn}
+            - {Name: REVIEWER_CLIENT_SECRET, ValueFrom: !Ref ReviewerClientSecretArn}
+          LogConfiguration:
+            LogDriver: awslogs
+            Options:
+              awslogs-group: !Ref LogGroup
+              awslogs-region: !Ref AWS::Region
+              awslogs-stream-prefix: incident
+  ProvisionTask:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      Family: seir-m3-project04-c4-provision
+      Cpu: '512'
+      Memory: '1024'
+      NetworkMode: awsvpc
+      RequiresCompatibilities: [FARGATE]
+      RuntimePlatform: {CpuArchitecture: X86_64, OperatingSystemFamily: LINUX}
+      TaskRoleArn: !GetAtt TaskRole.Arn
+      ExecutionRoleArn: !GetAtt ProvisionExecutionRole.Arn
+      ContainerDefinitions:
+        - Name: incident
+          Image: !Ref ImageUri
+          Essential: true
+          ReadonlyRootFilesystem: true
+          Environment:
+            - {Name: CHECKPOINT_HOST, Value: !GetAtt WorkflowDB.Endpoint.Address}
+          Secrets:
+            - {Name: CHECKPOINT_PASSWORD, ValueFrom: !Sub '${AppSecret}:password::'}
+            - {Name: CHECKPOINT_MASTER_PASSWORD, ValueFrom: !Sub '${WorkflowDB.MasterUserSecret.SecretArn}:password::'}
+          LogConfiguration:
+            LogDriver: awslogs
+            Options:
+              awslogs-group: !Ref LogGroup
+              awslogs-region: !Ref AWS::Region
+              awslogs-stream-prefix: provision
+Outputs:
+  IncidentTask: {Value: !Ref IncidentTask}
+  ProvisionTask: {Value: !Ref ProvisionTask}
+  TaskSecurityGroup: {Value: !Ref TaskSG}
+  WorkflowDbId: {Value: !Ref WorkflowDB}
+  CheckpointHost: {Value: !GetAtt WorkflowDB.Endpoint.Address}
+  LogGroup: {Value: !Ref LogGroup}
