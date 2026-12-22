@@ -120,6 +120,7 @@ seir_lab04_full/
 ├── project04_gate_d3/          # adversarial scenario and live trace checker
 ├── project04_gate_d4/          # capstone assessment and live acceptance
 ├── diagrams/                   # animated network diagram and workflow chart
+├── tools/diagrams/             # generator for every animated SVG diagram
 ├── .gitattributes
 ├── .gitignore
 └── README.md
