@@ -6,26 +6,7 @@
 
 An authenticated, deliberately underprivileged **ledger-observer** tries `get_account_summary(account_id=9999)` when entitled only to account 1001. OPA denies, MCP refuses forwarding, specialist analysis reports a policy violation, LangGraph checkpoints a human-review case, a *separate* ECS task resumes the incident, and D2 gathers signed six-source evidence. Everything is synthetic data; student testing is permitted only within the approved instructor-owned VPC.
 
-```mermaid
-flowchart TD
-  Test[Instructor-controlled synthetic denied request] --> B3[B3 JWT validation]
-  B3 --> OPA[B3 OPA Rego account scope]
-  OPA -->|deny| MCP[MCP unauthorized call blocked]
-  MCP --> C4[C4 LangGraph case]
-  C4 --> Crew[C2 CrewAI specialists / deterministic option]
-  Crew --> C4
-  C4 <-->|PostgresSaver| PG[(Separate C4 checkpoint RDS)]
-  C4 --> Review[Authenticated reviewer required in target live integration]
-  B3 --> Signed[Signed evidence emitter]
-  OPA --> Signed
-  MCP --> Signed
-  Crew --> Signed
-  C4 --> Signed
-  AWS[AWS ECS observation] --> Signed
-  Signed --> CW[CloudWatch Logs]
-  CW --> D2[D2 IAM read + Ed25519 source verification]
-  D2 --> D1[D1 correlated SHA-256 manifest]
-```
+![D3 controlled adversarial investigation. One denied request travels JWT validation, OPA, MCP and the C4 case, every stage emits a signed event, and D2 and D1 turn the events into a verified manifest.](diagrams/d3-adversarial-investigation.svg)
 
 **Current executable package:** only a deterministic simulation of these states, plus the D1/D2 evidence engine. The linked arrows into actual B3 and C4 require future authenticated instrumentation and live testing. A signed fixture can prove fixture key possession only.
 
@@ -71,4 +52,4 @@ flowchart TD
 
 ## **Failure behavior**
 
-OPA unavailable -> denied/no banking call. Malformed event -> quarantine, no fabricated receipt. Missing signed emitter -> incomplete source coverage. Restart checkpoint missing -> test FAIL. Valid identity with no account entitlement -> deny. Unauthenticated human reviewer -> cannot assert production approval binding. Evidence containing secrets -> redact at emitter before signing; regex redaction is not sufficient standalone DLP.
+![D3 failure behavior workflow. OPA unavailable is denied, a malformed event is quarantined, a missing signed emitter marks coverage incomplete, a missing restart checkpoint fails the test, no entitlement is denied, an unauthenticated reviewer cannot bind approval, and secrets are redacted before signing.](diagrams/d3-failure-behavior-workflow.svg)

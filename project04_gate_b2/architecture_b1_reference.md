@@ -24,27 +24,7 @@
 
 ## **2. Logical trust-boundary view**
 
-```mermaid
-flowchart TB
-    C[Authorized MCP Client]
-    AS[OIDC / OAuth Authorization Server]
-    EDGE[HTTPS MCP entry / private ingress]
-    GW[MCP Gateway - OAuth Resource Server]
-    PDP[OPA Policy Decision Point - B2]
-    BANK[Banking Read Adapter - workload-authenticated]
-    RDS[(RDS PostgreSQL - SELECT-only identity)]
-    AUDIT[CloudWatch / audit sink]
-    C -->|Authorization Code + PKCE or service grant| AS
-    C -->|Bearer access token with MCP audience| EDGE
-    EDGE --> GW
-    GW -->|validate signature issuer audience expiry scopes| GW
-    GW -->|typed authorization input| PDP
-    PDP -->|allow or deny| GW
-    GW -->|new service identity, never client token| BANK
-    BANK -->|SELECT only| RDS
-    GW --> AUDIT
-    BANK --> AUDIT
-```
+![B2 trust-boundary view. The gateway validates the token, asks OPA for a decision, and calls the bank with a new service identity. A deny returns a sanitized result and the client token never goes downstream.](diagrams/b2-trust-boundary-view.svg)
 
 ---
 
@@ -105,21 +85,25 @@ Account/resource-level authorization must be enforced in the banking read adapte
 ## **7. Four delivery gates**
 
 ### **B1 — Architecture and identity contracts (this deliverable)**
+
 - Select instructor-managed IdP (do not hardcode provider); identify distinct audience/resource identifiers for MCP gateway and bank adapter.
 - Define discovery metadata, token validation rules, roles and scopes, model contracts, threat model, and negative-test inventory.
 - Document migration from A4 bootstrap secret, no public enablement.
 
 ### **B2 — OIDC verifier, OPA/Rego policy and enforcement**
+
 - Implement issuer-bound JWKS validation, allowed JWT algorithms, expiry/audience/scope checks and protected resource metadata.
 - Implement OPA decision adapter with default-deny policies and tests, plus resource-level authorization.
 - Remove A4 shared secret from *user access*. Replace gateway->bank authentication with a separate audience-bound service identity.
 
 ### **B3 — ECS deployment and TLS**
+
 - Deploy hardened gateway + policy service with versioned bundles and Secrets Manager/KMS.
 - Add HTTPS external ingress only after B2 identity tests pass; internal TLS via Service Connect/Private CA or another supported authenticated TLS path.
 - Verify SG restrictions, IAM separation, CloudWatch logging, alarms and rollback.
 
 ### **B4 — Adversarial identity and policy tests**
+
 - Wrong issuer/audience, bad signature, expired token, account scope violation, unknown tool, malformed Pydantic contract, policy outage, token passthrough and prompt role spoofing.
 - Collect correlated deny/allow evidence and final security review.
 
@@ -139,9 +123,10 @@ Account/resource-level authorization must be enforced in the banking read adapte
 ---
 
 ## **9. Source references (checked December 2026)**
-- MCP authorization (2026-07-28): https://modelcontextprotocol.org/specification/2026-07-28/basic/authorization
-- MCP authorization security considerations: https://modelcontextprotocol.org/specification/2026-07-28/basic/authorization/security-considerations
-- OPA named-policy decision API: https://www.openpolicyagent.org/docs/rest-api
-- ECS Service Connect TLS: https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service-connect-tls.html
+
+- [**MCP authorization (2026-07-28)**](https://modelcontextprotocol.org/specification/2026-07-28/basic/authorization)
+- [**MCP authorization security considerations**](https://modelcontextprotocol.org/specification/2026-07-28/basic/authorization/security-considerations)
+- [**OPA named-policy decision API**](https://www.openpolicyagent.org/docs/rest-api)
+- [**ECS Service Connect TLS**](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service-connect-tls.html)
 
 **Important:** This architecture document does not certify the A4 AWS deployment or B1 identity integration as implemented.

@@ -4,7 +4,7 @@
 
 ## **CrewAI Specialist Coordination + LangGraph Durable Incident Architecture**
 
-**Status:** Architecture reviewed for Gate C1 by T.I.Q.S. on 2026-12-20. Not deployed. See [section 14](#14-gate-c1-review-record). **Jira:** M3-15 (child of M3-5). **Date:** 2026-12-20.  
+**Status:** Architecture reviewed for Gate C1 by T.I.Q.S. on 2026-12-20. Not deployed. See [**section 14**](#14-gate-c1-review-record). **Jira:** M3-15 (child of M3-5). **Date:** 2026-12-20.  
 **Design constraint:** Synthetic banking data only. No autonomous ledger writes, unbounded execution, or bypass of MCP/OPA.
 
 ---
@@ -39,33 +39,7 @@ Inherited planned/delivered-code boundaries:
 
 ## **3. Logical deployment and communication**
 
-```mermaid
-flowchart TB
-  Reviewer[Authorized Investigator / Instructor]
-  Events[CloudWatch / Security Findings / EventBridge]
-  Entry[Private Incident Ingress API]
-  LG[LangGraph Workflow Worker]
-  CS[(Checkpoint DB - workflow only)]
-  Crew[CrewAI Specialist Crew]
-  MCP[Authenticated MCP Gateway + OPA]
-  Bank[Protected Banking Read API]
-  Ledger[(RDS Financial Ledger)]
-  Evidence[(S3 Evidence Archive)]
-  Audit[Structured Audit Logs]
-  Reviewer --> Entry
-  Events --> Entry
-  Entry -->|Pydantic IncidentEvent| LG
-  LG <-->|thread_id = incident_id| CS
-  LG -->|bounded analysis input| Crew
-  Crew -->|scoped tools| MCP
-  MCP -->|OPA-approved reads| Bank
-  Bank --> Ledger
-  Crew -->|Pydantic SpecialistReport| LG
-  LG -->|evidence references| Evidence
-  LG -->|human approval task| Reviewer
-  LG --> Audit
-  MCP --> Audit
-```
+![C1 logical deployment and communication. Events enter a private ingress, a LangGraph worker owns the case, CrewAI only analyzes, and every read goes through MCP and OPA.](diagrams/c1-deployment-communication.svg)
 
 **Transport:** ingress private/authenticated and TLS-terminated; API-to-worker signed workload identity. MCP uses Gate B's OAuth/OPA boundary. Between new ECS services, implement TLS and identity rather than relying only on security-group membership. Legacy public lab HTTP routes require separate review; never treat them as a trusted incident channel.
 
@@ -99,27 +73,7 @@ No cross-cluster network access is implicitly trusted. ECS service/task role bou
 
 ## **5. Incident state machine**
 
-```mermaid
-stateDiagram-v2
-  [*] --> RECEIVED
-  RECEIVED --> VALIDATED: schema + identity OK
-  RECEIVED --> REJECTED: invalid / unauthorized
-  VALIDATED --> EVIDENCE_COLLECTION
-  EVIDENCE_COLLECTION --> ANALYSIS: evidence gathered
-  EVIDENCE_COLLECTION --> RETRY_WAIT: transient failure
-  ANALYSIS --> POLICY_REVIEW: specialist report validated
-  ANALYSIS --> RETRY_WAIT: transient error
-  POLICY_REVIEW --> HUMAN_REVIEW: action requires approval
-  POLICY_REVIEW --> COMPLETED: report-only case
-  POLICY_REVIEW --> REJECTED: denied by policy
-  HUMAN_REVIEW --> COMPLETED: approved report/closed
-  HUMAN_REVIEW --> REJECTED: denied / expired
-  RETRY_WAIT --> EVIDENCE_COLLECTION: controlled resume
-  RETRY_WAIT --> FAILED: retry budget exhausted
-  COMPLETED --> [*]
-  REJECTED --> [*]
-  FAILED --> [*]
-```
+![C1 incident state machine. RECEIVED moves through VALIDATED, EVIDENCE_COLLECTION, ANALYSIS and POLICY_REVIEW to HUMAN_REVIEW. Rejected, completed and failed are terminal, and retries resume through a controlled step.](diagrams/c1-incident-state-machine.svg)
 
 **Rule:** No specialist can set the authoritative incident status. CrewAI returns `SpecialistReport`, and a LangGraph transition function validates and advances the state. `HUMAN_REVIEW` is a durable pause; operator identity, decision and reason are recorded in separately validated approval evidence. No side effect is automatically replayed after recovery.
 
@@ -259,21 +213,23 @@ For the classroom, a **separate database on the existing RDS instance** is an ac
 
 ## **13. Links / technical sources**
 
-- CrewAI tasks + Pydantic outputs: <https://github.com/crewAIInc/crewAI/blob/main/docs/edge/en/concepts/tasks.mdx>
-- LangGraph checkpointing and persistence: <https://docs.langchain.com/oss/python/langgraph/persistence>
-- LangGraph checkpointers: <https://reference.langchain.com/python/langgraph/checkpoints>
-- MCP authorization specification: <https://modelcontextprotocol.org/specification/2026-07-28/basic/authorization>
-- Existing banking code: <https://github.com/BalericaAI/SEIR-Foundations/tree/main/module3/seir_module3_lab03_gate04>
-- Project epic: <https://theowaf.atlassian.net/browse/M3-5>
-- Gate C1 story: <https://theowaf.atlassian.net/browse/M3-15>
+- [**CrewAI tasks + Pydantic outputs**](https://github.com/crewAIInc/crewAI/blob/main/docs/edge/en/concepts/tasks.mdx)
+- [**LangGraph checkpointing and persistence**](https://docs.langchain.com/oss/python/langgraph/persistence)
+- [**LangGraph checkpointers**](https://reference.langchain.com/python/langgraph/checkpoints)
+- [**MCP authorization specification**](https://modelcontextprotocol.org/specification/2026-07-28/basic/authorization)
+- [**Existing banking code**](https://github.com/BalericaAI/SEIR-Foundations/tree/main/module3/seir_module3_lab03_gate04)
 
 ---
 
 ## **14. Gate C1 review record**
 
-**Reviewer:** T.I.Q.S. **Date:** 2026-12-20. **Course source:** SEIR-Foundations `0d8ada2`, `project04_gate_c1/architecture.md` and `directory.md`.
+- **Reviewer:** T.I.Q.S.
+- **Date:** 2026-12-20.
+- **Course source:**
+  - SEIR-Foundations `0d8ada2`
+  - Architecture and directory: `project04_gate_c1/architecture.md` and `directory.md`.
 
-This review accepts the C1 design. It does not run CrewAI or LangGraph, create workflow storage, or change AWS. Gate B3 and Gate B4 live identity, TLS, OPA, and reader checks already passed on 2026-12-20. Those results are recorded in [`../project04_gate_b4/evidence/b4-live-proof.txt`](../project04_gate_b4/evidence/b4-live-proof.txt). They are a prerequisite for a later model-backed crew against cloud workloads. They are not evidence that the C1 runtime exists.
+This review accepts the C1 design. It does not run CrewAI or LangGraph, create workflow storage, or change AWS. Gate B3 and Gate B4 live identity, TLS, OPA, and reader checks already passed on 2026-12-20. Those results are recorded in [**`../project04_gate_b4/evidence/b4-live-proof.txt`**](../project04_gate_b4/evidence/b4-live-proof.txt). They are a prerequisite for a later model-backed crew against cloud workloads. They are not evidence that the C1 runtime exists.
 
 ### **Baseline used by this review**
 
@@ -300,30 +256,7 @@ Checkpoint state is the recovery authority. If a specialist wrote LangGraph chec
 
 ### **3. Trust boundaries**
 
-```mermaid
-flowchart LR
-  Caller[Authorized operator or event source]
-  API[Incident API]
-  Queue[SQS opaque incident reference]
-  Worker[Workflow worker]
-  Graph[LangGraph transitions]
-  Crew[CrewAI specialists]
-  Checkpoints[(Workflow PostgreSQL)]
-  MCP[B3 MCP gateway JWT and OPA]
-  Bank[Banking read adapter]
-  Ledger[(Lab 03 ledger PostgreSQL)]
-
-  Caller -->|authenticated IncidentEvent| API
-  API -->|tenant_id and incident_id inbox| Queue
-  Queue --> Worker
-  Worker --> Graph
-  Graph -->|bounded analysis input| Crew
-  Crew -->|SpecialistReport only| Graph
-  Graph -->|thread_id equals incident_id| Checkpoints
-  Worker -->|workload identity, banking:read| MCP
-  MCP -->|OPA allow, separate bank credential| Bank
-  Bank -->|SELECT only| Ledger
-```
+![C1 trust boundaries. The worker holds the workload identity, the specialist never writes checkpoints or the ledger, and MCP is the only road to the bank.](diagrams/c1-trust-boundaries.svg)
 
 Boundary rules:
 
@@ -383,4 +316,4 @@ The running B3 path does not yet meet this rule. The proxy creates one correlati
 - [x] Threat matrix and the three designed tests approved for later execution. Section 10 and section 4 of this review.
 - [x] No production or live AWS deployment claimed for C1.
 
-Evidence: [`evidence/c1-architecture-review.txt`](evidence/c1-architecture-review.txt).
+Evidence: [**`evidence/c1-architecture-review.txt`**](evidence/c1-architecture-review.txt).

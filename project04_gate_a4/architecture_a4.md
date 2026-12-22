@@ -6,24 +6,7 @@
 
 ## **Traffic and trust boundaries**
 
-```mermaid
-flowchart TB
-  Student[Student / Instructor]
-  Smoke[One-off Fargate MCP client\nSmokeSG]
-  MCP[MCP Gateway Fargate service\nMcpSG / 8000]
-  Read[Private Banking FastAPI\nBankSG / 8765]
-  RDS[(Existing private PostgreSQL RDS\nDB SG / 5432)]
-  Secrets[Secrets Manager]
-  Logs[CloudWatch Logs]
-  Student -->|Starts via AWS IAM| Smoke
-  Smoke -->|Private Cloud Map DNS / MCP HTTP| MCP
-  MCP -->|Private HTTP, bootstrap token| Read
-  Read -->|TLS to RDS, SELECT-only| RDS
-  Secrets -.->|ECS execution role injection| MCP
-  Secrets -.->|ECS execution role injection| Read
-  MCP --> Logs
-  Read --> Logs
-```
+![A4 traffic and trust boundaries. A one-off Fargate client reaches the private MCP gateway by Cloud Map DNS, the gateway calls the private bank adapter, and only the adapter reaches the database.](diagrams/a4-traffic-trust-boundaries.svg)
 
 The existing Lab03 CloudFormation stack, its ECS banking service, and its classroom HTTP ALB are **not modified**. New Gate A4 stack uses existing VPC, two private subnets, cluster, DB endpoint and DB security group. Two new ECS services (one desired task each), separate Cloud Map DNS `mcp.seir.internal` and `bank-read.seir.internal`, no public IP or new load balancer. Separate one-off tasks initialize reader permissions, verify grants, and exercise MCP over private networking.
 

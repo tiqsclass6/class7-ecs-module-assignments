@@ -2,7 +2,6 @@
 
 ```text
 project04_gate_a4/
-├── gateway/                   # A3 read-only tool server and HTTP client
 ├── bank_read/                 # A3 FastAPI adapter; A4 RDS secret fields
 ├── contracts/                 # Pydantic v2 audit, tool request and response
 ├── deployment/
@@ -11,6 +10,8 @@ project04_gate_a4/
 │   ├── provision_role.py      # ECS one-off admin task
 │   ├── verify_reader.py       # ECS one-off least-privilege verification
 │   └── smoke_mcp.py           # ECS one-off MCP test client
+├── evidence/                  # Redacted live deployment record
+├── gateway/                   # A3 read-only tool server and HTTP client
 ├── infra/a4.yaml              # A4 add-on CloudFormation, base stack untouched
 ├── scripts/
 │   ├── lib.sh                 # Safety guards, stack outputs, task runner
@@ -23,7 +24,6 @@ project04_gate_a4/
 ├── Dockerfile.bank-read       # Private bank read adapter + one-off DBA image
 ├── Dockerfile.mcp             # Private MCP gateway image
 ├── README.md                  # Student runbook
-├── evidence/                  # Redacted live deployment record
 └── requirements.txt
 
 ```

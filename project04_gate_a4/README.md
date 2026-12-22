@@ -145,7 +145,7 @@ The Lab 03 stack required by this gate had been deleted at 19:35Z, after the Gat
 | **7**  | Exactly two tools; account and history reads succeed           | `A4_PRIVATE_MCP_SMOKE_OK`                                                                                                                                                                           |
 | **8**  | Correlated audit events, no secrets or full payloads           | Gateway and bank audit JSON share one correlation ID per tool call. Audit events contain no token, balance, or name                                                                                 |
 | **9**  | Task replacement keeps balances and read-only role             | Balances stayed `1000.00` / `500.00`. After replacement, privilege check and MCP smoke passed again                                                                                                 |
-| **10** | Live evidence recorded                                         | [`evidence/a4-live-deployment.txt`](evidence/a4-live-deployment.txt)                                                                                                                                |
+| **10** | Live evidence recorded                                         | [**`evidence/a4-live-deployment.txt`**](evidence/a4-live-deployment.txt)                                                                                                                            |
 
 ### **Deviation**
 
@@ -154,3 +154,37 @@ The first provision task failed with `CREATE ROLE ... PASSWORD $1`. PostgreSQL r
 ### **Still running**
 
 The Lab 03 baseline and the A4 stack are still up, because later gates use them. Combined cost is about $0.20/hour. Cleanup is a separate step: A4 first (`scripts/cleanup.sh`), then the Lab 03 stack if the remaining gates are finished. The `seir_bank_reader` role stays in RDS until it is revoked.
+
+---
+
+## **Screenshots**
+
+The unit-test and local-run images come from the workstation. The AWS console and live-run images come from a second, disposable deployment on 2026-12-21. Account IDs, the console identity, account-bearing ARNs, security group IDs and local paths are removed. See the [**Artifacts section of the Lab 04 README**](../README.md#artifacts) for how the images were made.
+
+### **1. Unit tests: 23 passed**
+
+![Unit tests: 23 passed](images/01-unit-tests.png)
+
+### **2. CloudFormation stacks list (AWS console)**
+
+![CloudFormation stacks list (AWS console)](images/02-cloudformation-stacks.png)
+
+### **3. A4 stack overview, CREATE_COMPLETE (AWS console)**
+
+![A4 stack overview, CREATE_COMPLETE (AWS console)](images/03-a4-stack-info.png)
+
+### **4. A4 stack resources (AWS console)**
+
+![A4 stack resources (AWS console)](images/04-a4-stack-resources.png)
+
+### **5. ECS services: Lab 03 service 2/2, A4 bank and MCP services 1/1 running (AWS console)**
+
+![ECS services: Lab 03 service 2/2, A4 bank and MCP services 1/1 running (AWS console)](images/05-ecs-services-running.png)
+
+### **6. CloudWatch evidence read through the Logs API: reader provisioned, least privilege verified, private MCP smoke passed (rendered from the log data)**
+
+![CloudWatch evidence read through the Logs API: reader provisioned, least privilege verified, private MCP smoke passed (rendered from the log data)](images/06-cloudwatch-logs-proof.png)
+
+### **7. Deploy, reader provisioning, scale-up and verify, ending in A4_VERIFICATION_OK**
+
+![Deploy, reader provisioning, scale-up and verify, ending in A4_VERIFICATION_OK](images/07-deploy-provision-verify.png)

@@ -5,7 +5,7 @@
 ## **OAuth/OIDC identity architecture and trust boundaries**
 
 **Jira:** M3-4 (Gate B epic); M3-11 (B1 story)  
-**Status:** Architecture reviewed for Gate B1 by T.I.Q.S. on 2026-12-20. Not deployed or integration-tested. See [section 10](#10-gate-b1-review-record).  
+**Status:** Architecture reviewed for Gate B1 by T.I.Q.S. on 2026-12-20. Not deployed or integration-tested. See [**section 10**](#10-gate-b1-review-record).  
 **Baseline:** Gate A4 private ECS/Fargate MCP gateway (port 8000), protected Banking Read Adapter (port 8765), existing Lab 03 banking service, and synthetic PostgreSQL on RDS. Gate A4 has private Cloud Map routing and a shared bootstrap service credential, which Gate B must replace. The existing Lab 03 public HTTP ALB and unauthenticated account endpoint are legacy lab surfaces and must not be treated as secured by B1.
 
 ---
@@ -24,27 +24,7 @@
 
 ## **2. Logical trust-boundary view**
 
-```mermaid
-flowchart TB
-    C[Authorized MCP Client]
-    AS[OIDC / OAuth Authorization Server]
-    EDGE[HTTPS MCP entry / private ingress]
-    GW[MCP Gateway - OAuth Resource Server]
-    PDP[OPA Policy Decision Point - B2]
-    BANK[Banking Read Adapter - workload-authenticated]
-    RDS[(RDS PostgreSQL - SELECT-only identity)]
-    AUDIT[CloudWatch / audit sink]
-    C -->|Authorization Code + PKCE or service grant| AS
-    C -->|Bearer access token with MCP audience| EDGE
-    EDGE --> GW
-    GW -->|validate signature issuer audience expiry scopes| GW
-    GW -->|typed authorization input| PDP
-    PDP -->|allow or deny| GW
-    GW -->|new service identity, never client token| BANK
-    BANK -->|SELECT only| RDS
-    GW --> AUDIT
-    BANK --> AUDIT
-```
+![B1 logical trust-boundary view. The gateway validates the token, asks OPA for a decision, and calls the bank with a new service identity. A deny returns a sanitized result and the client token never goes downstream.](diagrams/b1-trust-boundary-view.svg)
 
 ---
 
@@ -105,21 +85,25 @@ Account/resource-level authorization must be enforced in the banking read adapte
 ## **7. Four delivery gates**
 
 ### **B1 — Architecture and identity contracts (this deliverable)**
+
 - Select instructor-managed IdP (do not hardcode provider); identify distinct audience/resource identifiers for MCP gateway and bank adapter.
 - Define discovery metadata, token validation rules, roles and scopes, model contracts, threat model, and negative-test inventory.
 - Document migration from A4 bootstrap secret, no public enablement.
 
 ### **B2 — OIDC verifier, OPA/Rego policy and enforcement**
+
 - Implement issuer-bound JWKS validation, allowed JWT algorithms, expiry/audience/scope checks and protected resource metadata.
 - Implement OPA decision adapter with default-deny policies and tests, plus resource-level authorization.
 - Remove A4 shared secret from *user access*. Replace gateway->bank authentication with a separate audience-bound service identity.
 
 ### **B3 — ECS deployment and TLS**
+
 - Deploy hardened gateway + policy service with versioned bundles and Secrets Manager/KMS.
 - Add HTTPS external ingress only after B2 identity tests pass; internal TLS via Service Connect/Private CA or another supported authenticated TLS path.
 - Verify SG restrictions, IAM separation, CloudWatch logging, alarms and rollback.
 
 ### **B4 — Adversarial identity and policy tests**
+
 - Wrong issuer/audience, bad signature, expired token, account scope violation, unknown tool, malformed Pydantic contract, policy outage, token passthrough and prompt role spoofing.
 - Collect correlated deny/allow evidence and final security review.
 
@@ -139,10 +123,11 @@ Account/resource-level authorization must be enforced in the banking read adapte
 ---
 
 ## **9. Source references (checked December 2026)**
-- MCP authorization (2026-07-28): https://modelcontextprotocol.org/specification/2026-07-28/basic/authorization
-- MCP authorization security considerations: https://modelcontextprotocol.org/specification/2026-07-28/basic/authorization/security-considerations
-- OPA named-policy decision API: https://www.openpolicyagent.org/docs/rest-api
-- ECS Service Connect TLS: https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service-connect-tls.html
+
+- [**MCP authorization (2026-07-28)**](https://modelcontextprotocol.org/specification/2026-07-28/basic/authorization)
+- [**MCP authorization security considerations**](https://modelcontextprotocol.org/specification/2026-07-28/basic/authorization/security-considerations)
+- [**OPA named-policy decision API**](https://www.openpolicyagent.org/docs/rest-api)
+- [**ECS Service Connect TLS**](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service-connect-tls.html)
 
 **Important:** This architecture document does not certify the A4 AWS deployment or B1 identity integration as implemented.
 
@@ -156,7 +141,7 @@ This review selects the identity design for later gates. It does not deploy an i
 
 ### **Baseline confirmed**
 
-On 2026-12-20 the Lab 03 stack `seir-m3-lab03-gate02` was `CREATE_COMPLETE` and the A4 stack `seir-m3-project04-a4` was `UPDATE_COMPLETE`. Both A4 services were desired/running 1/1 with `assignPublicIp=DISABLED`. The A4 evidence remains [`../project04_gate_a4/evidence/a4-live-deployment.txt`](../project04_gate_a4/evidence/a4-live-deployment.txt).
+On 2026-12-20 the Lab 03 stack `seir-m3-lab03-gate02` was `CREATE_COMPLETE` and the A4 stack `seir-m3-project04-a4` was `UPDATE_COMPLETE`. Both A4 services were desired/running 1/1 with `assignPublicIp=DISABLED`. The A4 evidence remains [**`../project04_gate_a4/evidence/a4-live-deployment.txt`**](../project04_gate_a4/evidence/a4-live-deployment.txt).
 
 ### **Selected IdP integration**
 
@@ -300,4 +285,14 @@ Positive control for the same matrix: a valid observer or investigator token for
 - [x] Known A4 shortcomings documented. No production-security claim is made.
 - [x] B2 negative test matrix ready.
 
-Evidence: [`evidence/b1-architecture-review.txt`](evidence/b1-architecture-review.txt).
+Evidence: [**`evidence/b1-architecture-review.txt`**](evidence/b1-architecture-review.txt).
+
+---
+
+## **11. Screenshots**
+
+This image is a view of the gate's design document, not runtime output. Account IDs, the console identity, account-bearing ARNs, security group IDs and local paths are removed. See the [**Artifacts section of the Lab 04 README**](../README.md#artifacts) for how the images were made.
+
+### **1. B1 definition of done and review record, document view. The course template leaves the boxes unchecked; the review record marks the gate reviewed**
+
+![B1 definition of done and review record, document view. The course template leaves the boxes unchecked; the review record marks the gate reviewed](images/01-definition-of-done-and-review-record.png)

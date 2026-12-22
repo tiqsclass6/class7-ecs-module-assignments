@@ -54,10 +54,10 @@ See `frameworks/control_matrix.json` and `CONTROL_MATRIX.md`. Mappings are educa
 
 Official references:
 
-- NIST CSF 2.0: <https://www.nist.gov/cyberframework>
-- NIST SP 800-53 Rev. 5: <https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final>
-- CIS Controls v8.1: <https://www.cisecurity.org/controls/v8-1>
-- OWASP LLM Top 10 (2025): <https://genai.owasp.org/llm-top-10/>
+- [**NIST CSF 2.0**](https://www.nist.gov/cyberframework)
+- [**NIST SP 800-53 Rev. 5**](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)
+- [**CIS Controls v8.1**](https://www.cisecurity.org/controls/v8-1)
+- [**OWASP LLM Top 10 (2025)**](https://genai.owasp.org/llm-top-10/)
 
 ### **Submission**
 
@@ -73,8 +73,26 @@ No transfers, production customer records, open Internet scanners, forged compli
 
 **Result: the synthetic capstone assessment was generated.** The copied package did not include `evidence_output/d3-offline-report.json`, which the D4 tests read. That offline report was generated first. Unit tests: 71 passed, 0 skipped. The assessment verdict is `SYNTHETIC_ONLY_NOT_LIVE_VERIFIED`. All 8 control rows remain `LIVE_EVIDENCE_MISSING`, and no row asserts compliance.
 
-A later live run on 2026-12-20 passed the signed CloudWatch trace checker. [`LIVE_ACCEPTANCE.md`](LIVE_ACCEPTANCE.md) records the independent observations, and human review identity stays PENDING.
+A later live run on 2026-12-20 passed the signed CloudWatch trace checker. [**`LIVE_ACCEPTANCE.md`**](LIVE_ACCEPTANCE.md) records the independent observations, and human review identity stays PENDING.
 
-The saved [`evidence/d4-assessment.json`](evidence/d4-assessment.json) remains the earlier synthetic sample, verdict `SYNTHETIC_ONLY_NOT_LIVE_VERIFIED`. Sanitized student observations were then submitted under `external_evidence/`, and the capstone builder recomputed each SHA-256. The new assessment is [`evidence/d4-with-artifacts.json`](evidence/d4-with-artifacts.json). Its verdict is `EXTERNAL_REVIEW_REQUIRED`. All 8 control rows are `EXTERNAL_REVIEW_REQUIRED`, and every `compliance_assertion` stayed false. The reviewer field is the student record `T.I.Q.S.`, not an authenticated instructor principal. D4-06 keeps `verified_observation` false because authenticated reviewer proof is absent. This is not `LIVE_VERIFIED` and not a compliance certification. A later C4 integration run called the B3 gateway, verified the classroom reviewer subject, and did not regenerate that hashed assessment. The submitted D4-05 artifact still describes the assessed deterministic incident. D4-06 `verified_observation` stays false because instructor reviewer proof is absent. See [`CAPSTONE_REPORT.md`](CAPSTONE_REPORT.md), [`LIVE_ACCEPTANCE.md`](LIVE_ACCEPTANCE.md), [`evidence/d4-external-proof.txt`](evidence/d4-external-proof.txt), and [`../project04_gate_c4/evidence/c4-integration-proof.txt`](../project04_gate_c4/evidence/c4-integration-proof.txt).
+The saved [**`evidence/d4-assessment.json`**](evidence/d4-assessment.json) remains the earlier synthetic sample, verdict `SYNTHETIC_ONLY_NOT_LIVE_VERIFIED`. Sanitized student observations were then submitted under `external_evidence/`, and the capstone builder recomputed each SHA-256. The new assessment is [**`evidence/d4-with-artifacts.json`**](evidence/d4-with-artifacts.json). Its verdict is `EXTERNAL_REVIEW_REQUIRED`. All 8 control rows are `EXTERNAL_REVIEW_REQUIRED`, and every `compliance_assertion` stayed false. The reviewer field is the student record `T.I.Q.S.`, not an authenticated instructor principal. D4-06 keeps `verified_observation` false because authenticated reviewer proof is absent. This is not `LIVE_VERIFIED` and not a compliance certification. A later C4 integration run called the B3 gateway, verified the classroom reviewer subject, and did not regenerate that hashed assessment. The submitted D4-05 artifact still describes the assessed deterministic incident. D4-06 `verified_observation` stays false because instructor reviewer proof is absent. See [**`CAPSTONE_REPORT.md`**](CAPSTONE_REPORT.md), [**`LIVE_ACCEPTANCE.md`**](LIVE_ACCEPTANCE.md), [**`evidence/d4-external-proof.txt`**](evidence/d4-external-proof.txt), and [**`../project04_gate_c4/evidence/c4-integration-proof.txt`**](../project04_gate_c4/evidence/c4-integration-proof.txt).
 
-Evidence: [`evidence/d4-local-proof.txt`](evidence/d4-local-proof.txt), [`evidence/d3-offline-report.json`](evidence/d3-offline-report.json), [`evidence/d4-assessment.json`](evidence/d4-assessment.json), [`evidence/d4-with-artifacts.json`](evidence/d4-with-artifacts.json), [`evidence/d4-external-proof.txt`](evidence/d4-external-proof.txt), and [`../project04_gate_d3/evidence/d3-live-proof.txt`](../project04_gate_d3/evidence/d3-live-proof.txt).
+Evidence: [**`evidence/d4-local-proof.txt`**](evidence/d4-local-proof.txt), [**`evidence/d3-offline-report.json`**](evidence/d3-offline-report.json), [**`evidence/d4-assessment.json`**](evidence/d4-assessment.json), [**`evidence/d4-with-artifacts.json`**](evidence/d4-with-artifacts.json), [**`evidence/d4-external-proof.txt`**](evidence/d4-external-proof.txt), and [**`../project04_gate_d3/evidence/d3-live-proof.txt`**](../project04_gate_d3/evidence/d3-live-proof.txt).
+
+---
+
+## **Screenshots**
+
+These images come from local runs on the workstation. Account IDs, the console identity, account-bearing ARNs, security group IDs and local paths are removed. See the [**Artifacts section of the Lab 04 README**](../README.md#artifacts) for how the images were made.
+
+### **1. Unit tests: 71 passed**
+
+![Unit tests: 71 passed](images/01-unit-tests.png)
+
+### **2. Synthetic assessment**
+
+![Synthetic assessment](images/02-synthetic-assessment.png)
+
+### **3. External artifacts: review required**
+
+![External artifacts: review required](images/03-external-artifacts-review-required.png)

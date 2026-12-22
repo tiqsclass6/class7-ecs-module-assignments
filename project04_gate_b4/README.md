@@ -97,8 +97,30 @@ Recorded results:
 - A4 MCP desired/running remained 0. A non-client task could not reach proxy port 8000.
 - `seir_bank_reader` recheck printed `READ_ROLE_LEAST_PRIVILEGE_OK`.
 
-Evidence: [`evidence/b4-live-proof.txt`](evidence/b4-live-proof.txt), [`evidence/b4-local-summary.json`](evidence/b4-local-summary.json), and [`INCIDENT_REPORT_B4.md`](INCIDENT_REPORT_B4.md). Reviewer approval is still blank.
+Evidence: [**`evidence/b4-live-proof.txt`**](evidence/b4-live-proof.txt), [**`evidence/b4-local-summary.json`**](evidence/b4-local-summary.json), and [**`INCIDENT_REPORT_B4.md`**](INCIDENT_REPORT_B4.md). Reviewer approval is still blank.
 
-The 2026-12-20 findings above are the original B4 observations. A 2026-12-21 retest closed the shared bank token, the split correlation id, the certificate expiry, and the A4 desired-count drift. The Lab 03 HTTP ALB resource remains, and its security group now has no ingress rules. Reviewer approval is still blank. Do not describe this classroom deployment as production Zero Trust. The retest is recorded in [`INCIDENT_REPORT_B4.md`](INCIDENT_REPORT_B4.md) and [`../project04_gate_b3/evidence/b3-open-items-retest.txt`](../project04_gate_b3/evidence/b3-open-items-retest.txt).
+The 2026-12-20 findings above are the original B4 observations. A 2026-12-21 retest closed the shared bank token, the split correlation id, the certificate expiry, and the A4 desired-count drift. The Lab 03 HTTP ALB resource remains, and its security group now has no ingress rules. Reviewer approval is still blank. Do not describe this classroom deployment as production Zero Trust. The retest is recorded in [**`INCIDENT_REPORT_B4.md`**](INCIDENT_REPORT_B4.md) and [**`../project04_gate_b3/evidence/b3-open-items-retest.txt`**](../project04_gate_b3/evidence/b3-open-items-retest.txt).
 
 Source follow-up: this folder's runtime copy now matches the current Gate B3 bank-token, correlation, issuer, and TLS controls. The historical B4 evidence files were left unchanged and are not proof of this source update. No stack was redeployed for this source follow-up.
+
+---
+
+## **Screenshots**
+
+The unit-test and local-run images come from the workstation. The AWS console and live-run images come from a second, disposable deployment on 2026-12-21. Account IDs, the console identity, account-bearing ARNs, security group IDs and local paths are removed. See the [**Artifacts section of the Lab 04 README**](../README.md#artifacts) for how the images were made.
+
+### **1. Local validation: 89 passed and the evidence report status PASS**
+
+![Local validation: 89 passed and the evidence report status PASS](images/01-local-validation.png)
+
+### **2. Real OPA (Rego) policy tests: 4 of 4 passed**
+
+![Real OPA (Rego) policy tests: 4 of 4 passed](images/02-opa-policy-tests.png)
+
+### **3. Legacy A4 MCP service retired, B3 services running, read-only AWS check passed**
+
+![Legacy A4 MCP service retired, B3 services running, read-only AWS check passed](images/03-aws-readonly-verification.png)
+
+### **4. Security group review. A summary of the script's JSON output, with the group IDs shown as roles**
+
+![Security group review. A summary of the script's JSON output, with the group IDs shown as roles](images/04-security-group-review.png)

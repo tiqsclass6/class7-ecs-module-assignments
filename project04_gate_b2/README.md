@@ -130,4 +130,22 @@ Student additions: `scripts/b2_live_proof.sh`, `scripts/b2_live_demo.py`, `scrip
 
 The bank adapter still authorizes the shared service token and does not check `account_ids`. Account isolation in this gate is the gateway policy plus the loopback bind. The B2 principal and audit models are still narrower than the B1 contract. Those items stay open for later gates.
 
-Evidence: [`evidence/b2-live-proof.txt`](evidence/b2-live-proof.txt). Unit tests: **22 passed**. The follow-up proxy check covered a forged signature, a missing tool name, and an extra tool argument.
+Evidence: [**`evidence/b2-live-proof.txt`**](evidence/b2-live-proof.txt). Unit tests: **22 passed**. The follow-up proxy check covered a forged signature, a missing tool name, and an extra tool argument.
+
+---
+
+## **Screenshots**
+
+These images come from local runs on the workstation. Account IDs, the console identity, account-bearing ARNs, security group IDs and local paths are removed. See the [**Artifacts section of the Lab 04 README**](../README.md#artifacts) for how the images were made.
+
+### **1. Unit tests: 22 passed**
+
+![Unit tests: 22 passed](images/01-unit-tests.png)
+
+### **2. OPA policy tests**
+
+![OPA policy tests](images/02-opa-policy-tests.png)
+
+### **3. Loopback proof: disposable PostgreSQL, A4 MCP, real OPA, B2 proxy and MCP SDK client**
+
+![Loopback proof: disposable PostgreSQL, A4 MCP, real OPA, B2 proxy and MCP SDK client](images/03-loopback-live-proof.png)

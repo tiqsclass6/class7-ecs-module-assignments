@@ -102,12 +102,13 @@ bash scripts/a2_live_proof.sh | tee evidence/a2-live-proof.txt
 ```
 
 `scripts/a2_live_proof.sh` and `scripts/a2_live_demo.py` are student additions:
+
 - **Stack:** they start a throwaway Lab 03 stack and post 6 transfers through the real Lab 03 API.
 - **Role:** they apply `grant_readonly.sql` and give the role a random password that is never printed.
 - **Test:** they run the adapter and a real MCP stdio client.
 - **Cleanup:** they remove the stack on exit. The retained `seir-m3-lab03_pgdata` volume is never touched.
 
-### **Definition of done**
+### **Definition of done 2**
 
 | **#** | Item                                                                   | Evidence                                                                                                                                                                                                                                       |
 | ----- | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -119,7 +120,7 @@ bash scripts/a2_live_proof.sh | tee evidence/a2-live-proof.txt
 | **6** | Independent DB role is SELECT-only, with real DB proof                 | `seir_bank_reader`: SELECT on `accounts` and `transfers` only. Real `UPDATE`, `INSERT`, `DELETE`, `SELECT ledger_entries` and `CREATE TABLE` are all **permission denied**. Not superuser, no createrole, no createdb                          |
 | **7** | Account and history reads against seeded data, with no ledger mutation | Both tools return synthetic balances (997.50 and 502.50) and paged history with no overlap between pages. The ledger checksum is **identical** before and after                                                                                |
 
-Full output: [`evidence/a2-live-proof.txt`](evidence/a2-live-proof.txt), with **23 PASS and 0 FAIL**.
+Full output: [**`evidence/a2-live-proof.txt`**](evidence/a2-live-proof.txt), with **23 PASS and 0 FAIL**.
 
 ### **Notes on the course package**
 
@@ -127,3 +128,33 @@ Full output: [`evidence/a2-live-proof.txt`](evidence/a2-live-proof.txt), with **
 - **MCP SDK v2 field names:** v2 renamed tool-result fields to snake_case (`structured_content`, `is_error`). Clients written for v1 (`structuredContent`, `isError`) fail.
 - **Gateway URL rule:** the gateway accepts only HTTPS or loopback URLs for the bank adapter, so the live proof runs the adapter and the gateway in the same container on `127.0.0.1`.
 - **What the reader role can't see:** `grant_readonly.sql` grants nothing on `ledger_entries`. The history tool reads `transfers` only, so ledger integrity checks (a Phase 2 tool in A1) would need a separate, reviewed grant.
+
+---
+
+## **Screenshots**
+
+These images come from local runs on the workstation. Account IDs, the console identity, account-bearing ARNs, security group IDs and local paths are removed. See the [**Artifacts section of the Lab 04 README**](../README.md#artifacts) for how the images were made.
+
+### **1. Unit tests: 10 passed**
+
+![Unit tests: 10 passed](images/01-unit-tests.png)
+
+### **2. Seed data and ledger checksum**
+
+![Seed data and ledger checksum](images/02-seed-and-checksum.png)
+
+### **3. Read-only role denied**
+
+![Read-only role denied](images/03-readonly-role-denied.png)
+
+### **4. Adapter authentication and tool list**
+
+![Adapter authentication and tool list](images/04-adapter-auth-and-tools.png)
+
+### **5. MCP tool calls**
+
+![MCP tool calls](images/05-mcp-tool-calls.png)
+
+### **6. Invalid arguments rejected, ledger unchanged**
+
+![Invalid arguments rejected, ledger unchanged](images/06-invalid-args-ledger-unchanged.png)

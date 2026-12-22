@@ -184,14 +184,56 @@ Student fixes required for this deployment:
 - B3 launchers enable INFO logging so audit records reach CloudWatch.
 - The positive smoke client requests metadata from the MCP path, not from the hostname.
 
-Live results are in [`evidence/b3-live-proof.txt`](evidence/b3-live-proof.txt). Positive smoke printed `B3_POSITIVE_SMOKE_OK`. Negative smoke printed `B3_NEGATIVE_SMOKE_OK`. OPA outage printed `B3_OPA_OUTAGE_OK`. `scripts/verify.sh` confirmed both B3 services running and the A4 MCP service at zero.
+Live results are in [**`evidence/b3-live-proof.txt`**](evidence/b3-live-proof.txt). Positive smoke printed `B3_POSITIVE_SMOKE_OK`. Negative smoke printed `B3_NEGATIVE_SMOKE_OK`. OPA outage printed `B3_OPA_OUTAGE_OK`. `scripts/verify.sh` confirmed both B3 services running and the A4 MCP service at zero.
 
-The 2026-12-20 record above is the original B3 result. A 2026-12-21 retest replaced the shared bank token with a bank-audience workload token, added the adapter `account_ids` check, and carried one correlation id through the proxy, gateway, and bank. Live proof correlation `cfac5b9f-e127-42f6-900f-b5c39bb84d4b` printed `OPEN_ITEMS_PROOF_OK` for both the MCP and bank modes. Classroom certificates were rotated and now expire 2026-12-28 04:39 GMT. See [`evidence/b3-open-items-retest.txt`](evidence/b3-open-items-retest.txt).
+The 2026-12-20 record above is the original B3 result. A 2026-12-21 retest replaced the shared bank token with a bank-audience workload token, added the adapter `account_ids` check, and carried one correlation id through the proxy, gateway, and bank. Live proof correlation `cfac5b9f-e127-42f6-900f-b5c39bb84d4b` printed `OPEN_ITEMS_PROOF_OK` for both the MCP and bank modes. Classroom certificates were rotated and now expire 2026-12-28 04:39 GMT. See [**`evidence/b3-open-items-retest.txt`**](evidence/b3-open-items-retest.txt).
+
+---
+
+## **Screenshots**
+
+The unit-test and local-run images come from the workstation. The AWS console and live-run images come from a second, disposable deployment on 2026-12-21. Account IDs, the console identity, account-bearing ARNs, security group IDs and local paths are removed. See the [**Artifacts section of the Lab 04 README**](../README.md#artifacts) for how the images were made.
+
+**1. Unit tests: 66 passed**
+
+![Unit tests: 66 passed](images/01-unit-tests.png)
+
+**2. Classroom issuer, B3 deploy and the negative smoke, ending in B3_NEGATIVE_SMOKE_OK**
+
+![Classroom issuer, B3 deploy and the negative smoke, ending in B3_NEGATIVE_SMOKE_OK](images/02-issuer-deploy-negative-smoke.png)
+
+**3. Positive authorization smoke inside the VPC: 18 checks, ending in B3_POSITIVE_SMOKE_OK**
+
+![Positive authorization smoke inside the VPC: 18 checks, ending in B3_POSITIVE_SMOKE_OK](images/03-positive-smoke.png)
+
+**4. CloudFormation: Lab 03, A4 and B3 stacks, all CREATE_COMPLETE (AWS console)**
+
+![CloudFormation: Lab 03, A4 and B3 stacks, all CREATE_COMPLETE (AWS console)](images/04-cloudformation-stacks.png)
+
+**5. B3 stack overview (AWS console)**
+
+![B3 stack overview (AWS console)](images/05-b3-stack-info.png)
+
+**6. B3 stack resources, 23 in total (AWS console)**
+
+![B3 stack resources, 23 in total (AWS console)](images/06-b3-stack-resources.png)
+
+**7. ECS cluster with five services running: Lab 03 at 2/2, and the A4 and B3 bank, MCP and gateway services at 1/1. The legacy A4 MCP service is still running here and is retired later (AWS console)**
+
+![ECS cluster with five services running: Lab 03 at 2/2, and the A4 and B3 bank, MCP and gateway services at 1/1. The legacy A4 MCP service is still running here and is retired later (AWS console)](images/07-ecs-services-running.png)
+
+**8. CloudWatch smoke stream: B3_NEGATIVE_SMOKE_OK (AWS console)**
+
+![CloudWatch smoke stream: B3_NEGATIVE_SMOKE_OK (AWS console)](images/08-cloudwatch-negative-smoke-log.png)
+
+**9. CloudWatch positive stream ending in B3_POSITIVE_SMOKE_OK (AWS console)**
+
+![CloudWatch positive stream ending in B3_POSITIVE_SMOKE_OK (AWS console)](images/09-cloudwatch-positive-smoke-log.png)
 
 ---
 
 ## **Vendor documentation**
 
-- https://modelcontextprotocol.org/specification/2026-07-28/basic/authorization
-- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service-connect-tls.html
-- https://www.openpolicyagent.org/docs/deploy/docker
+- [**MCP authorization specification**](https://modelcontextprotocol.org/specification/2026-07-28/basic/authorization)
+- [**Amazon ECS Service Connect TLS**](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service-connect-tls.html)
+- [**Open Policy Agent on Docker**](https://www.openpolicyagent.org/docs/deploy/docker)

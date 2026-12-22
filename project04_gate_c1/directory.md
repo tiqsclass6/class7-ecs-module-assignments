@@ -68,6 +68,7 @@ module3/project04_secure_mcp/
 ---
 
 ## **Non-goals for C1**
+
 No live AWS deployment; no new public ALB; no transfer tools; no CrewAI or LangGraph execution yet.
 
 ---
@@ -76,4 +77,4 @@ No live AWS deployment; no new public ALB; no transfer tools; no CrewAI or LangG
 
 The tree above is the logical ownership map. Later course packages keep the folder names `project04_gate_c2`, `project04_gate_c3`, and `project04_gate_c4` rather than one combined `project04_secure_mcp` tree. The ownership rules still apply: only the workflow layer moves incident state, and the MCP client has no PostgreSQL access.
 
-The C1 review record is [`architecture.md`](architecture.md#14-gate-c1-review-record). Evidence is [`evidence/c1-architecture-review.txt`](evidence/c1-architecture-review.txt).
+The C1 review record is [**`architecture.md`**](architecture.md#14-gate-c1-review-record). Evidence is [**`evidence/c1-architecture-review.txt`**](evidence/c1-architecture-review.txt).

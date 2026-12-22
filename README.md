@@ -36,41 +36,49 @@ Correlated, hash-chained security evidence + capstone report   Track D
 
 **Status.** All 16 student gates have completion or review records. The live trace checker passed. A later C4 run verified signed denial events before specialist analysis, recorded the closure boundary, and closed as `REJECTED` after the classroom reviewer subject was verified. The D4 builder verdict is `EXTERNAL_REVIEW_REQUIRED`. That is not `LIVE_VERIFIED`, and it is not a compliance certification. Instructor signoff is still pending.
 
-| **Gate** | Topic                                                 | Runs on        | Status                   | Record                                                                                     |
-| -------- | ----------------------------------------------------- | -------------- | ------------------------ | ------------------------------------------------------------------------------------------ |
-| **A1**   | Architecture and trust boundaries                     | Design         | Reviewed                 | [review record](project04_gate_a1/architecture.md#15-gate-a1-review-record)                |
-| **A2**   | Two read-only MCP tools and private bank read adapter | Local          | Done                     | [completion record](project04_gate_a2/README.md#gate-a2-completion-record-tiqs-2026-12-20) |
-| **A3**   | Correlated audit telemetry and safe denials           | Local          | Done                     | [completion record](project04_gate_a3/README.md#gate-a3-completion-record-tiqs-2026-12-20) |
-| **A4**   | Private ECS Fargate deployment                        | AWS            | Done                     | [completion record](project04_gate_a4/README.md#gate-a4-completion-record-tiqs-2026-12-20) |
-| **B1**   | Zero-trust identity architecture                      | Design         | Reviewed                 | [review record](project04_gate_b1/architecture.md#10-gate-b1-review-record)                |
-| **B2**   | OAuth JWT validation and OPA/Rego                     | Local          | Done                     | [completion record](project04_gate_b2/README.md#gate-b2-completion-record-tiqs-2026-12-20) |
-| **B3**   | Private ECS identity enforcement, OPA, and TLS        | AWS            | Done                     | [completion record](project04_gate_b3/README.md#gate-b3-completion-record-tiqs-2026-12-20) |
-| **B4**   | Adversarial zero-trust validation                     | AWS            | Done                     | [completion record](project04_gate_b4/README.md#gate-b4-completion-record-tiqs-2026-12-20) |
-| **C1**   | Multi-agent investigation design                      | Design         | Reviewed                 | [review record](project04_gate_c1/architecture.md#14-gate-c1-review-record)                |
-| **C2**   | CrewAI specialists and Pydantic contracts             | Local          | Done                     | [completion record](project04_gate_c2/README.md#gate-c2-completion-record-tiqs-2026-12-20) |
-| **C3**   | LangGraph durable lifecycle and human review          | Local          | Done                     | [completion record](project04_gate_c3/README.md#gate-c3-completion-record-tiqs-2026-12-20) |
-| **C4**   | ECS and LangGraph PostgreSQL checkpoints              | AWS            | Done                     | [completion record](project04_gate_c4/README.md#gate-c4-completion-record-tiqs-2026-12-20) |
-| **D1**   | Correlated evidence contracts                         | Local          | Done                     | [completion record](project04_gate_d1/README.md#gate-d1-completion-record-tiqs-2026-12-20) |
-| **D2**   | Authenticated source collection                       | Local          | Done                     | [completion record](project04_gate_d2/README.md#gate-d2-completion-record-tiqs-2026-12-20) |
-| **D3**   | Controlled adversarial investigation                  | Local and live | Done                     | [completion record](project04_gate_d3/README.md#gate-d3-completion-record-tiqs-2026-12-20) |
-| **D4**   | Capstone assessment                                   | Local          | External review required | [completion record](project04_gate_d4/README.md#gate-d4-completion-record-tiqs-2026-12-20) |
+| **Gate** | Topic                                                 | Runs on        | Status                   | Record                                                                                         |
+| -------- | ----------------------------------------------------- | -------------- | ------------------------ | ---------------------------------------------------------------------------------------------- |
+| **A1**   | Architecture and trust boundaries                     | Design         | Reviewed                 | [**review record**](project04_gate_a1/architecture.md#15-gate-a1-review-record)                |
+| **A2**   | Two read-only MCP tools and private bank read adapter | Local          | Done                     | [**completion record**](project04_gate_a2/README.md#gate-a2-completion-record-tiqs-2026-12-20) |
+| **A3**   | Correlated audit telemetry and safe denials           | Local          | Done                     | [**completion record**](project04_gate_a3/README.md#gate-a3-completion-record-tiqs-2026-12-20) |
+| **A4**   | Private ECS Fargate deployment                        | AWS            | Done                     | [**completion record**](project04_gate_a4/README.md#gate-a4-completion-record-tiqs-2026-12-20) |
+| **B1**   | Zero-trust identity architecture                      | Design         | Reviewed                 | [**review record**](project04_gate_b1/architecture.md#10-gate-b1-review-record)                |
+| **B2**   | OAuth JWT validation and OPA/Rego                     | Local          | Done                     | [**completion record**](project04_gate_b2/README.md#gate-b2-completion-record-tiqs-2026-12-20) |
+| **B3**   | Private ECS identity enforcement, OPA, and TLS        | AWS            | Done                     | [**completion record**](project04_gate_b3/README.md#gate-b3-completion-record-tiqs-2026-12-20) |
+| **B4**   | Adversarial zero-trust validation                     | AWS            | Done                     | [**completion record**](project04_gate_b4/README.md#gate-b4-completion-record-tiqs-2026-12-20) |
+| **C1**   | Multi-agent investigation design                      | Design         | Reviewed                 | [**review record**](project04_gate_c1/architecture.md#14-gate-c1-review-record)                |
+| **C2**   | CrewAI specialists and Pydantic contracts             | Local          | Done                     | [**completion record**](project04_gate_c2/README.md#gate-c2-completion-record-tiqs-2026-12-20) |
+| **C3**   | LangGraph durable lifecycle and human review          | Local          | Done                     | [**completion record**](project04_gate_c3/README.md#gate-c3-completion-record-tiqs-2026-12-20) |
+| **C4**   | ECS and LangGraph PostgreSQL checkpoints              | AWS            | Done                     | [**completion record**](project04_gate_c4/README.md#gate-c4-completion-record-tiqs-2026-12-20) |
+| **D1**   | Correlated evidence contracts                         | Local          | Done                     | [**completion record**](project04_gate_d1/README.md#gate-d1-completion-record-tiqs-2026-12-20) |
+| **D2**   | Authenticated source collection                       | Local          | Done                     | [**completion record**](project04_gate_d2/README.md#gate-d2-completion-record-tiqs-2026-12-20) |
+| **D3**   | Controlled adversarial investigation                  | Local and live | Done                     | [**completion record**](project04_gate_d3/README.md#gate-d3-completion-record-tiqs-2026-12-20) |
+| **D4**   | Capstone assessment                                   | Local          | External review required | [**completion record**](project04_gate_d4/README.md#gate-d4-completion-record-tiqs-2026-12-20) |
 
 ### **Module 3 branch index**
 
 Each Module 3 lab is a separate branch of this repository. This branch is the default, so the repository page opens on Project 04.
 
-| **Branch**                                                                                                          | Lab              | Topic                                                                | Runs on       |
-| ------------------------------------------------------------------------------------------------------------------- | ---------------- | -------------------------------------------------------------------- | ------------- |
-| **[`seir-cobol-ecs-lab`](https://github.com/tiqsclass6/class7-ecs-module-assignments/tree/seir-cobol-ecs-lab)**     | Lab 01           | Run COBOL once as an ECS Fargate task                                | AWS           |
-| **[`seir_lab02_cobol_ecs`](https://github.com/tiqsclass6/class7-ecs-module-assignments/tree/seir_lab02_cobol_ecs)** | Lab 02           | COBOL as an always-on service behind an ALB, all gates in one record | AWS           |
-| **[`seir_lab02_gate01`](https://github.com/tiqsclass6/class7-ecs-module-assignments/tree/seir_lab02_gate01)**       | Lab 02 / Gate 01 | Local COBOL + FastAPI service in Docker                              | Local         |
-| **[`seir_lab02_gate02`](https://github.com/tiqsclass6/class7-ecs-module-assignments/tree/seir_lab02_gate02)**       | Lab 02 / Gate 02 | COBOL + FastAPI on ECS Fargate                                       | AWS           |
-| **[`seir_lab02_gate03`](https://github.com/tiqsclass6/class7-ecs-module-assignments/tree/seir_lab02_gate03)**       | Lab 02 / Gate 03 | ECS desired-state recovery and incident response                     | AWS           |
-| **[`seir_lab03_gate01`](https://github.com/tiqsclass6/class7-ecs-module-assignments/tree/seir_lab03_gate01)**       | Lab 03 / Gate 01 | Persistent synthetic ledger with local PostgreSQL                    | Local         |
-| **[`seir_lab03_gate02`](https://github.com/tiqsclass6/class7-ecs-module-assignments/tree/seir_lab03_gate02)**       | Lab 03 / Gate 02 | Private RDS PostgreSQL + ECS Fargate ledger                          | AWS           |
-| **[`seir_lab03_gate03`](https://github.com/tiqsclass6/class7-ecs-module-assignments/tree/seir_lab03_gate03)**       | Lab 03 / Gate 03 | Concurrent transactions, failure injection, and recovery             | Local and AWS |
-| **[`seir_lab03_gate04`](https://github.com/tiqsclass6/class7-ecs-module-assignments/tree/seir_lab03_gate04)**       | Lab 03 / Gate 04 | Read-only agentic AI monitoring with LangGraph                       | Local         |
-| **[`seir_lab04_full`](https://github.com/tiqsclass6/class7-ecs-module-assignments/tree/seir_lab04_full)**           | Project 04       | Secure banking MCP gateway, 16 gates (this branch)                   | Local and AWS |
+| **Branch**                                                                                                              | Lab              | Topic                                                                | Runs on       |
+| ----------------------------------------------------------------------------------------------------------------------- | ---------------- | -------------------------------------------------------------------- | ------------- |
+| **[**`seir-cobol-ecs-lab`**](https://github.com/tiqsclass6/class7-ecs-module-assignments/tree/seir-cobol-ecs-lab)**     | Lab 01           | Run COBOL once as an ECS Fargate task                                | AWS           |
+| **[**`seir_lab02_cobol_ecs`**](https://github.com/tiqsclass6/class7-ecs-module-assignments/tree/seir_lab02_cobol_ecs)** | Lab 02           | COBOL as an always-on service behind an ALB, all gates in one record | AWS           |
+| **[**`seir_lab02_gate01`**](https://github.com/tiqsclass6/class7-ecs-module-assignments/tree/seir_lab02_gate01)**       | Lab 02 / Gate 01 | Local COBOL + FastAPI service in Docker                              | Local         |
+| **[**`seir_lab02_gate02`**](https://github.com/tiqsclass6/class7-ecs-module-assignments/tree/seir_lab02_gate02)**       | Lab 02 / Gate 02 | COBOL + FastAPI on ECS Fargate                                       | AWS           |
+| **[**`seir_lab02_gate03`**](https://github.com/tiqsclass6/class7-ecs-module-assignments/tree/seir_lab02_gate03)**       | Lab 02 / Gate 03 | ECS desired-state recovery and incident response                     | AWS           |
+| **[**`seir_lab03_gate01`**](https://github.com/tiqsclass6/class7-ecs-module-assignments/tree/seir_lab03_gate01)**       | Lab 03 / Gate 01 | Persistent synthetic ledger with local PostgreSQL                    | Local         |
+| **[**`seir_lab03_gate02`**](https://github.com/tiqsclass6/class7-ecs-module-assignments/tree/seir_lab03_gate02)**       | Lab 03 / Gate 02 | Private RDS PostgreSQL + ECS Fargate ledger                          | AWS           |
+| **[**`seir_lab03_gate03`**](https://github.com/tiqsclass6/class7-ecs-module-assignments/tree/seir_lab03_gate03)**       | Lab 03 / Gate 03 | Concurrent transactions, failure injection, and recovery             | Local and AWS |
+| **[**`seir_lab03_gate04`**](https://github.com/tiqsclass6/class7-ecs-module-assignments/tree/seir_lab03_gate04)**       | Lab 03 / Gate 04 | Read-only agentic AI monitoring with LangGraph                       | Local         |
+| **[**`seir_lab04_full`**](https://github.com/tiqsclass6/class7-ecs-module-assignments/tree/seir_lab04_full)**           | Project 04       | Secure banking MCP gateway, 16 gates (this branch)                   | Local and AWS |
+
+### **Architecture and Workflows**
+
+The network diagram shows where each component runs and which hop each security group allows. The workflow chart follows one read request from token to ledger, then follows the evidence to the assessment. Both are animated: a bright pulse follows the numbered steps in order, and the allow and deny branches are drawn separately.
+
+![Project 04 network diagram. The operator reaches the Lab 03 load balancer and starts one-off ECS tasks with IAM. Client tasks call the private MCP gateway with a JWT, the gateway calls the bank adapter, and the adapter reads the private ledger RDS. C4 tasks use a separate workflow RDS. Egress to the issuer Lambda, ECR, Secrets Manager and CloudWatch goes through the NAT gateway.](diagrams/network-diagram.svg)
+
+![Project 04 request and decision workflow. A client gets a classroom JWT and calls a tool. The gateway checks the JWT, then OPA checks the account. A no at either check fails closed and a denial opens a C4 review case. A yes reads the ledger through the bank adapter. Every outcome becomes a signed event that D2, D1, D3 and D4 verify and assess.](diagrams/workflow-chart.svg)
 
 ---
 
@@ -111,12 +119,13 @@ seir_lab04_full/
 ├── project04_gate_d2/          # signed source collection
 ├── project04_gate_d3/          # adversarial scenario and live trace checker
 ├── project04_gate_d4/          # capstone assessment and live acceptance
+├── diagrams/                   # animated network diagram and workflow chart
 ├── .gitattributes
 ├── .gitignore
 └── README.md
 ```
 
-Each gate folder keeps the course name, so the course `cd project04_gate_xx` commands still work. Student evidence lives under that gate's `evidence/` folder. Generated `evidence_output/`, local keys, and run state are gitignored. `project04_gate_d4/external_evidence/` holds the sanitized D4 submission. The course package excludes that folder from the ZIP.
+Each gate folder keeps the course name, so the course `cd project04_gate_xx` commands still work. Student evidence lives under that gate's `evidence/` folder. Redacted screenshots live under its `images/` folder. Generated `evidence_output/`, local keys, and run state are gitignored. `project04_gate_d4/external_evidence/` holds the sanitized D4 submission. The course package excludes that folder from the ZIP.
 
 ---
 
@@ -147,34 +156,64 @@ The live deny correlation was `faa91112-25f5-412b-bd8d-3ffbaef9140a`. The allow 
 
 ## **Artifacts**
 
-No screenshots were saved. The saved proof is the redacted text and JSON evidence listed here. Account IDs, IAM identity, public IPs, account-bearing ARNs, Windows user paths, tokens, and secrets were omitted.
+Two kinds of proof are saved. The redacted text and JSON evidence from the 2026-12-20 run is listed in the first table. The redacted screenshots from a second, disposable deployment on 2026-12-21 are indexed under **Screenshots** below. Account IDs, IAM identity, public IPs, account-bearing ARNs, Windows user paths, tokens, and secrets were omitted from both.
 
-| **Gate** | Evidence                                                                                                                                                                                                                                                                 |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **A1**   | [baseline check](project04_gate_a1/evidence/a1-baseline-verification.txt)                                                                                                                                                                                                |
-| **A2**   | [live proof](project04_gate_a2/evidence/a2-live-proof.txt)                                                                                                                                                                                                               |
-| **A3**   | [live proof](project04_gate_a3/evidence/a3-live-proof.txt)                                                                                                                                                                                                               |
-| **A4**   | [live deployment](project04_gate_a4/evidence/a4-live-deployment.txt)                                                                                                                                                                                                     |
-| **B1**   | [review evidence](project04_gate_b1/evidence/b1-architecture-review.txt)                                                                                                                                                                                                 |
-| **B2**   | [live proof](project04_gate_b2/evidence/b2-live-proof.txt)                                                                                                                                                                                                               |
-| **B3**   | [live proof](project04_gate_b3/evidence/b3-live-proof.txt), [open-item retest](project04_gate_b3/evidence/b3-open-items-retest.txt)                                                                                                                                      |
-| **B4**   | [live proof](project04_gate_b4/evidence/b4-live-proof.txt), [incident report](project04_gate_b4/INCIDENT_REPORT_B4.md)                                                                                                                                                   |
-| **C1**   | [review evidence](project04_gate_c1/evidence/c1-architecture-review.txt)                                                                                                                                                                                                 |
-| **C2**   | [local proof](project04_gate_c2/evidence/c2-local-proof.txt), [demo JSON](project04_gate_c2/evidence/c2-demo.json)                                                                                                                                                       |
-| **C3**   | [local proof](project04_gate_c3/evidence/c3-local-proof.txt)                                                                                                                                                                                                             |
-| **C4**   | [live proof](project04_gate_c4/evidence/c4-live-proof.txt), [CrewAI proof](project04_gate_c4/evidence/c4-crewai-proof.txt), [integration proof](project04_gate_c4/evidence/c4-integration-proof.txt), [verified proof](project04_gate_c4/evidence/c4-verified-proof.txt) |
-| **D1**   | [local proof](project04_gate_d1/evidence/d1-local-proof.txt), [manifest](project04_gate_d1/evidence/d1-manifest.json)                                                                                                                                                    |
-| **D2**   | [local proof](project04_gate_d2/evidence/d2-local-proof.txt)                                                                                                                                                                                                             |
-| **D3**   | [offline proof](project04_gate_d3/evidence/d3-local-proof.txt), [live proof](project04_gate_d3/evidence/d3-live-proof.txt), [live assessment](project04_gate_d3/evidence/d3-live-assessment.json)                                                                        |
-| **D4**   | [synthetic assessment](project04_gate_d4/evidence/d4-assessment.json), [external assessment](project04_gate_d4/evidence/d4-with-artifacts.json), [live acceptance](project04_gate_d4/LIVE_ACCEPTANCE.md), [capstone report](project04_gate_d4/CAPSTONE_REPORT.md)        |
+| **Gate** | Evidence                                                                                                                                                                                                                                                                                 |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **A1**   | [**baseline check**](project04_gate_a1/evidence/a1-baseline-verification.txt)                                                                                                                                                                                                            |
+| **A2**   | [**live proof**](project04_gate_a2/evidence/a2-live-proof.txt)                                                                                                                                                                                                                           |
+| **A3**   | [**live proof**](project04_gate_a3/evidence/a3-live-proof.txt)                                                                                                                                                                                                                           |
+| **A4**   | [**live deployment**](project04_gate_a4/evidence/a4-live-deployment.txt)                                                                                                                                                                                                                 |
+| **B1**   | [**review evidence**](project04_gate_b1/evidence/b1-architecture-review.txt)                                                                                                                                                                                                             |
+| **B2**   | [**live proof**](project04_gate_b2/evidence/b2-live-proof.txt)                                                                                                                                                                                                                           |
+| **B3**   | [**live proof**](project04_gate_b3/evidence/b3-live-proof.txt), [**open-item retest**](project04_gate_b3/evidence/b3-open-items-retest.txt)                                                                                                                                              |
+| **B4**   | [**live proof**](project04_gate_b4/evidence/b4-live-proof.txt), [**incident report**](project04_gate_b4/INCIDENT_REPORT_B4.md)                                                                                                                                                           |
+| **C1**   | [**review evidence**](project04_gate_c1/evidence/c1-architecture-review.txt)                                                                                                                                                                                                             |
+| **C2**   | [**local proof**](project04_gate_c2/evidence/c2-local-proof.txt), [**demo JSON**](project04_gate_c2/evidence/c2-demo.json)                                                                                                                                                               |
+| **C3**   | [**local proof**](project04_gate_c3/evidence/c3-local-proof.txt)                                                                                                                                                                                                                         |
+| **C4**   | [**live proof**](project04_gate_c4/evidence/c4-live-proof.txt), [**CrewAI proof**](project04_gate_c4/evidence/c4-crewai-proof.txt), [**integration proof**](project04_gate_c4/evidence/c4-integration-proof.txt), [**verified proof**](project04_gate_c4/evidence/c4-verified-proof.txt) |
+| **D1**   | [**local proof**](project04_gate_d1/evidence/d1-local-proof.txt), [**manifest**](project04_gate_d1/evidence/d1-manifest.json)                                                                                                                                                            |
+| **D2**   | [**local proof**](project04_gate_d2/evidence/d2-local-proof.txt)                                                                                                                                                                                                                         |
+| **D3**   | [**offline proof**](project04_gate_d3/evidence/d3-local-proof.txt), [**live proof**](project04_gate_d3/evidence/d3-live-proof.txt), [**live assessment**](project04_gate_d3/evidence/d3-live-assessment.json)                                                                            |
+| **D4**   | [**synthetic assessment**](project04_gate_d4/evidence/d4-assessment.json), [**external assessment**](project04_gate_d4/evidence/d4-with-artifacts.json), [**live acceptance**](project04_gate_d4/LIVE_ACCEPTANCE.md), [**capstone report**](project04_gate_d4/CAPSTONE_REPORT.md)        |
 
 The signed deny manifest digest is `ab05b5c20bea6b572012d065cce81b02616118e291e5085e60f5a093511116d4`. The matching ledger digest is `3667b2889cdecc643b13f7ca6527172d2b6d3202dc2deab6d8ee35b7b9aa65c5`.
+
+### **Screenshots**
+
+The screenshots are in each gate's `images/` folder and embedded in that gate's README (A1 and B1 use `architecture.md`). The 2026-12-21 deployment rebuilt the Lab 03, A4, B3 and C4 stacks to capture the live images, and the same night all of it was torn down again.
+
+- **Terminal images** are rendered from the real command output by a script that removes account IDs, email addresses and local paths. They are not raw window captures.
+- **AWS console images** are raw browser screenshots. The account header, ARNs and security group IDs are blacked out.
+- **Design gates** (A1, B1, C1) show checklist views of each gate's document, not runtime output.
+- **D3 live** includes one operator-signed `aws` event. It records a `DescribeTasks` observation of two stopped ECS tasks and was not emitted by ECS. The checker still treats cloud origin and complete log delivery as unproven.
+
+| **Gate** | Screenshots                               | What they show                                                                    |
+| -------- | ----------------------------------------- | --------------------------------------------------------------------------------- |
+| **A1**   | [**3 images**](project04_gate_a1/images/) | Definition of done, live private database, load balancer as the only public entry |
+| **A2**   | [**6 images**](project04_gate_a2/images/) | Unit tests and local proof against the PostgreSQL ledger                          |
+| **A3**   | [**4 images**](project04_gate_a3/images/) | Unit tests and local proof: correlation, safe denials, audit schema               |
+| **A4**   | [**7 images**](project04_gate_a4/images/) | Unit tests, live deploy, reader provisioning, ECS services, CloudWatch evidence   |
+| **B1**   | [**1 image**](project04_gate_b1/images/)  | Definition of done and review record                                              |
+| **B2**   | [**3 images**](project04_gate_b2/images/) | Unit tests, OPA policy tests, loopback proof                                      |
+| **B3**   | [**9 images**](project04_gate_b3/images/) | Live issuer, deploy, negative and positive smoke, console and CloudWatch          |
+| **B4**   | [**4 images**](project04_gate_b4/images/) | Local validation, OPA tests, legacy A4 retired, security group review             |
+| **C1**   | [**1 image**](project04_gate_c1/images/)  | Acceptance criteria                                                               |
+| **C2**   | [**3 images**](project04_gate_c2/images/) | Unit tests, deterministic specialist report, guardrails                           |
+| **C3**   | [**4 images**](project04_gate_c3/images/) | Unit tests, pause for human review, reject closes the case                        |
+| **C4**   | [**6 images**](project04_gate_c4/images/) | Live deploy, checkpoint recovery across ECS tasks, rejection and closure          |
+| **D1**   | [**2 images**](project04_gate_d1/images/) | Unit tests, manifest build and verify                                             |
+| **D2**   | [**3 images**](project04_gate_d2/images/) | Unit tests, signed collection, tampered event quarantined                         |
+| **D3**   | [**5 images**](project04_gate_d3/images/) | Unit tests, offline scenario, live signed trace and checker PASS                  |
+| **D4**   | [**3 images**](project04_gate_d4/images/) | Unit tests, synthetic assessment, external artifacts review required              |
 
 ---
 
 ## **Teardown**
 
 Teardown ran on 2026-12-20. All four stacks were deleted with `aws cloudformation delete-stack` in dependency order, and each `wait stack-delete-complete` returned success. A read-only check afterward found no SEIR stacks, RDS instances, load balancers, NAT gateways, Elastic IPs, or ECS clusters.
+
+The stacks were rebuilt on 2026-12-21 to capture the screenshots and deleted again the same night with the same steps. The first teardown had scheduled the 12 `seir/m3/project04/*` secrets for deletion with a 7-day recovery window, which kept their names reserved and blocked the rebuild until they were force-deleted. The issuer IAM role left over from the first run also blocked the issuer script until it was removed. This time the secrets were deleted with `--force-delete-without-recovery`. A read-only check found no SEIR stacks, RDS instances or snapshots, NAT gateways, load balancers, ECS clusters, ECR repositories, secrets, Lambda functions, log groups or VPCs, and `aws iam get-role` returned `NoSuchEntity` for the issuer role.
 
 1. **Delete the C4 stack.** The workflow database uses `DeletionPolicy: Snapshot`, so deletion created the final snapshot `seir-m3-project04-c4-snapshot-workflowdb-vqgmnlzittpt`.
 
@@ -198,25 +237,6 @@ Teardown ran on 2026-12-20. All four stacks were deleted with `aws cloudformatio
    aws cloudformation delete-stack --region us-east-1 --stack-name seir-m3-lab03-gate02
    aws cloudformation wait stack-delete-complete --region us-east-1 --stack-name seir-m3-lab03-gate02
    ```
-
-4. **Remove the leftovers outside the stacks.** This ran on 2026-12-20 after the stacks were gone. A read-only check afterward found no SEIR stacks, RDS instances or snapshots, ECR repositories, Lambda functions, log groups, load balancers, NAT gateways, Elastic IPs, or ECS clusters.
-
-| **Leftover**              | Resources                                                                                                                       | Result                                              |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| **RDS final snapshot**    | `seir-m3-project04-c4-snapshot-workflowdb-vqgmnlzittpt`, 20 GB allocated                                                        | Deleted                                             |
-| **Secrets Manager**       | 12 `seir/m3/project04/*` secrets: 5 B3 issuer, client, and TLS secrets, 6 live-run signing secrets, and the C4 model API secret | Scheduled for deletion with a 7-day recovery window |
-| **ECR repositories**      | 7 SEIR repositories holding about 4.4 GB of images                                                                              | Deleted with their images                           |
-| **Lambda**                | `seir-m3-project04-b3-issuer`, the classroom issuer                                                                             | Deleted                                             |
-| **CloudWatch log groups** | 7 `/aws/ecs/seir-m3-project04-live/*` groups and `/aws/lambda/seir-m3-project04-b3-issuer`                                      | Deleted                                             |
-
-   Git Bash rewrites `/aws/...` log group names into Windows paths. Set `MSYS_NO_PATHCONV=1` before `aws logs delete-log-group`.
-
-   ```bash
-   export MSYS_NO_PATHCONV=1
-   aws logs delete-log-group --region us-east-1 --log-group-name /aws/ecs/seir-m3-project04-live/opa
-   ```
-
-   IAM roles outside the stacks were not inventoried, because the read-only inspection role cannot list IAM.
 
 ---
 
@@ -264,10 +284,6 @@ Teardown ran on 2026-12-20. All four stacks were deleted with `aws cloudformatio
 - [**NIST SP 800-53 Rev. 5**](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)
 - [**CIS Controls v8.1**](https://www.cisecurity.org/controls/v8-1)
 - [**OWASP Top 10 for LLM Applications 2025**](https://genai.owasp.org/llm-top-10/)
-
-### **GitHub repositories**
-
-- [**BalericaAI/SEIR-Foundations `module3/project04`**](https://github.com/BalericaAI/SEIR-Foundations/tree/main/module3/project04): course gate packages.
 
 ---
 
@@ -328,10 +344,3 @@ Teardown ran on 2026-12-20. All four stacks were deleted with `aws cloudformatio
 | **Project**        | Secure Banking MCP Gateway               |
 | **Version**        | 1.0                                      |
 | **Last Updated**   | December 21, 2026                        |
-
-**Contributors:**
-
-- **T.I.Q.S.:** gate implementation, local and AWS verification, live evidence collection, the CrewAI integration run, capstone submission, and this record.
-- **SEIR Foundations instructors:** lab design, starter packages, and acceptance criteria.
-
-**Open items.** This record does not close: instructor signoff, cloud origin, complete log delivery, the D3 checker flags, and D4-06 verified observation. AWS teardown is complete. Classroom certificates now expire 2026-12-28 04:39 GMT.

@@ -1,18 +1,6 @@
 # **Gate D1 — Evidence pipeline architecture**
 
-```mermaid
-flowchart LR
-    JWT[JWT decision] --> Intake[Pydantic strict intake]
-    OPA[OPA decision] --> Intake
-    MCP[MCP tool result] --> Intake
-    Crew[CrewAI specialist report] --> Intake
-    LG[LangGraph transition] --> Intake
-    AWS[AWS platform event] --> Intake
-    Intake --> Correlation[Single incident + correlation ID]
-    Correlation --> Redaction[Sanitized canonical JSON]
-    Redaction --> Chain[SHA-256 hash chain]
-    Chain --> Manifest[Manifest + verification]
-```
+![D1 evidence pipeline. Six source types go through strict intake, correlation, sanitizing, a SHA-256 hash chain and a verified manifest.](diagrams/d1-evidence-pipeline.svg)
 
 **Contract authority:** None of these simulated events can authenticate itself. In D2, admission must use trustworthy source-specific transports and identities before setting `source_verified=true`; untrusted user-provided values cannot set it. D1 deliberately permits `true` in schema for future adapter use but does not include an adapter capable of attesting it. The student's D1 fixture therefore sets all to false.
 

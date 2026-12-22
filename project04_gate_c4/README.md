@@ -18,17 +18,23 @@
 ### **Topology**
 
 ```text
-Authorized AWS operator (IAM) -- ECS RunTask --> C4 Fargate one-off process
-|     |
-                                                       v
-                                           LangGraph StateGraph
-|     |
-                                 +---------------------+------------------+
-|     |
-                         C2 bounded specialists                   PostgresSaver
-                         deterministic or CrewAI                         |
-|     |
-                         Pydantic report                      seir_workflows / workflow_app
+Authorized AWS operator (IAM)
+          |
+          |  ECS RunTask
+          v
+C4 Fargate one-off process
+          |
+          v
+LangGraph StateGraph
+          |
+          +--------------------------------+
+          |                                |
+          v                                v
+C2 bounded specialists            PostgresSaver
+deterministic or CrewAI                    |
+          |                                v
+          v                  seir_workflows / workflow_app
+Pydantic report
 
 B3 private MCP/OPA bank access continues to exist independently. C4's validated
 fixture investigation is not yet a live MCP evidence ingestion pipeline.
@@ -188,4 +194,34 @@ Start task `082ddb904c984cfbaf2743c8aaa809cb` exited 0 at `AWAITING_REVIEW` with
 
 Signature verification against the saved public trust file printed `SIGNATURE_CHECK PASS`. `classroom-reviewer` is a classroom issuer subject, not an external human identity-provider login and not instructor signoff. The CrewAI report noted that the specialist packet carries the verified flag and does not contain the signature bytes. Instructor signoff remains pending. The D3 checker flags stay false. The D4 verdict stays `EXTERNAL_REVIEW_REQUIRED`.
 
-Evidence: [`evidence/c4-live-proof.txt`](evidence/c4-live-proof.txt), [`evidence/c4-start.json`](evidence/c4-start.json), [`evidence/c4-inspect-awaiting.json`](evidence/c4-inspect-awaiting.json), [`evidence/c4-resume-rejected.json`](evidence/c4-resume-rejected.json), [`evidence/c4-inspect-rejected.json`](evidence/c4-inspect-rejected.json), [`evidence/c4-crewai-proof.txt`](evidence/c4-crewai-proof.txt), [`evidence/c4-crewai-report.json`](evidence/c4-crewai-report.json), [`evidence/c4-integration-proof.txt`](evidence/c4-integration-proof.txt), [`evidence/c4-integration-result.json`](evidence/c4-integration-result.json), [`evidence/c4-verified-proof.txt`](evidence/c4-verified-proof.txt), and [`evidence/c4-verified-result.json`](evidence/c4-verified-result.json).
+Evidence: [**`evidence/c4-live-proof.txt`**](evidence/c4-live-proof.txt), [**`evidence/c4-start.json`**](evidence/c4-start.json), [**`evidence/c4-inspect-awaiting.json`**](evidence/c4-inspect-awaiting.json), [**`evidence/c4-resume-rejected.json`**](evidence/c4-resume-rejected.json), [**`evidence/c4-inspect-rejected.json`**](evidence/c4-inspect-rejected.json), [**`evidence/c4-crewai-proof.txt`**](evidence/c4-crewai-proof.txt), [**`evidence/c4-crewai-report.json`**](evidence/c4-crewai-report.json), [**`evidence/c4-integration-proof.txt`**](evidence/c4-integration-proof.txt), [**`evidence/c4-integration-result.json`**](evidence/c4-integration-result.json), [**`evidence/c4-verified-proof.txt`**](evidence/c4-verified-proof.txt), and [**`evidence/c4-verified-result.json`**](evidence/c4-verified-result.json).
+
+---
+
+## **Screenshots**
+
+The unit-test and local-run images come from the workstation. The AWS console and live-run images come from a second, disposable deployment on 2026-12-21. Account IDs, the console identity, account-bearing ARNs, security group IDs and local paths are removed. See the [**Artifacts section of the Lab 04 README**](../README.md#artifacts) for how the images were made.
+
+### **1. Unit tests: 43 passed**
+
+![Unit tests: 43 passed](images/01-unit-tests.png)
+
+### **2. Deploy, provision and migrate, each task exiting 0**
+
+![Deploy, provision and migrate, each task exiting 0](images/02-deploy-provision-migrate.png)
+
+### **3. Start pauses at human review, then a separate ECS task reads the same checkpoint (key fields of each task's CloudWatch output)**
+
+![Start pauses at human review, then a separate ECS task reads the same checkpoint (key fields of each task's CloudWatch output)](images/03-start-pauses-and-inspect-recovers.png)
+
+### **4. Reviewer rejects, the case closes, and no financial actions ran (key fields of each task's CloudWatch output)**
+
+![Reviewer rejects, the case closes, and no financial actions ran (key fields of each task's CloudWatch output)](images/04-reject-closes-case.png)
+
+### **5. Workflow database in the RDS console: Publicly accessible is No, in private subnets (AWS console)**
+
+![Workflow database in the RDS console: Publicly accessible is No, in private subnets (AWS console)](images/05-workflow-rds-private.png)
+
+### **6. CloudWatch log of the rejection task, ending with the closure checks (AWS console)**
+
+![CloudWatch log of the rejection task, ending with the closure checks (AWS console)](images/06-cloudwatch-reject-closure-log.png)

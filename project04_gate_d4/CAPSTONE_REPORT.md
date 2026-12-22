@@ -27,13 +27,13 @@ The banking ledger remains authoritative and write-restricted. C4 workflow check
 
 ## **Observations / findings**
 
-1. [LIVE — CHECKER] Signed CloudWatch collection returned 7 events, empty quarantine, and checker PASS for the deny correlation. Manifest digest `ab05b5c20bea6b572012d065cce81b02616118e291e5085e60f5a093511116d4`.
-2. [LIVE — B3] Positive smoke passed after the emitter rollout. Bank logs omitted the deny correlation and included the allow correlation.
-3. [LIVE — C4] Distinct tasks started, inspected, rejected, and reinspected the same PostgreSQL thread. The assessed specialist path was deterministic.
-4. [LIVE — LEDGER] Before and after digests matched, and reader privileges stayed SELECT.
-5. [PENDING] The assessed resume used reviewer `instructor`. A later C4 resume verified classroom subject `classroom-reviewer`. Instructor signoff, cloud origin, and complete log delivery remain pending.
-6. [LIVE — CREWAI FOLLOW-UP] A later incident, `e0ce8949-acaf-4cba-a08d-99f6a01511ba`, reused correlation `faa91112-25f5-412b-bd8d-3ffbaef9140a` and returned `engine=crewai`. Severity was `MEDIUM`, so the case completed without review. The handoff evidence stayed `verified=false`. That follow-up did not call the MCP gateway, and OPA did not adjudicate closure.
-7. [LIVE — C4 INTEGRATION] Incident `a7c5fefe-cbf8-49eb-8566-2f40f0ada5fc` called the B3 gateway, returned `engine=crewai`, paused on the denial, and closed as `REJECTED` after reviewer `classroom-reviewer` was verified. Signed events for that correlation verified. The specialist input stayed `verified=false`. A later incident, `a54b4241-b815-4c32-8fa0-e36d9d9547ee`, verified signed denial events before specialist analysis and recorded a closure receipt. Neither run changes the builder verdict.
+1. [**LIVE — CHECKER**] Signed CloudWatch collection returned 7 events, empty quarantine, and checker PASS for the deny correlation. Manifest digest `ab05b5c20bea6b572012d065cce81b02616118e291e5085e60f5a093511116d4`.
+2. [**LIVE — B3**] Positive smoke passed after the emitter rollout. Bank logs omitted the deny correlation and included the allow correlation.
+3. [**LIVE — C4**] Distinct tasks started, inspected, rejected, and reinspected the same PostgreSQL thread. The assessed specialist path was deterministic.
+4. [**LIVE — LEDGER**] Before and after digests matched, and reader privileges stayed SELECT.
+5. [**PENDING**] The assessed resume used reviewer `instructor`. A later C4 resume verified classroom subject `classroom-reviewer`. Instructor signoff, cloud origin, and complete log delivery remain pending.
+6. [**LIVE — CREWAI FOLLOW-UP**] A later incident, `e0ce8949-acaf-4cba-a08d-99f6a01511ba`, reused correlation `faa91112-25f5-412b-bd8d-3ffbaef9140a` and returned `engine=crewai`. Severity was `MEDIUM`, so the case completed without review. The handoff evidence stayed `verified=false`. That follow-up did not call the MCP gateway, and OPA did not adjudicate closure.
+7. [**LIVE — C4 INTEGRATION**] Incident `a7c5fefe-cbf8-49eb-8566-2f40f0ada5fc` called the B3 gateway, returned `engine=crewai`, paused on the denial, and closed as `REJECTED` after reviewer `classroom-reviewer` was verified. Signed events for that correlation verified. The specialist input stayed `verified=false`. A later incident, `a54b4241-b815-4c32-8fa0-e36d9d9547ee`, verified signed denial events before specialist analysis and recorded a closure receipt. Neither run changes the builder verdict.
 
 ---
 

@@ -212,13 +212,20 @@ Resources:
       RuntimePlatform: {CpuArchitecture: X86_64, OperatingSystemFamily: LINUX}
       TaskRoleArn: !GetAtt TaskRole.Arn
       ExecutionRoleArn: !GetAtt ProvisionExecutionRole.Arn
+      Volumes:
+        - Name: tmp
       ContainerDefinitions:
         - Name: incident
           Image: !Ref ImageUri
           Essential: true
           ReadonlyRootFilesystem: true
+          MountPoints:
+            - {SourceVolume: tmp, ContainerPath: /tmp, ReadOnly: false}
           Environment:
             - {Name: CHECKPOINT_HOST, Value: !GetAtt WorkflowDB.Endpoint.Address}
+            - {Name: HOME, Value: /tmp}
+            - {Name: TMPDIR, Value: /tmp}
+            - {Name: XDG_CACHE_HOME, Value: /tmp}
           Secrets:
             - {Name: CHECKPOINT_PASSWORD, ValueFrom: !Sub '${AppSecret}:password::'}
             - {Name: CHECKPOINT_MASTER_PASSWORD, ValueFrom: !Sub '${WorkflowDB.MasterUserSecret.SecretArn}:password::'}

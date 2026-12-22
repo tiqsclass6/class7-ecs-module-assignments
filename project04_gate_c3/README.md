@@ -9,8 +9,8 @@
 ### **Local architecture**
 
 ```text
-Incident JSON -> LangGraph validate -> C2 specialists -> policy route
-                            |                      |
+Incident JSON -> LangGraph validate      ->     C2 specialists -> policy route
+                            |                          |
                        SQLite checkpoint       low: COMPLETE
                                                    high: REVIEW
                                                        |
@@ -24,6 +24,7 @@ Incident JSON -> LangGraph validate -> C2 specialists -> policy route
 SQLite is for **single-instructor local testing only**; do not share its file on NFS or assume distributed writer safety. Gate C4 substitutes a separately credentialed PostgreSQL checkpointer/database; the banking ledger remains separate and authoritative.
 
 ### **Requirements**
+
 Python 3.11+, `pip install -r requirements.txt`; the optional actual CrewAI model path requires `pip install -r requirements-live.txt` and model credentials. Network access for pip installation is needed if dependencies are not already available.
 
 ```bash
@@ -47,6 +48,7 @@ python -m workflows.cli inspect --incident-id eb5e6a8c-e025-4515-90be-24130246a9
 For the opposite approval outcome, use a different incident UUID in an independently copied fixture, with updated evidence IDs if necessary. **Never delete a real checkpoint simply to force a rerun.**
 
 ### **Acceptance tests**
+
 1. Valid C2 incident event starts exactly once per incident UUID and is checked against thread binding.
 2. LangGraph checkpoints after the analyst report; a fresh process can read it.
 3. HIGH/CRITICAL incidents pause at `human_review`; invalid decision data is rejected.
@@ -56,6 +58,7 @@ For the opposite approval outcome, use a different incident UUID in an independe
 7. Operator identity is a **classroom string only**, not authenticated; Gate C4 must bind real OIDC identity and policy-authorized human approval before production.
 
 ### **Safety / limitations**
+
 - Local SQLite is persistent but not HA. C4 uses PostgreSQL checkpointer with minimal privileges, SSL and backup/retention.
 - LangGraph interrupt re-executes its node on resume. No side effects are performed before interruption.
 - A checkpoint is not an append-only audit log; add immutable external audit/evidence in C4.
@@ -98,4 +101,26 @@ A LOW evidence fixture auto-completed because the unverified-evidence finding ra
 
 SQLite here is a local single-writer checkpoint. It is not the banking ledger. Gate C4 replaces it with a separate PostgreSQL checkpointer.
 
-Evidence: [`evidence/c3-local-proof.txt`](evidence/c3-local-proof.txt), [`evidence/c3-inspect-awaiting.json`](evidence/c3-inspect-awaiting.json), [`evidence/c3-inspect-rejected.json`](evidence/c3-inspect-rejected.json), and [`evidence/c3-inspect-completed.json`](evidence/c3-inspect-completed.json).
+Evidence: [**`evidence/c3-local-proof.txt`**](evidence/c3-local-proof.txt), [**`evidence/c3-inspect-awaiting.json`**](evidence/c3-inspect-awaiting.json), [**`evidence/c3-inspect-rejected.json`**](evidence/c3-inspect-rejected.json), and [**`evidence/c3-inspect-completed.json`**](evidence/c3-inspect-completed.json).
+
+---
+
+## **Screenshots**
+
+These images come from local runs on the workstation. Account IDs, the console identity, account-bearing ARNs, security group IDs and local paths are removed. See the [**Artifacts section of the Lab 04 README**](../README.md#artifacts) for how the images were made.
+
+### **1. Unit tests: 32 passed**
+
+![Unit tests: 32 passed](images/01-unit-tests.png)
+
+### **2. Start pauses for human review**
+
+![Start pauses for human review](images/02-start-pauses-for-human-review.png)
+
+### **3. Reject closes the case**
+
+![Reject closes the case](images/03-reject-closes-case.png)
+
+### **4. Local proof**
+
+![Local proof](images/04-local-proof.png)

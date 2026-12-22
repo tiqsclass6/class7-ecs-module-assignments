@@ -17,22 +17,22 @@
 ### **System map**
 
 ```text
-JWT audit emitter ─┐
-OPA decision emitter│
-MCP gateway emitter │        Private source-specific keys
-CrewAI report emitter├── signed JSON envelopes -> CloudWatch Logs
-LangGraph emitter   │                                │
-AWS observer emitter┘                                v
-                             IAM-authenticated read-only D2 collector
-                                         │
-                       strict schema + pinned Ed25519 validation
-                                         │
-                 ┌───────────────────────┴──────────────────────┐
-                 v                                              v
-          verified event                                 quarantined digest
-                 │                                        (no raw payload)
-                 v
-         D1 correlation + SHA-256 chain -> D2 manifest + receipts
+JWT audit emitter    ─┐
+OPA decision emitter  │
+MCP gateway emitter   │                  Private source-specific keys
+CrewAI report emitter ├──           signed JSON envelopes -> CloudWatch Logs
+LangGraph emitter     │                                │
+AWS observer emitter  ┘                                v
+                                           IAM-authenticated read-only D2 collector
+                                                       │
+                                     strict schema + pinned Ed25519 validation
+                                                       │
+                               ┌───────────────────────┴──────────────────────┐
+                               v                                              v
+                         verified event                                 quarantined digest
+                               │                                        (no raw payload)
+                               v
+                       D1 correlation + SHA-256 chain -> D2 manifest + receipts
 ```
 
 ### **Quickstart: safe local tests**
@@ -125,4 +125,22 @@ The CLI writes `manifests`, `receipts`, `quarantine`, and `claims`. A receipt re
 
 Live CloudWatch collection was not claimed. The running B3 and C4 log groups do not use the `/aws/ecs/` prefix required by the collector, and those logs are unsigned. No per-service Ed25519 key was enrolled.
 
-Evidence: [`evidence/d2-local-proof.txt`](evidence/d2-local-proof.txt), [`evidence/d2-synthetic-collection.json`](evidence/d2-synthetic-collection.json), [`evidence/d2-demo-jwt.json`](evidence/d2-demo-jwt.json), and [`evidence/d2-demo-tampered.json`](evidence/d2-demo-tampered.json).
+Evidence: [**`evidence/d2-local-proof.txt`**](evidence/d2-local-proof.txt), [**`evidence/d2-synthetic-collection.json`**](evidence/d2-synthetic-collection.json), [**`evidence/d2-demo-jwt.json`**](evidence/d2-demo-jwt.json), and [**`evidence/d2-demo-tampered.json`**](evidence/d2-demo-tampered.json).
+
+---
+
+## **Screenshots**
+
+These images come from local runs on the workstation. Account IDs, the console identity, account-bearing ARNs, security group IDs and local paths are removed. See the [**Artifacts section of the Lab 04 README**](../README.md#artifacts) for how the images were made.
+
+## **1. Unit tests: 46 passed**
+
+![Unit tests: 46 passed](images/01-unit-tests.png)
+
+## **2. Signed collection demo**
+
+![Signed collection demo](images/02-signed-collection-demo.png)
+
+## **3. Tampered event quarantined**
+
+![Tampered event quarantined](images/03-tampered-event-quarantined.png)

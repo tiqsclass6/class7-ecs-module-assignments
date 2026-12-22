@@ -30,6 +30,7 @@ Configure `.env` from `.env.example`, following Gate A2 documentation. Do not co
 All emitted audit JSON events have these typed fields: `schema_version`, `event_id`, `timestamp`, `correlation_id`, `component`, `operation`, `outcome`, `reason_code`, `status_code`, `duration_ms`. A rejected tool input produces `INVALID_INPUT`; an upstream 403 produces `UNAUTHORIZED`; a database outage produces `DEPENDENCY_UNAVAILABLE`. Neither raw response bodies nor bearer tokens are logged.
 
 **Security boundaries:**
+
 - A3 does not replace Gate B OAuth/OIDC or OPA; token verification and user authorization are still outstanding.
 - A3 does not give the MCP gateway PostgreSQL credentials or the ability to POST transfers.
 - Do not mount the private bank read adapter on the legacy classroom HTTP ALB.
@@ -69,6 +70,7 @@ bash scripts/a3_live_proof.sh | tee evidence/a3-live-proof.txt
 ```
 
 Student additions:
+
 - `scripts/audit_runner.py` turns on the `seir.security.audit` logger. The course emits audit events with `logging.info`, and Python's default WARNING level otherwise drops every event.
 - `gateway/server.py` re-raises `BackendError` as MCP `ToolError`, so the client sees the safe reason code and correlation ID. MCP SDK v2 otherwise replaces that message with `Error executing tool ...`.
 - `scripts/a3_live_proof.sh` and `scripts/a3_live_demo.py` run the correlated read, denial, outage and privacy checks, then remove the disposable stack. The retained `seir-m3-lab03_pgdata` volume is never touched.
@@ -85,7 +87,7 @@ Student additions:
 | **5** | Invalid tool inputs fail before HTTP                                     | `account_id=-5` and `limit=500` produced gateway `INVALID_INPUT` events, and the bank adapter logged no request                                                                                   |
 | **6** | Audit logs hold no tokens, account data, SQL or query strings            | Privacy scan of all 23 events: no service token, cursor key, DB password, SQL, URL, query string, account name, balance or traceback                                                              |
 | **7** | SELECT-only role and no write tool                                       | Real `UPDATE`, `INSERT` and `DELETE` as `seir_bank_reader` were permission denied. Gateway defines exactly two read tools                                                                         |
-| **8** | Integration results recorded                                             | This record, [`evidence/a3-live-proof.txt`](evidence/a3-live-proof.txt) (**31 PASS, 0 FAIL**), and the two audit JSONL files                                                                      |
+| **8** | Integration results recorded                                             | This record, [**`evidence/a3-live-proof.txt`**](evidence/a3-live-proof.txt) (**31 PASS, 0 FAIL**), and the two audit JSONL files                                                                  |
 
 Unit tests: **19 passed** (MCP SDK 2.4.0). Ledger checksum was identical before and after the live run. Disposable stack `seir-p04-a3` was removed.
 
@@ -96,3 +98,25 @@ Unit tests: **19 passed** (MCP SDK 2.4.0). Ledger checksum was identical before 
 - **Database outage timing.** With PostgreSQL stopped, the bank adapter took about 8 seconds to return 503, longer than the gateway's 3 second HTTP timeout. The gateway failed closed immediately with `DEPENDENCY_UNAVAILABLE`. The bank later recorded the same correlation ID with status 503. The proof waits for that later bank event before comparing IDs.
 - **Upper-case UUIDs are accepted.** `parse_id` lower-cases the header, so a valid token plus an upper-case UUID is normalized and propagated. Braces, missing hyphens and non-UUID text are replaced.
 - **No `.env.example`.** Same gap as Gate A2. The live proof generates the required settings for each run.
+
+---
+
+## **Screenshots**
+
+These images come from local runs on the workstation. Account IDs, the console identity, account-bearing ARNs, security group IDs and local paths are removed. See the [**Artifacts section of the Lab 04 README**](../README.md#artifacts) for how the images were made.
+
+### **1. Unit tests: 19 passed**
+
+![Unit tests: 19 passed](images/01-unit-tests.png)
+
+### **2. Baseline read-only role**
+
+![Baseline read-only role](images/02-baseline-readonly-role.png)
+
+### **3. Correlation IDs and safe denials**
+
+![Correlation IDs and safe denials](images/03-correlation-and-safe-denials.png)
+
+### **4. Outage handling and audit schema**
+
+![Outage handling and audit schema](images/04-outage-and-audit-schema.png)

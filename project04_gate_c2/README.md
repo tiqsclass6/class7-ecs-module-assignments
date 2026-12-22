@@ -101,8 +101,8 @@ C3: LangGraph incident graph, checkpoint persistence and human review. C4: priva
 
 ## **References**
 
-- CrewAI task outputs and process flow: <https://github.com/crewAIInc/crewAI/blob/main/docs/edge/en/concepts/tasks.mdx>
-- Pydantic strict contracts: <https://docs.pydantic.dev/latest/concepts/strict_mode/>
+- [**CrewAI task outputs and process flow**](https://github.com/crewAIInc/crewAI/blob/main/docs/edge/en/concepts/tasks.mdx)
+- [**Pydantic strict contracts**](https://docs.pydantic.dev/latest/concepts/strict_mode/)
 - C1 architecture baseline: previous `project04_gate_c1/architecture.md`.
 
 ---
@@ -128,4 +128,22 @@ LangGraph owns durable incident state. CrewAI, in this gate the deterministic sp
 
 The `NIST-CSF-PR.AA` reference on the denial finding is an educational cross-reference. It is not a compliance conclusion.
 
-Evidence: [`evidence/c2-local-proof.txt`](evidence/c2-local-proof.txt) and [`evidence/c2-demo.json`](evidence/c2-demo.json).
+Evidence: [**`evidence/c2-local-proof.txt`**](evidence/c2-local-proof.txt) and [**`evidence/c2-demo.json`**](evidence/c2-demo.json).
+
+---
+
+## **Screenshots**
+
+These images come from local runs on the workstation. Account IDs, the console identity, account-bearing ARNs, security group IDs and local paths are removed. See the [**Artifacts section of the Lab 04 README**](../README.md#artifacts) for how the images were made.
+
+### **1. Unit tests: 19 passed**
+
+![Unit tests: 19 passed](images/01-unit-tests.png)
+
+### **2. Deterministic specialist report**
+
+![Deterministic specialist report](images/02-deterministic-specialist-report.png)
+
+### **3. Local proof and guardrails**
+
+![Local proof and guardrails](images/03-local-proof-guardrails.png)

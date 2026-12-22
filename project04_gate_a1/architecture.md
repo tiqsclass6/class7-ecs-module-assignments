@@ -4,9 +4,9 @@
 
 ## **Secure Banking MCP Gateway — Architecture and Trust Boundaries**
 
-**Status:** Architecture/design specification; not a claim of deployment or validation. **Reviewed for Gate A1 by T.I.Q.S. on 2026-12-20**; see [section 15](#15-gate-a1-review-record).  
-**Jira:** [M3-3](https://theowaf.atlassian.net/browse/M3-3) (Gate A epic), [M3-7](https://theowaf.atlassian.net/browse/M3-7) (Gate A1 story)  
-**Reference baseline:** [`module3/seir_module3_lab03_gate04`](https://github.com/BalericaAI/SEIR-Foundations/tree/main/module3/seir_module3_lab03_gate04)  
+**Status:** Architecture/design specification; not a claim of deployment or validation. **Reviewed for Gate A1 by T.I.Q.S. on 2026-12-20**; see [**section 15**](#15-gate-a1-review-record).  
+**Jira:** [**M3-3**](https://theowaf.atlassian.net/browse/M3-3) (Gate A epic), [**M3-7**](https://theowaf.atlassian.net/browse/M3-7) (Gate A1 story)  
+**Reference baseline:** [**`module3/seir_module3_lab03_gate04`**](https://github.com/BalericaAI/SEIR-Foundations/tree/main/module3/seir_module3_lab03_gate04)  
 **Proposed destination:** `module3/project04_secure_mcp/gate_a1/architecture.md`  
 **Date:** 2026-12-20
 
@@ -57,28 +57,7 @@ Never expose unrestricted SQL, account-balance updates, or money-transfer tools 
 
 ## **3. Logical component diagram**
 
-```mermaid
-flowchart TB
-    USER[Authorized MCP client / classroom test harness]
-    EDGE[Private access or HTTPS authenticated edge]
-    MCP[MCP Gateway ECS Service\nStreamable HTTP + FastMCP]
-    VALID[Pydantic input/output contracts]
-    AUTH[Identity and policy enforcement\nGate A bootstrap -> Gate B OIDC + OPA]
-    API[Banking FastAPI ECS Service\nProtected read-only adapter]
-    RDS[(Private RDS PostgreSQL\nAuthoritative financial ledger)]
-    COBOL[GnuCOBOL calculation binary]
-    LOG[CloudWatch structured audit logs]
-    SM[Secrets Manager / ECS task roles]
-    USER --> EDGE --> MCP
-    MCP --> VALID --> AUTH
-    AUTH -->|allowed private read| API
-    API --> RDS
-    API --> COBOL
-    MCP --> LOG
-    API --> LOG
-    SM -.scoped credentials.-> MCP
-    SM -.DB credentials ONLY.-> API
-```
+![A1 logical component diagram. The MCP client passes the private edge, the gateway, Pydantic contracts and identity and policy enforcement before the private banking API reads the RDS ledger. Audit logs and scoped secrets support each service.](diagrams/a1-component-diagram.svg)
 
 **Diagram meaning:** the policy adapter is a design seam. An A1 diagram is not evidence OPA or OAuth is operating. Gate A2's first test harness may use a private authenticated test client; no anonymous/public MCP endpoint is permitted.
 
@@ -130,9 +109,9 @@ AWS Region / sandbox AWS account
 
 ### **Phase 2: expansion after base controls**
 
-3. `inspect_ledger_integrity` — validates debit-credit conservation and exactly two entries for each posted transfer; read-only business API.
-4. `get_security_findings` — reads a separate evidence/finding store or verified monitoring results, not guessed from static mock data.
-5. `generate_compliance_evidence` — produces an evidence report from collected facts; no certification claims.
+1. `inspect_ledger_integrity` — validates debit-credit conservation and exactly two entries for each posted transfer; read-only business API.
+2. `get_security_findings` — reads a separate evidence/finding store or verified monitoring results, not guessed from static mock data.
+3. `generate_compliance_evidence` — produces an evidence report from collected facts; no certification claims.
 
 ### **Contract design requirements**
 
@@ -170,32 +149,7 @@ class AccountSummaryOutput(BaseModel):
 
 ## **6. Request sequence and enforcement**
 
-```mermaid
-sequenceDiagram
-    participant C as Authenticated MCP Client
-    participant G as MCP Gateway
-    participant P as Auth/Policy Adapter
-    participant B as Private Banking Read API
-    participant D as RDS
-    participant L as Audit Log
-    C->>G: tools/call + structured arguments
-    G->>G: Validate Pydantic, bounds, tool allowlist
-    G->>P: evaluate(actor,tool,resource,context)
-    alt DENY / ERROR
-        P-->>G: DENY
-        G-->>C: Sanitized unauthorized/denied result
-        G->>L: Audit denial + trace ID
-    else ALLOW
-        P-->>G: ALLOW + decision ID
-        G->>B: authenticated private GET + trace ID
-        B->>B: Independently verify service + user entitlement
-        B->>D: Parameterized SELECT
-        D-->>B: Row(s)
-        B-->>G: Validated JSON response
-        G-->>C: MCP structured tool output
-        G->>L: Audit result + trace ID
-    end
-```
+![A1 request sequence. The gateway validates and policy-checks every call. A deny or error returns a sanitized result and an audit record. An allow reads the ledger through the private banking API.](diagrams/a1-request-sequence.svg)
 
 **Important:** MCP's request authorization is not sufficient if the banking backend trusts the caller's asserted account ID. The backend must independently validate the authenticated principal's permitted account scope. Do not trust an arbitrary `X-User-ID` or `X-Role` header provided by a client.
 
@@ -275,7 +229,7 @@ Every denied call must produce evidence that (a) denial occurred and (b) no priv
 - [x] Both gateway and bank have distinct task roles, security groups, and endpoint plan. — Section 9; A4's template defines separate `McpTaskRole`/`BankTaskRole`, `McpSG`/`BankSG`/`SmokeSG`, and `mcp.seir.internal`/`bank-read.seir.internal`.
 - [x] Diagram identifies where identity, authorization, data validation and bank entitlement checks occur. — Sections 3 and 6.
 - [x] Two initial tool contracts and bounded data retrieval specified; new transaction-history bank endpoint explicitly tracked. — Section 5 (`get_account_summary`, `get_transaction_history`, 1–100 limit, keyset cursor); the history endpoint is new in A2.
-- [x] Unauthenticated/unauthorized MCP use and direct RDS reachability are disallowed by design. — Section 4; the live RDS security group allows TCP 5432 only from the banking task SG ([evidence](evidence/a1-baseline-verification.txt)).
+- [x] Unauthenticated/unauthorized MCP use and direct RDS reachability are disallowed by design. — Section 4; the live RDS security group allows TCP 5432 only from the banking task SG ([**evidence**](evidence/a1-baseline-verification.txt)).
 - [x] Explicit upgrade path from bootstrap access controls to OIDC/OPA. — Section 7 (Gate A shared service token → Gate B JWT + OPA).
 - [x] Negative tests documented for malformed input, unauthorized accounts, forged identity, prompt injection and backend outage. — Section 8, rows: tool-argument injection, IDOR, privilege escalation, prompt injection, downstream outage.
 - [x] Evidence plan captures IDs and policy decisions without secrets. — Section 10.
@@ -298,11 +252,11 @@ Every denied call must produce evidence that (a) denial occurred and (b) no priv
 
 ## **14. Links and source of truth**
 
-- Existing `app/main.py`: https://github.com/BalericaAI/SEIR-Foundations/blob/main/module3/seir_module3_lab03_gate04/app/main.py
-- Existing `app/ledger.py`: https://github.com/BalericaAI/SEIR-Foundations/blob/main/module3/seir_module3_lab03_gate04/app/ledger.py
-- Existing `infra/gate02.yaml`: https://github.com/BalericaAI/SEIR-Foundations/blob/main/module3/seir_module3_lab03_gate04/infra/gate02.yaml
-- Parent planning epic: https://theowaf.atlassian.net/browse/M3-3
-- Gate A1 implementation story: https://theowaf.atlassian.net/browse/M3-7
+- [**Existing `app/main.py`**](https://github.com/BalericaAI/SEIR-Foundations/blob/main/module3/seir_module3_lab03_gate04/app/main.py)
+- [**Existing `app/ledger.py`**](https://github.com/BalericaAI/SEIR-Foundations/blob/main/module3/seir_module3_lab03_gate04/app/ledger.py)
+- [**Existing `infra/gate02.yaml`**](https://github.com/BalericaAI/SEIR-Foundations/blob/main/module3/seir_module3_lab03_gate04/infra/gate02.yaml)
+- [**Parent planning epic**](https://theowaf.atlassian.net/browse/M3-3)
+- [**Gate A1 implementation story**](https://theowaf.atlassian.net/browse/M3-7)
 
 **Implementation note:** This document is ready to commit after review, but no GitHub commit, AWS deployment, or production security validation is implied.
 
@@ -314,7 +268,7 @@ Every denied call must produce evidence that (a) denial occurred and (b) no priv
 
 ### **Baseline verified (section 2)**
 
-Checked against the Lab 03 code (`seir_lab03_gate04/app`) and the live `seir-m3-lab03-gate02` stack in us-east-1. Full output: [`evidence/a1-baseline-verification.txt`](evidence/a1-baseline-verification.txt).
+Checked against the Lab 03 code (`seir_lab03_gate04/app`) and the live `seir-m3-lab03-gate02` stack in us-east-1. Full output: [**`evidence/a1-baseline-verification.txt`**](evidence/a1-baseline-verification.txt).
 
 | **Claim**                                                                                                                     | Result                                                                               |
 | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
@@ -344,3 +298,21 @@ Checked against the Lab 03 code (`seir_lab03_gate04/app`) and the live `seir-m3-
 - **A2/A3:** the transaction-history endpoint and its index; a SELECT-only database role (`grant_readonly.sql`).
 - **A4:** proof of the routing above, a negative test that the gateway cannot reach RDS on 5432, and the cost of two more always-on tasks.
 - **Gate B:** replacing the Gate A shared token with JWT + OPA; TLS on the private path.
+
+---
+
+## **16. Screenshots**
+
+The first image is the design checklist. The other two come from a second, disposable deployment on 2026-12-21. Account IDs, the console identity, account-bearing ARNs, security group IDs and local paths are removed. See the [**Artifacts section of the Lab 04 README**](../README.md#artifacts) for how the images were made.
+
+### **1. A1 definition of done, checklist view from this document (design gate, not runtime output)**
+
+![A1 definition of done, checklist view from this document (design gate, not runtime output)](images/01-definition-of-done.png)
+
+### **2. Lab 03 database in the RDS console: Publicly accessible is No, in two private subnets (AWS console)**
+
+![Lab 03 database in the RDS console: Publicly accessible is No, in two private subnets (AWS console)](images/02-live-rds-private.png)
+
+### **3. EC2 load balancers: one internet-facing Application Load Balancer, the only public entry (AWS console)**
+
+![EC2 load balancers: one internet-facing Application Load Balancer, the only public entry (AWS console)](images/03-live-alb-only-public-entry.png)
