@@ -34,6 +34,8 @@ Correlated, hash-chained security evidence + capstone report   Track D
 
 **Course source.** [**SEIR-Foundations `module3/project04`**](https://github.com/BalericaAI/SEIR-Foundations/tree/main/module3/project04). Gate A1 was checked against commit `c2628d9`. Later gates were checked against commit `0d8ada2`. Region `us-east-1`. Synthetic accounts only.
 
+**Project guide.** [**RECRUITER.md**](RECRUITER.md) explains this project in plain language for executives, hiring managers, and recruiters.
+
 **Status.** All 16 student gates have completion or review records. The live trace checker passed. A later C4 run verified signed denial events before specialist analysis, recorded the closure boundary, and closed as `REJECTED` after the classroom reviewer subject was verified. The D4 builder verdict is `EXTERNAL_REVIEW_REQUIRED`. That is not `LIVE_VERIFIED`, and it is not a compliance certification. Instructor signoff is still pending.
 
 | **Gate** | Topic                                                 | Runs on        | Status                   | Record                                                                                         |
@@ -74,7 +76,7 @@ Each Module 3 lab is a separate branch of this repository. This branch is the de
 
 ### **Architecture and Workflows**
 
-The network diagram shows where each component runs and which hop each security group allows. The workflow chart follows one read request from token to ledger, then follows the evidence to the assessment. Both are animated: a bright pulse follows the numbered steps in order, and the allow and deny branches are drawn separately.
+The network diagram shows where each component runs and which hop each security group allows. The workflow chart follows one read request from token to ledger, then follows the evidence to the assessment. Both are animated: a bright pulse follows the numbered steps in order, and the allow and deny branches are drawn separately. A GIF copy of the network diagram, [**network-diagram.gif**](diagrams/network-diagram.gif), is available for slides and posts.
 
 ![Project 04 network diagram. The operator reaches the Lab 03 load balancer and starts one-off ECS tasks with IAM. Client tasks call the private MCP gateway with a JWT, the gateway calls the bank adapter, and the adapter reads the private ledger RDS. C4 tasks use a separate workflow RDS. Egress to the issuer Lambda, ECR, Secrets Manager and CloudWatch goes through the NAT gateway.](diagrams/network-diagram.svg)
 
@@ -119,8 +121,9 @@ seir_lab04_full/
 ├── project04_gate_d2/          # signed source collection
 ├── project04_gate_d3/          # adversarial scenario and live trace checker
 ├── project04_gate_d4/          # capstone assessment and live acceptance
-├── diagrams/                   # animated network diagram and workflow chart
+├── diagrams/                   # animated SVG diagrams and a GIF copy of the network diagram
 ├── tools/diagrams/             # generator for every animated SVG diagram
+├── RECRUITER.md                # plain-language project guide
 ├── .gitattributes
 ├── .gitignore
 └── README.md
