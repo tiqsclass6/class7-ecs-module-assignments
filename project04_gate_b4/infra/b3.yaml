@@ -1,5 +1,8 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Description: SEIR Module3 Project04 B3 - private zero trust banking MCP ECS deployment
+Metadata:
+  AWSToolsMetrics:
+    AWSAgentToolkit: aws-cloudformation@3
 Parameters:
   VpcId: {Type: 'AWS::EC2::VPC::Id'}
   PrivateSubnetA: {Type: 'AWS::EC2::Subnet::Id'}
@@ -84,6 +87,16 @@ Resources:
   BankLogs:
     Type: AWS::Logs::LogGroup
     Properties: {RetentionInDays: 30}
+  # Collector and emitters require these exact names; CreateLogStream cannot create the group.
+  D2JwtLogs:
+    Type: AWS::Logs::LogGroup
+    Properties: {LogGroupName: '/aws/ecs/seir-m3-project04-live/jwt', RetentionInDays: 30}
+  D2OpaLogs:
+    Type: AWS::Logs::LogGroup
+    Properties: {LogGroupName: '/aws/ecs/seir-m3-project04-live/opa', RetentionInDays: 30}
+  D2McpLogs:
+    Type: AWS::Logs::LogGroup
+    Properties: {LogGroupName: '/aws/ecs/seir-m3-project04-live/mcp', RetentionInDays: 30}
   GatewayExecutionRole:
     Type: AWS::IAM::Role
     Properties:
@@ -122,9 +135,9 @@ Resources:
               - Effect: Allow
                 Action: ['logs:CreateLogStream', 'logs:PutLogEvents']
                 Resource:
-                  - !Sub 'arn:aws:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/ecs/seir-m3-project04-live/jwt:*'
-                  - !Sub 'arn:aws:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/ecs/seir-m3-project04-live/opa:*'
-                  - !Sub 'arn:aws:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/ecs/seir-m3-project04-live/mcp:*'
+                  - !GetAtt D2JwtLogs.Arn
+                  - !GetAtt D2OpaLogs.Arn
+                  - !GetAtt D2McpLogs.Arn
   BankTaskRole:
     Type: AWS::IAM::Role
     Properties:
@@ -162,9 +175,9 @@ Resources:
             - {Name: D2_JWT_KEY_ID, Value: 'jwt.lab-2026-12'}
             - {Name: D2_OPA_KEY_ID, Value: 'opa.lab-2026-12'}
             - {Name: D2_MCP_KEY_ID, Value: 'mcp.lab-2026-12'}
-            - {Name: D2_JWT_LOG_GROUP, Value: '/aws/ecs/seir-m3-project04-live/jwt'}
-            - {Name: D2_OPA_LOG_GROUP, Value: '/aws/ecs/seir-m3-project04-live/opa'}
-            - {Name: D2_MCP_LOG_GROUP, Value: '/aws/ecs/seir-m3-project04-live/mcp'}
+            - {Name: D2_JWT_LOG_GROUP, Value: !Ref D2JwtLogs}
+            - {Name: D2_OPA_LOG_GROUP, Value: !Ref D2OpaLogs}
+            - {Name: D2_MCP_LOG_GROUP, Value: !Ref D2McpLogs}
           Secrets:
             - {Name: GATEWAY_CLIENT_SECRET, ValueFrom: !Ref GatewayClientSecretArn}
             - {Name: BANK_READ_CA_PEM, ValueFrom: !Sub '${TlsSecretArn}:ca_cert::'}

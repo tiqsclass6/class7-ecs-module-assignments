@@ -9,7 +9,7 @@
 ### **Core invariant**
 
 - LangGraph is the sole lifecycle controller (checkpoint, human interrupt, resume).
-- CrewAI runs as a bounded specialist-report producer when explicitly selected; default `deterministic` makes the exercise repeatable. `crewai` requires building with `--build-arg ENABLE_CREWAI=true`, a properly scoped model identity, and provider validation.
+- CrewAI runs as a bounded specialist-report producer when explicitly selected; default `deterministic` makes the exercise repeatable. `scripts/build_push.sh` installs CrewAI unless `ENABLE_CREWAI=false`. Live `crewai` mode still needs a properly scoped model identity and provider validation.
 - Pydantic validates events, reports, and review decisions.
 - No MCP tool or agent may update the bank ledger. The incident Fargate task has **no bank RDS security-group access, banking database credentials, or banking API tools**.
 - The workflow checkpointer has its **own private RDS PostgreSQL database instance** with a dedicated `workflow_app` role. The database master credential exists only in a one-off provisioning task.
@@ -65,6 +65,7 @@ export AWS_REGION=us-east-1
 export CONFIRM_ACCOUNT_ID='YOUR_12_DIGIT_ACCOUNT_ID'
 export ACK_C4_IMAGE=yes
 bash scripts/build_push.sh
+# Live CrewAI is installed by default. Use ENABLE_CREWAI=false for a deterministic-only image.
 # Copy returned digest-pinned IMAGE_URI value:
 export IMAGE_URI='ACCOUNT.dkr.ecr.REGION.amazonaws.com/seir-m3-project04-c4@sha256:...'
 ```

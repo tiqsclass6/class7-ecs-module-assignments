@@ -71,7 +71,7 @@ bash scripts/a3_live_proof.sh | tee evidence/a3-live-proof.txt
 
 Student additions:
 
-- `scripts/audit_runner.py` turns on the `seir.security.audit` logger. The course emits audit events with `logging.info`, and Python's default WARNING level otherwise drops every event.
+- `contracts/audit.py` configures the `seir.security.audit` logger at INFO, so a default process records events. `scripts/audit_runner.py` still starts the gateway or bank adapter and quiets noisy third-party loggers.
 - `gateway/server.py` re-raises `BackendError` as MCP `ToolError`, so the client sees the safe reason code and correlation ID. MCP SDK v2 otherwise replaces that message with `Error executing tool ...`.
 - `scripts/a3_live_proof.sh` and `scripts/a3_live_demo.py` run the correlated read, denial, outage and privacy checks, then remove the disposable stack. The retained `seir-m3-lab03_pgdata` volume is never touched.
 - `tests/test_a3_safe_tool_errors.py` covers the safe tool-error conversion.
@@ -93,7 +93,7 @@ Unit tests: **19 passed** (MCP SDK 2.4.0). Ledger checksum was identical before 
 
 ### **Deviations**
 
-- **Audit logging is off in the course package.** Events are emitted, but nothing configures the logger, so a default run records nothing. The live proof starts both components through `scripts/audit_runner.py`.
+- **Audit logging was off in the course package.** Events were emitted, but nothing configured the logger, so a default run recorded nothing. `contracts/audit.py` now enables that logger. The live proof still starts both components through `scripts/audit_runner.py`.
 - **Safe errors were hidden from the MCP client.** Without the `ToolError` conversion, the client only saw `Error executing tool ...` and could not quote the correlation ID.
 - **Database outage timing.** With PostgreSQL stopped, the bank adapter took about 8 seconds to return 503, longer than the gateway's 3 second HTTP timeout. The gateway failed closed immediately with `DEPENDENCY_UNAVAILABLE`. The bank later recorded the same correlation ID with status 503. The proof waits for that later bank event before comparing IDs.
 - **Upper-case UUIDs are accepted.** `parse_id` lower-cases the header, so a valid token plus an upper-case UUID is normalized and propagated. Braces, missing hyphens and non-UUID text are replaced.

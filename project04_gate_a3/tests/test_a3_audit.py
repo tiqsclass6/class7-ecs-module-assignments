@@ -7,6 +7,18 @@ from fastapi.testclient import TestClient
 from contracts.audit import AuditEvent, parse_id
 from gateway.backend import BankingClient, BackendError
 
+def test_audit_logger_emits_info_without_runner():
+    from uuid import uuid4
+    from contracts.audit import AuditEvent, configure, emit, log
+    configure()
+    assert log.level == logging.INFO
+    assert log.handlers
+    event = AuditEvent(correlation_id=uuid4(), component="mcp_gateway",
+                       operation="get_account_summary", outcome="allow",
+                       reason_code="OK", status_code=200, duration_ms=1)
+    emit(event)
+    assert log.isEnabledFor(logging.INFO)
+
 def test_audit_schema_forbids_secret_fields():
     from pydantic import ValidationError
     with pytest.raises(ValidationError):

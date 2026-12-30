@@ -214,6 +214,18 @@ def test_reviewer_requires_external_token(monkeypatch):
     assert "--overrides" in runner
 
 
+def test_d2_signed_log_groups_are_created():
+    template = Path("infra/c4.yaml").read_text()
+    assert "LogGroupName: '/aws/ecs/seir-m3-project04-live/crewai'" in template
+    assert "LogGroupName: '/aws/ecs/seir-m3-project04-live/langgraph'" in template
+    assert "LogGroupName: '/aws/ecs/seir-m3-project04-live/aws'" in template
+    assert "!GetAtt D2CrewaiLogs.Arn" in template
+    assert "!GetAtt D2LanggraphLogs.Arn" in template
+    build = Path("scripts/build_push.sh").read_text()
+    assert 'ENABLE_CREWAI:-true' in build
+    assert '--build-arg "ENABLE_CREWAI=$crewai_flag"' in build
+
+
 def test_live_evidence_source_sets_verified_only_after_signature_check():
     source = Path("workflows/live_mcp.py").read_text()
     assert "verify_live_denial" in source

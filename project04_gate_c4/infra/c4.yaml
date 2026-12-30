@@ -1,5 +1,8 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Description: SEIR Project04 C4 - isolated workflow RDS + private one-off ECS LangGraph tasks
+Metadata:
+  AWSToolsMetrics:
+    AWSAgentToolkit: aws-cloudformation@3
 Parameters:
   VpcId: {Type: 'AWS::EC2::VPC::Id'}
   PrivateSubnetA: {Type: 'AWS::EC2::Subnet::Id'}
@@ -82,6 +85,16 @@ Resources:
     Type: AWS::Logs::LogGroup
     Properties:
       RetentionInDays: 30
+  # Collector and emitters require these exact names; CreateLogStream cannot create the group.
+  D2CrewaiLogs:
+    Type: AWS::Logs::LogGroup
+    Properties: {LogGroupName: '/aws/ecs/seir-m3-project04-live/crewai', RetentionInDays: 30}
+  D2LanggraphLogs:
+    Type: AWS::Logs::LogGroup
+    Properties: {LogGroupName: '/aws/ecs/seir-m3-project04-live/langgraph', RetentionInDays: 30}
+  D2AwsLogs:
+    Type: AWS::Logs::LogGroup
+    Properties: {LogGroupName: '/aws/ecs/seir-m3-project04-live/aws', RetentionInDays: 30}
   ExecutionRole:
     Type: AWS::IAM::Role
     Properties:
@@ -131,8 +144,8 @@ Resources:
               - Effect: Allow
                 Action: ['logs:CreateLogStream', 'logs:PutLogEvents']
                 Resource:
-                  - !Sub 'arn:aws:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/ecs/seir-m3-project04-live/crewai:*'
-                  - !Sub 'arn:aws:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/ecs/seir-m3-project04-live/langgraph:*'
+                  - !GetAtt D2CrewaiLogs.Arn
+                  - !GetAtt D2LanggraphLogs.Arn
               - Effect: Allow
                 Action: ['logs:FilterLogEvents']
                 Resource:
@@ -168,8 +181,8 @@ Resources:
             - {Name: D2_EMIT, Value: 'yes'}
             - {Name: D2_CREWAI_KEY_ID, Value: 'crewai.lab-2026-12'}
             - {Name: D2_LANGGRAPH_KEY_ID, Value: 'langgraph.lab-2026-12'}
-            - {Name: D2_CREWAI_LOG_GROUP, Value: '/aws/ecs/seir-m3-project04-live/crewai'}
-            - {Name: D2_LANGGRAPH_LOG_GROUP, Value: '/aws/ecs/seir-m3-project04-live/langgraph'}
+            - {Name: D2_CREWAI_LOG_GROUP, Value: !Ref D2CrewaiLogs}
+            - {Name: D2_LANGGRAPH_LOG_GROUP, Value: !Ref D2LanggraphLogs}
             - {Name: D2_JWT_LOG_GROUP, Value: '/aws/ecs/seir-m3-project04-live/jwt'}
             - {Name: D2_OPA_LOG_GROUP, Value: '/aws/ecs/seir-m3-project04-live/opa'}
             - {Name: D2_MCP_LOG_GROUP, Value: '/aws/ecs/seir-m3-project04-live/mcp'}

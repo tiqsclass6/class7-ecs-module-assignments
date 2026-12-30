@@ -62,3 +62,20 @@ def test_cloud_map_a_records_omit_container_port():
     for name in ('BankService','GatewayService'):
         registries=r[name]['Properties']['ServiceRegistries']
         assert registries and all(set(item)=={'RegistryArn'} for item in registries)
+
+def test_d2_signed_log_groups_are_created():
+    r=stack()
+    expected={
+        'D2JwtLogs':'/aws/ecs/seir-m3-project04-live/jwt',
+        'D2OpaLogs':'/aws/ecs/seir-m3-project04-live/opa',
+        'D2McpLogs':'/aws/ecs/seir-m3-project04-live/mcp',
+    }
+    for name, group in expected.items():
+        assert r[name]['Type']=='AWS::Logs::LogGroup'
+        assert r[name]['Properties']['LogGroupName']==group
+    env={x['Name']:x['Value'] for x in r['GatewayTask']['Properties']['ContainerDefinitions'][0]['Environment']}
+    assert env['D2_JWT_LOG_GROUP']=='D2JwtLogs'
+    assert env['D2_OPA_LOG_GROUP']=='D2OpaLogs'
+    assert env['D2_MCP_LOG_GROUP']=='D2McpLogs'
+    resources=r['GatewayTaskRole']['Properties']['Policies'][0]['PolicyDocument']['Statement'][0]['Resource']
+    assert resources==['D2JwtLogs.Arn','D2OpaLogs.Arn','D2McpLogs.Arn']

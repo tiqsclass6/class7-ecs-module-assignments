@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 import pytest
 from capstone.assessment import assessment, import_artifacts
 ROOT=Path(__file__).resolve().parents[1]
-R=ROOT/'evidence_output/d3-offline-report.json'
+R=ROOT/'evidence/d3-offline-report.json'
 M=ROOT/'frameworks/control_matrix.json'
 
 def test_synthetic_report_not_live_certified():

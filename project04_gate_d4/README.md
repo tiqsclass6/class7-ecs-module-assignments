@@ -18,6 +18,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 python -m pytest -q
+# Tests read the tracked fixture evidence/d3-offline-report.json.
 python -m capstone --report evidence_output/d3-offline-report.json \
   --matrix frameworks/control_matrix.json --output evidence_output/d4-my-assessment.json
 ```

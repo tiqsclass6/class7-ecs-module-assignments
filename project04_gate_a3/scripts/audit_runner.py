@@ -1,8 +1,7 @@
-"""Runner that turns on Gate A3 audit logging (student addition, T.I.Q.S.).
+"""Runner that starts Gate A3 components with audit logging (student addition, T.I.Q.S.).
 
-The course code emits audit events with logging.getLogger("seir.security.audit").info(...),
-but configures no logging, so Python's default WARNING level silently drops every event.
-This runner configures that one logger and starts either component:
+`contracts.audit.configure()` enables the `seir.security.audit` logger. This runner
+also quiets noisy third-party loggers and starts either component:
 
     python scripts/audit_runner.py bank      # private bank read adapter on 127.0.0.1:8765
     python scripts/audit_runner.py gateway   # MCP gateway over stdio
@@ -20,16 +19,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
 def configure_audit() -> None:
-    log = logging.getLogger("seir.security.audit")
-    log.setLevel(logging.INFO)
-    log.propagate = False
-    fmt = logging.Formatter("%(message)s")  # the message is already a validated JSON event
-    handlers: list[logging.Handler] = [logging.StreamHandler(sys.stderr)]
-    if os.getenv("AUDIT_LOG_FILE"):
-        handlers.append(logging.FileHandler(os.environ["AUDIT_LOG_FILE"], encoding="utf-8"))
-    for h in handlers:
-        h.setFormatter(fmt)
-        log.addHandler(h)
+    from contracts.audit import configure
+    configure()
     # Keep third-party request logging (which can include URLs and query strings) out of stderr.
     for noisy in ("httpx", "httpcore", "uvicorn.access"):
         logging.getLogger(noisy).setLevel(logging.WARNING)

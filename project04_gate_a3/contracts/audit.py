@@ -4,6 +4,8 @@ from typing import Literal
 from uuid import UUID, uuid4
 import json
 import logging
+import os
+import sys
 from pydantic import BaseModel, ConfigDict, Field, AwareDatetime
 
 class AuditEvent(BaseModel):
@@ -20,9 +22,29 @@ class AuditEvent(BaseModel):
     duration_ms: int = Field(ge=0)
 
 log = logging.getLogger("seir.security.audit")
+_configured = False
+
+def configure() -> None:
+    """Enable INFO audit events. Python's default WARNING level would drop them."""
+    global _configured
+    if _configured:
+        return
+    log.setLevel(logging.INFO)
+    log.propagate = False
+    if not log.handlers:
+        handler = logging.StreamHandler(sys.stderr)
+        handler.setFormatter(logging.Formatter("%(message)s"))
+        log.addHandler(handler)
+    audit_file = os.getenv("AUDIT_LOG_FILE")
+    if audit_file and not any(isinstance(h, logging.FileHandler) for h in log.handlers):
+        file_handler = logging.FileHandler(audit_file, encoding="utf-8")
+        file_handler.setFormatter(logging.Formatter("%(message)s"))
+        log.addHandler(file_handler)
+    _configured = True
 
 def emit(event: AuditEvent):
     # Explicitly declared schema and no free-text exception/body fields.
+    configure()
     log.info(event.model_dump_json())
 
 def new_id() -> UUID:

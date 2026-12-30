@@ -102,6 +102,7 @@ bash scripts/create_lab_tls_secret.sh
 # 2) Deploy the B3 add-on ECS services, 3 ECR images and private DNS.
 export ACK_B3_PRIVATE_ONLY=yes
 export ACK_SYNTHETIC_ONLY=yes
+# Fresh issuer deploy prints GATEWAY_CLIENT_SECRET_ARN after creating the gateway client secret.
 export GATEWAY_CLIENT_SECRET_ARN='arn:aws:secretsmanager:REGION:ACCOUNT:secret:...'
 export D2_JWT_SECRET_ARN='arn:aws:secretsmanager:REGION:ACCOUNT:secret:...'
 export D2_OPA_SECRET_ARN='arn:aws:secretsmanager:REGION:ACCOUNT:secret:...'

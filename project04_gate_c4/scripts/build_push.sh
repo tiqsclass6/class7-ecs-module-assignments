@@ -11,7 +11,9 @@ if ! aws ecr describe-repositories --region "$AWS_REGION" --repository-names "$r
 fi
 reg="$actual.dkr.ecr.$AWS_REGION.amazonaws.com"
 aws ecr get-login-password --region "$AWS_REGION" | docker login --username AWS --password-stdin "$reg" >/dev/null
-docker build --platform linux/amd64 -t "$reg/$repo:c4" .
+crewai_flag=${ENABLE_CREWAI:-true}
+[[ "$crewai_flag" == true || "$crewai_flag" == false ]] || { echo 'ENABLE_CREWAI must be true or false' >&2; exit 2; }
+docker build --platform linux/amd64 --build-arg "ENABLE_CREWAI=$crewai_flag" -t "$reg/$repo:c4" .
 docker push "$reg/$repo:c4"
 sha=$(aws ecr describe-images --region "$AWS_REGION" --repository-name "$repo" --image-ids imageTag=c4 --query 'imageDetails[0].imageDigest' --output text)
 echo "IMAGE_URI=$reg/$repo@$sha"
