@@ -18,12 +18,12 @@ project04_gate_b3/
   contracts/                   Pydantic contracts and audit events
   policies/                    Rego policy and unit tests
   infra/
-    b3.yaml                    CloudFormation add-on (23 AWS resources)
+    b3.yaml                    CloudFormation add-on (26 AWS resources)
     a4.yaml                    Reference-only prior A4 stack template
   deployment/                  Reference-only A4 launch guards for regression tests
   scripts/
     create_lab_tls_secret.sh   Generate 7-day classroom CA and certs
-    deploy_classroom_issuer.sh Create the classroom issuer, JWKS, and token endpoint
+    deploy_classroom_issuer.sh Create the classroom issuer, JWKS, token endpoint, and gateway/reviewer client secrets
     deploy.sh                  Guarded ECR build and CloudFormation deploy
     run_negative_smoke.sh      Private ECS TLS/401 test task
     retire_legacy_a4.sh        Guarded A4 legacy MCP retirement

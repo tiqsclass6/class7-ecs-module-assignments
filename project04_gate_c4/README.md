@@ -91,7 +91,7 @@ export ACK_C4_COSTS=yes
 bash scripts/deploy.sh
 ```
 
-The CloudFormation template creates a **new private RDS** with managed master password, dedicated app secret, separate provision/runtime roles, a private egress-restricted ECS task SG, and log group. No ALB or public ingress. CloudFormation `DeletionPolicy: Snapshot` protects checkpoint DB contents on stack deletion (not a substitute for backups).
+The CloudFormation template creates a **new private RDS** with managed master password, dedicated app secret, separate provision/runtime roles, a private egress-restricted ECS task SG, the incident log group, and the D2 signed-log groups for crewai, langgraph, and aws. No ALB or public ingress. CloudFormation `DeletionPolicy: Snapshot` protects checkpoint DB contents on stack deletion (not a substitute for backups). Stack create fails if those D2 log-group names already exist.
 
 ### **4. Bootstrap the role, then install checkpoint schema**
 

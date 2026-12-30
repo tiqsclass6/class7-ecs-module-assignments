@@ -25,7 +25,6 @@ DB_HOST=$(resource "$BASE_STACK" Database)
 DB_HOST=$(aws rds describe-db-instances --region "$AWS_REGION" --db-instance-identifier "$DB_HOST" --query 'DBInstances[0].Endpoint.Address' --output text)
 DB_SG=$(resource "$BASE_STACK" DatabaseSecurityGroup)
 READER=$(resource "$A4_STACK" ReaderSecret)
-TOKEN=$(resource "$A4_STACK" SharedToken)
 CURSOR=$(resource "$A4_STACK" CursorSecret)
 TLS_ARN=$(aws secretsmanager describe-secret --region "$AWS_REGION" --secret-id "$B3_TLS_SECRET_NAME" --query ARN --output text)
 [[ -n "$TLS_ARN" && "$TLS_ARN" != None ]] || { echo 'Create TLS secret first using scripts/create_lab_tls_secret.sh' >&2; exit 2; }
@@ -49,7 +48,7 @@ aws cloudformation deploy --region "$AWS_REGION" --stack-name "$B3_STACK" --temp
   --capabilities CAPABILITY_IAM --parameter-overrides \
   "VpcId=$VPC_ID" "PrivateSubnetA=$SUB_A" "PrivateSubnetB=$SUB_B" "ClusterArn=$CLUSTER" \
   "DatabaseEndpoint=$DB_HOST" "DatabaseSecurityGroupId=$DB_SG" \
-  "ReaderSecretArn=$READER" "SharedTokenArn=$TOKEN" "CursorSecretArn=$CURSOR" "TlsSecretArn=$TLS_ARN" \
+  "ReaderSecretArn=$READER" "CursorSecretArn=$CURSOR" "TlsSecretArn=$TLS_ARN" \
   "GatewayImage=$(image gateway)" "BankImage=$(image bank)" "OpaImage=$(image opa)" \
   "McpIssuer=$MCP_ISSUER" "McpAudience=$MCP_AUDIENCE" "McpJwksUrl=$MCP_JWKS_URL" \
   "BankAudience=https://bank.seir-b3.internal/bank-read" \

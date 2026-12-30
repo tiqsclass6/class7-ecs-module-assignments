@@ -1,8 +1,22 @@
 AWSTemplateFormatVersion: '2010-09-09'
-Description: SEIR Module3 Project04 B3 - private zero trust banking MCP ECS deployment
+Description: >-
+  Private B3 MCP gateway on ECS — JWT proxy and OPA sit in front of a
+  SELECT-only bank adapter, and MCP is not exposed to the internet
 Metadata:
   AWSToolsMetrics:
     AWSAgentToolkit: aws-cloudformation@3
+  com.aws.cloudformation.Context:
+    arch: >-
+      private client -> TLS JWT proxy :8000 -> loopback MCP + OPA -> TLS
+      bank adapter :8765 -> Lab03 RDS SELECT-only; A4 MCP retired after cutover
+    must:
+      - GatewaySG ingress only :8000 from ClientSG; no MCP :8001 or OPA :8181 ingress
+      - gateway has no DB creds and no RDS path
+      - client bearer is never forwarded to the bank adapter
+    ref:
+      - at: project04_gate_b3/architecture.md
+        has: B3 trust boundaries, TLS hops, and cutover ADRs
+        scope: gate
 Parameters:
   VpcId: {Type: 'AWS::EC2::VPC::Id'}
   PrivateSubnetA: {Type: 'AWS::EC2::Subnet::Id'}
@@ -11,7 +25,6 @@ Parameters:
   DatabaseEndpoint: {Type: String}
   DatabaseSecurityGroupId: {Type: 'AWS::EC2::SecurityGroup::Id'}
   ReaderSecretArn: {Type: String}
-  SharedTokenArn: {Type: String}
   CursorSecretArn: {Type: String}
   TlsSecretArn: {Type: String}
   GatewayImage: {Type: String}
@@ -28,9 +41,21 @@ Parameters:
 Resources:
   Namespace:
     Type: AWS::ServiceDiscovery::PrivateDnsNamespace
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: private DNS for mcp-auth and bank hostnames used by TLS SAN checks
+        must:
+          - names stay mcp-auth.seir-b3.internal and bank.seir-b3.internal
+        trust: {src: authored, conf: high, cite: 'project04_gate_b3/architecture.md:12'}
     Properties: {Name: seir-b3.internal, Vpc: !Ref VpcId}
   BankDiscovery:
     Type: AWS::ServiceDiscovery::Service
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Cloud Map A records for the bank adapter hostname
+        must:
+          - register RegistryArn only; ContainerName and ContainerPort break A records
+        trust: {src: authored, conf: high, cite: 'project04_gate_b3/README.md:190'}
     Properties:
       Name: bank
       NamespaceId: !Ref Namespace
@@ -38,6 +63,12 @@ Resources:
       HealthCheckCustomConfig: {FailureThreshold: 1}
   GatewayDiscovery:
     Type: AWS::ServiceDiscovery::Service
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Cloud Map A records for the JWT proxy hostname
+        must:
+          - register RegistryArn only; ContainerName and ContainerPort break A records
+        trust: {src: authored, conf: high, cite: 'project04_gate_b3/README.md:190'}
     Properties:
       Name: mcp-auth
       NamespaceId: !Ref Namespace
@@ -45,6 +76,13 @@ Resources:
       HealthCheckCustomConfig: {FailureThreshold: 1}
   GatewaySG:
     Type: AWS::EC2::SecurityGroup
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: JWT proxy is the only reachable gateway port; MCP and OPA stay on loopback
+        must:
+          - no ingress except later ClientSG :8000 rule
+          - do not open :8001 or :8181
+        trust: {src: authored, conf: high, cite: 'project04_gate_b3/architecture.md:7'}
     Properties:
       VpcId: !Ref VpcId
       GroupDescription: B3 JWT proxy ONLY, no direct MCP or OPA ingress
@@ -52,6 +90,13 @@ Resources:
         - {IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: '0.0.0.0/0'}
   BankSG:
     Type: AWS::EC2::SecurityGroup
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: bank adapter accepts only the gateway hop and reaches Lab03 RDS
+        must:
+          - no public ingress
+          - RDS egress stays :5432 to the Lab03 database SG
+        trust: {src: authored, conf: high, cite: 'project04_gate_b3/architecture.md:22'}
     Properties:
       VpcId: !Ref VpcId
       GroupDescription: B3 bank TLS adapter, no public ingress
@@ -60,6 +105,12 @@ Resources:
         - {IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: '0.0.0.0/0'}
   ClientSG:
     Type: AWS::EC2::SecurityGroup
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: instructor VPC client used for B3 positive and negative checks
+        must:
+          - client may call only the proxy :8000 hop
+        trust: {src: authored, conf: high, cite: 'project04_gate_b3/architecture.md:7'}
     Properties:
       VpcId: !Ref VpcId
       GroupDescription: B3 internal test client, only auth proxy ingress
@@ -68,37 +119,81 @@ Resources:
         - {IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: '0.0.0.0/0'}
   IngressProxy:
     Type: AWS::EC2::SecurityGroupIngress
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: only ClientSG may reach the JWT proxy
+        must:
+          - source stays ClientSG and port stays 8000
+        trust: {src: authored, conf: high, cite: 'project04_gate_b3/architecture.md:7'}
     Properties: {GroupId: !Ref GatewaySG, IpProtocol: tcp, FromPort: 8000, ToPort: 8000, SourceSecurityGroupId: !Ref ClientSG}
   IngressBank:
     Type: AWS::EC2::SecurityGroupIngress
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: only GatewaySG may reach the bank TLS adapter
+        must:
+          - source stays GatewaySG and port stays 8765
+        trust: {src: authored, conf: high, cite: 'project04_gate_b3/architecture.md:22'}
     Properties: {GroupId: !Ref BankSG, IpProtocol: tcp, FromPort: 8765, ToPort: 8765, SourceSecurityGroupId: !Ref GatewaySG}
   EgressBank:
     Type: AWS::EC2::SecurityGroupEgress
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: gateway may call the bank adapter and nothing else on that port
+        must:
+          - destination stays BankSG :8765
+        trust: {src: authored, conf: high, cite: 'project04_gate_b3/architecture.md:22'}
     Properties: {GroupId: !Ref GatewaySG, IpProtocol: tcp, FromPort: 8765, ToPort: 8765, DestinationSecurityGroupId: !Ref BankSG}
   IngressDB:
     Type: AWS::EC2::SecurityGroupIngress
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Lab03 RDS accepts the bank adapter only; the gateway has no DB path
+        must:
+          - source stays BankSG and port stays 5432
+          - do not add GatewaySG as an RDS source
+        trust: {src: authored, conf: high, cite: 'project04_gate_b3/architecture.md:22'}
     Properties: {GroupId: !Ref DatabaseSecurityGroupId, IpProtocol: tcp, FromPort: 5432, ToPort: 5432, SourceSecurityGroupId: !Ref BankSG}
   GatewayLogs:
     Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
     Properties: {RetentionInDays: 30}
   OpaLogs:
     Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
     Properties: {RetentionInDays: 30}
   BankLogs:
     Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
     Properties: {RetentionInDays: 30}
   # Collector and emitters require these exact names; CreateLogStream cannot create the group.
   D2JwtLogs:
     Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
     Properties: {LogGroupName: '/aws/ecs/seir-m3-project04-live/jwt', RetentionInDays: 30}
   D2OpaLogs:
     Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
     Properties: {LogGroupName: '/aws/ecs/seir-m3-project04-live/opa', RetentionInDays: 30}
   D2McpLogs:
     Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
     Properties: {LogGroupName: '/aws/ecs/seir-m3-project04-live/mcp', RetentionInDays: 30}
   GatewayExecutionRole:
     Type: AWS::IAM::Role
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: pull gateway image and inject JWT, TLS, and D2 signing secrets at start
+        must:
+          - read only GatewayClientSecretArn, TlsSecretArn, and the three D2 secret ARNs
+          - do not grant ReaderSecretArn
+        trust: {src: authored, conf: high, cite: 'project04_gate_b3/architecture.md:22'}
     Properties:
       AssumeRolePolicyDocument:
         Version: '2012-10-17'
@@ -111,6 +206,12 @@ Resources:
             Statement: [{Effect: Allow, Action: 'secretsmanager:GetSecretValue', Resource: [!Ref GatewayClientSecretArn, !Ref TlsSecretArn, !Ref D2JwtSecretArn, !Ref D2OpaSecretArn, !Ref D2McpSecretArn]}]
   BankExecutionRole:
     Type: AWS::IAM::Role
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: inject SELECT-only DB password, cursor key, and bank TLS material
+        must:
+          - read only ReaderSecretArn, CursorSecretArn, and TlsSecretArn
+        trust: {src: authored, conf: high, cite: 'project04_gate_b3/architecture.md:22'}
     Properties:
       AssumeRolePolicyDocument:
         Version: '2012-10-17'
@@ -123,6 +224,12 @@ Resources:
             Statement: [{Effect: Allow, Action: 'secretsmanager:GetSecretValue', Resource: [!Ref ReaderSecretArn, !Ref CursorSecretArn, !Ref TlsSecretArn]}]
   GatewayTaskRole:
     Type: AWS::IAM::Role
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: runtime role writes D2 signed jwt, opa, and mcp events
+        must:
+          - PutLogEvents only on the three D2 jwt/opa/mcp groups
+        trust: {src: authored, conf: high, cite: 'project04_gate_b3/infra/b3.yaml:172'}
     Properties:
       AssumeRolePolicyDocument:
         Version: '2012-10-17'
@@ -140,12 +247,24 @@ Resources:
                   - !GetAtt D2McpLogs.Arn
   BankTaskRole:
     Type: AWS::IAM::Role
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: bank runtime needs no extra AWS API calls beyond the execution role
+        trust: {src: infer, conf: low, note: 'rationale not documented'}
     Properties:
       AssumeRolePolicyDocument:
         Version: '2012-10-17'
         Statement: [{Effect: Allow, Principal: {Service: ecs-tasks.amazonaws.com}, Action: 'sts:AssumeRole'}]
   GatewayTask:
     Type: AWS::ECS::TaskDefinition
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: one Fargate task runs JWT proxy + localhost MCP and an OPA sidecar
+        must:
+          - only proxy-mcp publishes :8000
+          - OPA stays a sidecar with no port mapping
+          - no DB_READ_PASSWORD in gateway secrets
+        trust: {src: authored, conf: high, cite: 'project04_gate_b3/architecture.md:7'}
     Properties:
       Family: seir-m3-project04-b3-auth
       RequiresCompatibilities: [FARGATE]
@@ -198,6 +317,13 @@ Resources:
             Options: {awslogs-group: !Ref OpaLogs, awslogs-region: !Ref 'AWS::Region', awslogs-stream-prefix: opa}
   BankTask:
     Type: AWS::ECS::TaskDefinition
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: TLS bank adapter reads Lab03 RDS with the SELECT-only reader role
+        must:
+          - secrets stay CURSOR_SIGNING_KEY, DB_READ_PASSWORD, and bank TLS PEMs
+          - no shared bank bearer; BANK_AUDIENCE token exchange is required
+        trust: {src: authored, conf: high, cite: 'project04_gate_b3/evidence/b3-open-items-retest.txt:11'}
     Properties:
       Family: seir-m3-project04-b3-bank
       RequiresCompatibilities: [FARGATE]
@@ -231,6 +357,12 @@ Resources:
             Options: {awslogs-group: !Ref BankLogs, awslogs-region: !Ref 'AWS::Region', awslogs-stream-prefix: bank}
   ClientExecutionRole:
     Type: AWS::IAM::Role
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: smoke task injects the lab CA so TLS hostname checks can run
+        must:
+          - read only TlsSecretArn
+        trust: {src: authored, conf: high, cite: 'project04_gate_b3/README.md:142'}
     Properties:
       AssumeRolePolicyDocument:
         Version: '2012-10-17'
@@ -243,6 +375,13 @@ Resources:
             Statement: [{Effect: Allow, Action: 'secretsmanager:GetSecretValue', Resource: !Ref TlsSecretArn}]
   SmokeTask:
     Type: AWS::ECS::TaskDefinition
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: one-off VPC task proves unauthorized 401 and TLS chain/hostname checks
+        must:
+          - smoke secrets stay BANK_READ_CA_PEM only
+          - a passing negative smoke is not Gate B3 completion
+        trust: {src: authored, conf: high, cite: 'project04_gate_b3/README.md:142'}
     Properties:
       Family: seir-m3-project04-b3-negative-smoke
       RequiresCompatibilities: [FARGATE]
@@ -266,6 +405,13 @@ Resources:
   BankService:
     Type: AWS::ECS::Service
     DependsOn: IngressDB
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: keep one private bank adapter registered as bank.seir-b3.internal
+        must:
+          - AssignPublicIp stays DISABLED
+          - ServiceRegistries stay RegistryArn only
+        trust: {src: authored, conf: high, cite: 'project04_gate_b3/architecture.md:22'}
     Properties:
       Cluster: !Ref ClusterArn
       DesiredCount: 1
@@ -283,6 +429,13 @@ Resources:
   GatewayService:
     Type: AWS::ECS::Service
     DependsOn: [BankService, IngressProxy, IngressBank]
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: keep one private JWT proxy registered as mcp-auth.seir-b3.internal
+        must:
+          - AssignPublicIp stays DISABLED
+          - ServiceRegistries stay RegistryArn only
+        trust: {src: authored, conf: high, cite: 'project04_gate_b3/architecture.md:7'}
     Properties:
       Cluster: !Ref ClusterArn
       DesiredCount: 1

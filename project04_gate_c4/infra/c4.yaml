@@ -1,8 +1,22 @@
 AWSTemplateFormatVersion: '2010-09-09'
-Description: SEIR Project04 C4 - isolated workflow RDS + private one-off ECS LangGraph tasks
+Description: >-
+  Private C4 LangGraph workflow stack — one-off ECS tasks checkpoint to a
+  dedicated RDS instance that cannot reach the banking ledger
 Metadata:
   AWSToolsMetrics:
     AWSAgentToolkit: aws-cloudformation@3
+  com.aws.cloudformation.Context:
+    arch: >-
+      IAM RunTask -> private C4 Fargate task -> LangGraph checkpoint on
+      workflow RDS; optional TLS hop to the B3 gateway; no banking RDS path
+    must:
+      - incident task has no banking RDS credentials or ledger SG path
+      - workflow DB PubliclyAccessible stays false
+      - master password stays on the provision task only
+    ref:
+      - at: project04_gate_c4/README.md
+        has: C4 invariants, topology, and checkpoint recovery steps
+        scope: gate
 Parameters:
   VpcId: {Type: 'AWS::EC2::VPC::Id'}
   PrivateSubnetA: {Type: 'AWS::EC2::Subnet::Id'}
@@ -25,11 +39,24 @@ Parameters:
 Resources:
   DbSubnetGroup:
     Type: AWS::RDS::DBSubnetGroup
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: place the workflow DB in the existing private subnets
+        must:
+          - subnets stay the Lab03 private pair
+        trust: {src: authored, conf: high, cite: 'project04_gate_c4/README.md:15'}
     Properties:
       DBSubnetGroupDescription: C4 private checkpoint subnet placement
       SubnetIds: [!Ref PrivateSubnetA, !Ref PrivateSubnetB]
   TaskSG:
     Type: AWS::EC2::SecurityGroup
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: C4 tasks egress to TLS endpoints, the checkpoint DB, and the B3 proxy
+        must:
+          - no public ingress
+          - do not add banking RDS :5432 egress
+        trust: {src: authored, conf: high, cite: 'project04_gate_c4/README.md:14'}
     Properties:
       GroupDescription: C4 incident tasks outbound TLS and checkpoint only
       VpcId: !Ref VpcId
@@ -37,26 +64,63 @@ Resources:
         - {IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: '0.0.0.0/0'}
   DbSG:
     Type: AWS::EC2::SecurityGroup
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: workflow DB accepts only C4 tasks
+        must:
+          - ingress only from TaskSG :5432
+        trust: {src: authored, conf: high, cite: 'project04_gate_c4/README.md:15'}
     Properties:
       GroupDescription: C4 workflow DB accepts only C4 tasks
       VpcId: !Ref VpcId
       SecurityGroupEgress: []
   DbIngress:
     Type: AWS::EC2::SecurityGroupIngress
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: open workflow Postgres only to C4 tasks
+        must:
+          - source stays TaskSG and port stays 5432
+        trust: {src: authored, conf: high, cite: 'project04_gate_c4/README.md:15'}
     Properties: {GroupId: !Ref DbSG, IpProtocol: tcp, FromPort: 5432, ToPort: 5432, SourceSecurityGroupId: !Ref TaskSG}
   TaskToDbEgress:
     Type: AWS::EC2::SecurityGroupEgress
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: C4 tasks may reach the workflow DB only
+        must:
+          - destination stays DbSG :5432
+        trust: {src: authored, conf: high, cite: 'project04_gate_c4/README.md:15'}
     Properties: {GroupId: !Ref TaskSG, IpProtocol: tcp, FromPort: 5432, ToPort: 5432, DestinationSecurityGroupId: !Ref DbSG}
   TaskToGateway:
     Type: AWS::EC2::SecurityGroupEgress
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: later C4 runs may call the private B3 JWT proxy
+        must:
+          - destination stays the B3 GatewaySG :8000
+        trust: {src: authored, conf: high, cite: 'project04_gate_c4/README.md:39'}
     Properties: {GroupId: !Ref TaskSG, IpProtocol: tcp, FromPort: 8000, ToPort: 8000, DestinationSecurityGroupId: !Ref GatewaySecurityGroupId}
   GatewayFromC4:
     Type: AWS::EC2::SecurityGroupIngress
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: B3 proxy accepts C4 tasks on the existing private :8000 hop
+        must:
+          - source stays TaskSG and port stays 8000
+        trust: {src: authored, conf: high, cite: 'project04_gate_c4/README.md:39'}
     Properties: {GroupId: !Ref GatewaySecurityGroupId, IpProtocol: tcp, FromPort: 8000, ToPort: 8000, SourceSecurityGroupId: !Ref TaskSG}
   WorkflowDB:
     Type: AWS::RDS::DBInstance
     DeletionPolicy: Snapshot
     UpdateReplacePolicy: Snapshot
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: dedicated checkpoint store, separate from the Lab03 ledger
+        must:
+          - PubliclyAccessible false and StorageEncrypted true
+          - DeletionPolicy and UpdateReplacePolicy stay Snapshot
+        trust: {src: authored, conf: high, cite: 'project04_gate_c4/README.md:15'}
     Properties:
       Engine: postgres
       DBName: seir_workflows
@@ -74,6 +138,14 @@ Resources:
       VPCSecurityGroups: [!Ref DbSG]
   AppSecret:
     Type: AWS::SecretsManager::Secret
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: generated workflow_app password for normal incident tasks
+        must:
+          - incident tasks receive this secret; master secret stays on provision
+        trust: {src: authored, conf: high, cite: 'project04_gate_c4/README.md:104'}
     Properties:
       Description: Gate C4 dedicated checkpoint role password
       GenerateSecretString:
@@ -83,20 +155,34 @@ Resources:
         ExcludePunctuation: true
   LogGroup:
     Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
     Properties:
       RetentionInDays: 30
   # Collector and emitters require these exact names; CreateLogStream cannot create the group.
   D2CrewaiLogs:
     Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
     Properties: {LogGroupName: '/aws/ecs/seir-m3-project04-live/crewai', RetentionInDays: 30}
   D2LanggraphLogs:
     Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
     Properties: {LogGroupName: '/aws/ecs/seir-m3-project04-live/langgraph', RetentionInDays: 30}
   D2AwsLogs:
     Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
     Properties: {LogGroupName: '/aws/ecs/seir-m3-project04-live/aws', RetentionInDays: 30}
   ExecutionRole:
     Type: AWS::IAM::Role
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: incident task start injects app password, D2 keys, model key, CA, and issuer client
+        must:
+          - do not grant WorkflowDB master secret
+        trust: {src: authored, conf: high, cite: 'project04_gate_c4/README.md:104'}
     Properties:
       AssumeRolePolicyDocument:
         Version: '2012-10-17'
@@ -114,6 +200,12 @@ Resources:
                 Resource: [!Ref AppSecret, !Ref D2CrewaiSecretArn, !Ref D2LanggraphSecretArn, !Ref ModelApiSecretArn, !Ref TlsSecretArn, !Ref IssuerClientSecretArn]
   ProvisionExecutionRole:
     Type: AWS::IAM::Role
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: provision task needs the RDS master password to create workflow_app
+        must:
+          - RunTask on ProvisionTask stays instructor-only
+        trust: {src: authored, conf: high, cite: 'project04_gate_c4/README.md:104'}
     Properties:
       AssumeRolePolicyDocument:
         Version: '2012-10-17'
@@ -131,6 +223,13 @@ Resources:
                 Resource: [!Ref AppSecret, !GetAtt WorkflowDB.MasterUserSecret.SecretArn]
   TaskRole:
     Type: AWS::IAM::Role
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: write C4 D2 events and read signed B3 jwt/opa/mcp groups
+        must:
+          - write only D2 crewai and langgraph groups
+          - FilterLogEvents only on the B3 jwt/opa/mcp groups
+        trust: {src: authored, conf: high, cite: 'project04_gate_c4/infra/c4.yaml:162'}
     Properties:
       AssumeRolePolicyDocument:
         Version: '2012-10-17'
@@ -157,6 +256,13 @@ Resources:
                   - !Sub 'arn:aws:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/ecs/seir-m3-project04-live/mcp:*'
   IncidentTask:
     Type: AWS::ECS::TaskDefinition
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: one-off LangGraph task; start, inspect, and resume each replace the process
+        must:
+          - CHECKPOINT_PASSWORD comes from AppSecret
+          - no banking DB password or ledger host
+        trust: {src: authored, conf: high, cite: 'project04_gate_c4/README.md:43'}
     Properties:
       Family: seir-m3-project04-c4-incident
       Cpu: '1024'
@@ -216,6 +322,12 @@ Resources:
               awslogs-stream-prefix: incident
   ProvisionTask:
     Type: AWS::ECS::TaskDefinition
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: one-off task creates workflow_app using the RDS master password
+        must:
+          - CHECKPOINT_MASTER_PASSWORD stays on this task only
+        trust: {src: authored, conf: high, cite: 'project04_gate_c4/README.md:104'}
     Properties:
       Family: seir-m3-project04-c4-provision
       Cpu: '512'
@@ -249,6 +361,7 @@ Resources:
               awslogs-region: !Ref AWS::Region
               awslogs-stream-prefix: provision
 Outputs:
+  ClusterArn: {Value: !Ref ClusterArn}
   IncidentTask: {Value: !Ref IncidentTask}
   ProvisionTask: {Value: !Ref ProvisionTask}
   TaskSecurityGroup: {Value: !Ref TaskSG}

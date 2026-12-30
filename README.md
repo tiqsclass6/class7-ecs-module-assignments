@@ -303,7 +303,7 @@ The stacks were rebuilt on 2026-12-21 to capture the screenshots and deleted aga
 | **AWS CLI could not read `file:///tmp/...`**                    | The Windows CLI cannot read Git Bash temp paths. Pass a Windows path                                                                                                       |
 | **`describe-log-streams` rejected the request**                 | `--log-stream-name-prefix` cannot be combined with `--order-by LastEventTime`. List streams, then sort locally                                                             |
 | **Host `emit_aws.py` failed with `No module named pydantic`**   | Rerun the signer in the Python 3.12 container with the gate requirements                                                                                                   |
-| **D4 tests failed with `FileNotFoundError`**                    | The copied package omitted `evidence_output/d3-offline-report.json`. Generate that offline report first                                                                    |
+| **D4 tests failed with `FileNotFoundError`**                    | Tests read `evidence/d3-offline-report.json`. Generate the offline report only for capstone runs                                                                           |
 | **Capstone refused to write the assessment**                    | The generator will not overwrite an existing output file. Use a new output path                                                                                            |
 | **Positive smoke exited 0, then the runner failed**             | The task ENI was already released. Read the task logs afterward. This run printed `B3_POSITIVE_SMOKE_OK`                                                                   |
 | **First live incident skipped human review**                    | The handoff event type was not in the specialist control map. The assessed run used the classroom type `mcp_tool_denied`. The signed MCP event remains `tool_call_blocked` |
@@ -317,7 +317,7 @@ The stacks were rebuilt on 2026-12-21 to capture the screenshots and deleted aga
 - **OPA 1.10.1.** OPA rejects `--log-level=warn`. The B3 sidecar uses `--log-level=error`.
 - **C4 engine version.** Course C4 does not pin `EngineVersion`. The workflow database came up as PostgreSQL 18.3. The Lab 03 ledger remains PostgreSQL 16.16.
 - **`ClusterArn` outputs.** Lab 03, A4, and B3 stack outputs named `ClusterArn` contain the cluster name, not a full ARN. `aws ecs run-task` accepts that name.
-- **D2 log group prefix.** The D2 collector accepts only log groups that start with `/aws/ecs/`. The original B3 and C4 log groups did not use that prefix, which is why the first D2 record stayed local.
+- **D2 log group prefix.** The D2 collector accepts only log groups that start with `/aws/ecs/`. The original B3 and C4 log groups did not use that prefix, which is why the first D2 record stayed local. The current B3 stack creates `/aws/ecs/seir-m3-project04-live/{jwt,opa,mcp}`. The current C4 stack creates `/aws/ecs/seir-m3-project04-live/{crewai,langgraph,aws}`. Stack create fails if those fixed names already exist.
 - **`python3` on PowerShell.** PowerShell has no `python3`. Gate commands on this host use the container interpreter or Windows `python`.
 
 ### **c. Commands used to troubleshoot**

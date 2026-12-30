@@ -3,10 +3,10 @@
 ## Instructor additions
 
 - `common/schemas/contracts.py`: strict Pydantic event/evidence/report contracts.
-- `crews/`: inherited bounded C2 specialists; deterministic by default, live CrewAI opt-in.
+- `crews/`: inherited bounded C2 specialists; runtime default is deterministic, live CrewAI opt-in. The image includes CrewAI unless `ENABLE_CREWAI=false`.
 - `fixtures/incident.json`: synthetic security denial event.
-- `infra/c4.yaml`: new private workflow RDS, secrets, runtime/provision task definitions and IAM/SG resources.
-- `scripts/build_push.sh`: build x86_64 Docker image, push to ECR with immutable tag.
+- `infra/c4.yaml`: new private workflow RDS, secrets, runtime/provision task definitions, IAM/SG resources, the incident log group, and the D2 signed-log groups for crewai, langgraph, and aws.
+- `scripts/build_push.sh`: build x86_64 Docker image, push to ECR with immutable tag. `ENABLE_CREWAI` defaults to `true`.
 - `scripts/deploy.sh`: guarded CloudFormation deployment, refuses to replace existing state.
 - `scripts/run_task.sh`: RunTask one-off commands, waits for completion; CloudWatch holds command evidence.
 - `tests/`: contract and safety checks; live tests are explicitly separate.

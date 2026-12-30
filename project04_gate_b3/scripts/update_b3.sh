@@ -37,7 +37,7 @@ aws cloudformation deploy --region "$AWS_REGION" --stack-name "$B3_STACK" --temp
   "VpcId=$(param VpcId)" "PrivateSubnetA=$(param PrivateSubnetA)" "PrivateSubnetB=$(param PrivateSubnetB)" \
   "ClusterArn=$(param ClusterArn)" "DatabaseEndpoint=$(param DatabaseEndpoint)" \
   "DatabaseSecurityGroupId=$(param DatabaseSecurityGroupId)" "ReaderSecretArn=$(param ReaderSecretArn)" \
-  "SharedTokenArn=$(param SharedTokenArn)" "CursorSecretArn=$(param CursorSecretArn)" \
+  "CursorSecretArn=$(param CursorSecretArn)" \
   "TlsSecretArn=$(param TlsSecretArn)" "GatewayImage=$(image gateway)" "BankImage=$(image bank)" \
   "OpaImage=$(param OpaImage)" "McpIssuer=$(param McpIssuer)" "McpAudience=$(param McpAudience)" \
   "McpJwksUrl=$(param McpJwksUrl)" "BankAudience=https://bank.seir-b3.internal/bank-read" \

@@ -89,43 +89,51 @@ export A4_STACK=seir-m3-project04-a4
 export B3_STACK=seir-m3-project04-b3
 export CONFIRM_ACCOUNT_ID=YOUR_12_DIGIT_ACCOUNT_ID
 
-# These MUST match real IdP app registration and JWKS configuration.
-export MCP_ISSUER='https://your-idp.example.com/issuer'
-export MCP_JWKS_URL='https://your-idp.example.com/issuer/keys'
-export MCP_AUDIENCE='https://mcp.example.com/seir-banking'
+# These MUST match the classroom issuer, or a real IdP app registration and JWKS.
+export MCP_AUDIENCE='https://mcp-auth.seir-b3.internal/mcp'
 
 # 1) Generate the seven-day classroom certificate bundle and save in Secrets Manager.
 export B3_TLS_SECRET_NAME='seir/m3/project04/b3/classroom-tls'
 export ACK_B3_EPHEMERAL_TLS=yes
 bash scripts/create_lab_tls_secret.sh
 
-# 2) Deploy the B3 add-on ECS services, 3 ECR images and private DNS.
+# 2) Create the classroom issuer. A fresh run also creates the gateway and
+# reviewer client secrets and prints MCP_ISSUER, MCP_JWKS_URL,
+# GATEWAY_CLIENT_SECRET_ARN, and REVIEWER_CLIENT_SECRET_ARN. Use
+# update_classroom_issuer.sh only when the issuer function already exists
+# from an earlier deploy.
+export ACK_B3_CLASSROOM_ISSUER=yes
+bash scripts/deploy_classroom_issuer.sh
+export MCP_ISSUER='https://YOUR_ISSUER_FUNCTION_URL'
+export MCP_JWKS_URL='https://YOUR_ISSUER_FUNCTION_URL/jwks.json'
+
+# 3) Deploy the B3 add-on ECS services, 3 ECR images and private DNS.
+# The stack also creates the D2 signed-log groups for jwt, opa, and mcp.
 export ACK_B3_PRIVATE_ONLY=yes
 export ACK_SYNTHETIC_ONLY=yes
-# Fresh issuer deploy prints GATEWAY_CLIENT_SECRET_ARN after creating the gateway client secret.
 export GATEWAY_CLIENT_SECRET_ARN='arn:aws:secretsmanager:REGION:ACCOUNT:secret:...'
 export D2_JWT_SECRET_ARN='arn:aws:secretsmanager:REGION:ACCOUNT:secret:...'
 export D2_OPA_SECRET_ARN='arn:aws:secretsmanager:REGION:ACCOUNT:secret:...'
 export D2_MCP_SECRET_ARN='arn:aws:secretsmanager:REGION:ACCOUNT:secret:...'
 bash scripts/deploy.sh
 
-# 3) Run one-off negative authorization/TLS test *inside* the VPC.
+# 4) Run one-off negative authorization/TLS test *inside* the VPC.
 bash scripts/run_negative_smoke.sh
 
-# 4) Test POSITIVE IdP-issued token and account-scoped OPA decisions
+# 5) Test POSITIVE IdP-issued token and account-scoped OPA decisions
 # using an authorized client inside the VPC (see instructor guide).
 
-# 5) Only when B3 positive+negative tests pass, retire the legacy A4 MCP service.
+# 6) Only when B3 positive+negative tests pass, retire the legacy A4 MCP service.
 export ACK_RETIRE_A4_MCP=yes
 export ACK_B3_POSITIVE_TEST_PASSED=yes
 export ACK_B3_NEGATIVE_TEST_PASSED=yes
 bash scripts/retire_legacy_a4.sh
 
-# 6) Confirm two B3 ECS services running AND A4 legacy MCP service running count zero.
+# 7) Confirm two B3 ECS services running AND A4 legacy MCP service running count zero.
 bash scripts/verify.sh
 ```
 
-The bootstrap script refuses an existing TLS secret; deployment script refuses an existing B3 CloudFormation stack and existing ECR repositories. This protects against accidental overwrites; investigate failures and partial creation before retrying.
+The TLS bootstrap refuses an existing TLS secret. The issuer deploy refuses an existing issuer function or issuer secrets. The B3 deploy refuses an existing B3 CloudFormation stack and existing ECR repositories. CloudFormation stack create fails if the D2 log-group names already exist. Investigate failures and partial creation before retrying.
 
 ---
 
