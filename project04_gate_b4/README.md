@@ -89,7 +89,7 @@ MSYS_NO_PATHCONV=1 docker run --rm seir-b4-opa test /policies -v
 
 Recorded results:
 
-- Local pytest: 89 passed, 0 skipped, rerun on 2026-12-20 after the code-review fixes (83 in the original evidence run). The mock suite is not an AWS attestation.
+- Local pytest: 91 passed, 0 skipped, rerun on 2026-12-31 (89 on 2026-12-20 after the code-review fixes, 83 in the original evidence run). The mock suite is not an AWS attestation.
 - OPA CLI: 4/4.
 - Live negative smoke, positive smoke, and post-restore positive smoke passed.
 - Controlled OPA outage returned 503, then the gateway was restored to `seir-m3-project04-b3-auth:3`.
@@ -109,9 +109,9 @@ Source follow-up: this folder's runtime copy now matches the current Gate B3 ban
 
 The unit-test and local-run images come from the workstation. The AWS console and live-run images come from a second, disposable deployment on 2026-12-21. Account IDs, the console identity, account-bearing ARNs, security group IDs and local paths are removed. See the [**Artifacts section of the Lab 04 README**](../README.md#artifacts) for how the images were made.
 
-### **1. Local validation: 89 passed and the evidence report status PASS**
+### **1. Local validation: 91 passed and the evidence report status PASS**
 
-![Local validation: 89 passed and the evidence report status PASS](images/01-local-validation.png)
+![Local validation: 91 passed and the evidence report status PASS](images/01-local-validation.png)
 
 ### **2. Real OPA (Rego) policy tests: 4 of 4 passed**
 
@@ -124,3 +124,7 @@ The unit-test and local-run images come from the workstation. The AWS console an
 ### **4. Security group review. A summary of the script's JSON output, with the group IDs shown as roles**
 
 ![Security group review. A summary of the script's JSON output, with the group IDs shown as roles](images/04-security-group-review.png)
+
+### **5. Security group console: the bank group accepts TCP 8765 from the gateway group only (AWS console, 2026-12-31)**
+
+![Security group console: the bank group accepts TCP 8765 from the gateway group only (AWS console, 2026-12-31)](images/05-security-group-console.png)

@@ -89,7 +89,7 @@ Student additions:
 | **7** | SELECT-only role and no write tool                                       | Real `UPDATE`, `INSERT` and `DELETE` as `seir_bank_reader` were permission denied. Gateway defines exactly two read tools                                                                         |
 | **8** | Integration results recorded                                             | This record, [**`evidence/a3-live-proof.txt`**](evidence/a3-live-proof.txt) (**31 PASS, 0 FAIL**), and the two audit JSONL files                                                                  |
 
-Unit tests: **19 passed** (MCP SDK 2.4.0). Ledger checksum was identical before and after the live run. Disposable stack `seir-p04-a3` was removed.
+Unit tests: **20 passed** (MCP SDK 2.4.0). Ledger checksum was identical before and after the live run. Disposable stack `seir-p04-a3` was removed.
 
 ### **Deviations**
 
@@ -105,9 +105,9 @@ Unit tests: **19 passed** (MCP SDK 2.4.0). Ledger checksum was identical before 
 
 These images come from local runs on the workstation. Account IDs, the console identity, account-bearing ARNs, security group IDs and local paths are removed. See the [**Artifacts section of the Lab 04 README**](../README.md#artifacts) for how the images were made.
 
-### **1. Unit tests: 19 passed**
+### **1. Unit tests: 20 passed**
 
-![Unit tests: 19 passed](images/01-unit-tests.png)
+![Unit tests: 20 passed](images/01-unit-tests.png)
 
 ### **2. Baseline read-only role**
 

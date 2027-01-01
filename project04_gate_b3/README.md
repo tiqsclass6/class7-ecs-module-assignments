@@ -203,9 +203,9 @@ The 2026-12-20 record above is the original B3 result. A 2026-12-21 retest repla
 
 The unit-test and local-run images come from the workstation. The AWS console and live-run images come from a second, disposable deployment on 2026-12-21. Account IDs, the console identity, account-bearing ARNs, security group IDs and local paths are removed. See the [**Artifacts section of the Lab 04 README**](../README.md#artifacts) for how the images were made.
 
-**1. Unit tests: 66 passed**
+**1. Unit tests: 68 passed**
 
-![Unit tests: 66 passed](images/01-unit-tests.png)
+![Unit tests: 68 passed](images/01-unit-tests.png)
 
 **2. Classroom issuer, B3 deploy and the negative smoke, ending in B3_NEGATIVE_SMOKE_OK**
 
