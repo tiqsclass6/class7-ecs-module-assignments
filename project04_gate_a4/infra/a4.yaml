@@ -272,7 +272,7 @@ Resources:
     Type: AWS::ECS::Service
     Properties:
       Cluster: !Ref ClusterArn
-      DesiredCount: 0
+      DesiredCount: 1
       LaunchType: FARGATE
       TaskDefinition: !Ref BankTask
       DeploymentConfiguration:
@@ -289,7 +289,7 @@ Resources:
     DependsOn: [BankService, McpIngress]
     Properties:
       Cluster: !Ref ClusterArn
-      DesiredCount: 0
+      DesiredCount: 1
       LaunchType: FARGATE
       TaskDefinition: !Ref McpTask
       DeploymentConfiguration:

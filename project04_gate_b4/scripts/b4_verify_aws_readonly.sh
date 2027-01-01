@@ -24,7 +24,7 @@ for sg_name in GatewaySG BankSG ClientSG; do
    # Not every template revision exports all SG outputs: fallback to describe-stack-resource.
    sg=$(aws cloudformation describe-stack-resource --stack-name "$B3_STACK" --logical-resource-id "$sg_name" --region "$AWS_REGION" --query StackResourceDetail.PhysicalResourceId --output text)
  fi
- aws ec2 describe-security-groups --region "$AWS_REGION" --group-ids "$sg" --query 'SecurityGroups[0].{GroupId:GroupId,Ingress:IpPermissions,Egress:IpPermissions}' --output json
+ aws ec2 describe-security-groups --region "$AWS_REGION" --group-ids "$sg" --query 'SecurityGroups[0].{GroupId:GroupId,Ingress:IpPermissions,Egress:IpPermissionsEgress}' --output json
  done
 cat <<'EOF'
 Manual security review required: confirm no public task IP, no ingress to :8001/:8181, source SG on :8000, only gateway SG to :8765, only bank SG to RDS 5432.

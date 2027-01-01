@@ -1,6 +1,6 @@
 # **Safe AI Agents for Banking Data: A Private, Audited, Read-Only Gateway on AWS**
 
-### **A project guide for recruiters, engineers, and business leaders**
+## **A project guide for recruiters, engineers, and business leaders**
 
 ![SEIR Module 3](https://img.shields.io/badge/SEIR-Module%203%20%7C%20Project%2004-1F6FEB?style=for-the-badge)
 ![AWS ECS Fargate](https://img.shields.io/badge/AWS-ECS%20Fargate-FF9900?style=for-the-badge&logo=amazonaws&logoColor=white)
@@ -111,11 +111,11 @@ Signed, hash-chained evidence + capstone report
 4. **Failure means no.** If OPA is unavailable, the request is denied and no bank call is made.
 5. **Agents advise, workflows decide.** CrewAI specialists only produce a validated report. LangGraph owns the incident state and pauses for a human.
 
-### **Results**
+### **Technical Results**
 
 | **Area**            | **Result**                                                                                         |
 | ------------------- | -------------------------------------------------------------------------------------------------- |
-| **Gates**           | 16 of 16 recorded, with 64 redacted screenshots and a completion record for each                   |
+| **Gates**           | 16 of 16 recorded, with 71 redacted screenshots and a completion record for each                   |
 | **Automated tests** | Passed at every coded gate, for example 66 at B3, 89 at B4, and 71 at the D4 capstone              |
 | **Live AWS runs**   | A4, B3, B4, C4, and D3 ran on ECS Fargate, with signed evidence collected from CloudWatch          |
 | **Access control**  | Account 1001 was allowed and account 9999 was denied, with a valid token                           |

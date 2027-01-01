@@ -46,6 +46,11 @@ The original finding rows above stay as the 2026-12-20 observations. The retest 
 - B4-F4 is only partly closed. The Lab 03 HTTP ALB resource remains. Its security group has no ingress rules. A later Lab 03 stack update can restore that ingress. The 2026-12-20 teardown deleted the Lab 03 stack, which removed the ALB and closed B4-F4.
 - B4-F5 closed. The A4 template `DesiredCount` is 0 for both services, and both services stayed 0/0.
 
+## **Update on 2026-12-31**
+
+- B4-F5 changed. The A4 template `DesiredCount` is now 1 for both services, so the first A4 verify shows 1 of 1 tasks running instead of `service not ready`. The 2026-12-21 retest line above, which says the template is 0, no longer holds. The B3 retirement step still scales the A4 MCP service to 0, which drifts from the template as before.
+- `b4_verify_aws_readonly.sh` printed the inbound rules twice, because its egress query used `IpPermissions`. It now uses `IpPermissionsEgress`, and the egress rules differ from the inbound rules.
+
 Reviewer approval is still blank. This retest is not instructor signoff. Evidence: [**`../project04_gate_b3/evidence/b3-open-items-retest.txt`**](../project04_gate_b3/evidence/b3-open-items-retest.txt).
 
 ---
