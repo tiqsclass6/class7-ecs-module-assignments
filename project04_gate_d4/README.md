@@ -101,3 +101,9 @@ These images come from local runs on the workstation. Account IDs, the console i
 ### **4. Teardown verified: all four stacks deleted, no NAT gateway, and no secrets, ECR repositories, issuer Lambda or snapshot left (2026-12-31)**
 
 ![Teardown verified: all four stacks deleted, no NAT gateway, and no secrets, ECR repositories, issuer Lambda or snapshot left (2026-12-31)](images/04-teardown-verified-empty.png)
+
+### **5. What the teardown left behind: 12 secrets, 6 ECR repositories, the issuer Lambda with its log group and IAM role, and the C4 snapshot, listed before the cleanup (2027-01-01)**
+
+![What the teardown left behind: 12 secrets, 6 ECR repositories, the issuer Lambda with its log group and IAM role, and the C4 snapshot, listed before the cleanup (2027-01-01)](images/05-teardown-leftovers-listed.png)
+
+The 2027-01-01 teardown ended with the same empty result as image 4: all four stacks deleted, no NAT gateway, and nothing under the four leftover headings.

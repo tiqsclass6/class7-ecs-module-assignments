@@ -192,7 +192,7 @@ The screenshots are in each gate's `images/` folder and embedded in that gate's 
 - **AWS console images** are raw browser screenshots. The account header, ARNs and security group IDs are blacked out.
 - **Design gates** (A1, B1, C1) show checklist views of each gate's document, not runtime output.
 - **D3 live** includes one operator-signed `aws` event. It records a `DescribeTasks` observation of two stopped ECS tasks and was not emitted by ECS. The checker still treats cloud origin and complete log delivery as unproven.
-- **2026-12-31 recaptures** replace the unit-test images for A3, B3, B4 and C4 with the current pass counts (20, 68, 91 and 44). They also add C4 console and live-start images, a B4 security group console image, and a D3 image of the expected `FAIL` from the automated runbook run. A D4 image shows the account empty after the Step 18 teardown.
+- **2026-12-31 recaptures** replace the unit-test images for A3, B3, B4 and C4 with the current pass counts (20, 68, 91 and 44). They also add C4 console and live-start images, a B4 security group console image, and a D3 image of the expected `FAIL` from the automated runbook run. Two D4 images show the leftovers listed after the stacks were deleted (2027-01-01) and the account empty after the Step 18 teardown.
 
 | **Gate** | Screenshots                                | What they show                                                                                                                                     |
 | -------- | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -211,7 +211,7 @@ The screenshots are in each gate's `images/` folder and embedded in that gate's 
 | **D1**   | [**2 images**](project04_gate_d1/images/)  | Unit tests, manifest build and verify                                                                                                              |
 | **D2**   | [**3 images**](project04_gate_d2/images/)  | Unit tests, signed collection, tampered event quarantined                                                                                          |
 | **D3**   | [**6 images**](project04_gate_d3/images/)  | Unit tests, offline scenario, live signed trace, checker PASS with one manually signed event, checker FAIL in the automated run                    |
-| **D4**   | [**4 images**](project04_gate_d4/images/)  | Unit tests, synthetic assessment, external artifacts review required, teardown verified empty                                                      |
+| **D4**   | [**5 images**](project04_gate_d4/images/)  | Unit tests, synthetic assessment, external artifacts review required, teardown verified empty and the leftovers it cleans up                       |
 
 ---
 
