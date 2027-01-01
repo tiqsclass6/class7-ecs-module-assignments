@@ -15,7 +15,7 @@ Some messages look like failures and are not:
 | --------------------------------------------------------- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **`[notice] A new release of pip is available`**          | Only if you run pip yourself | Harmless. Each container upgrades pip first, so the runbook commands do not print it.                                                                                       |
 | **`WARNING: Running pip as the 'root' user`**             | Image builds only            | Harmless. The pip runs inside a throwaway container. The runbook commands and issuer scripts pass `--root-user-action=ignore` because the throwaway container runs as root. |
-| **`PytestCacheWarning` with `Permission denied`**         | Step 9 (B4)                  | The container cannot write `.pytest_cache` on the Windows bind mount. The tests still pass.                                                                                 |
+| **`PytestCacheWarning` with `Permission denied`**         | Step 9 (B4)                  | Only if you run pytest yourself without `-p no:cacheprovider`. The container cannot write `.pytest_cache` on the Windows bind mount. The tests still pass.                  |
 | **Tracebacks ending in `UnexpectedToolError`**            | Step 2 (A2 proof)            | The proof sends invalid input on purpose. Each traceback is followed by a `PASS` line that confirms the tool refused it.                                                    |
 | **`What's next: Debug this container error with Gordon`** | Steps 15 and 16              | A Docker Desktop hint shown after a command exits non-zero. Both steps expect that exit.                                                                                    |
 | **`service not ready`**                                   | Step 5 (A4 verify)           | The ECS tasks are still starting. Wait a minute and run `verify.sh` again.                                                                                                  |
@@ -633,7 +633,7 @@ cd ~/Documents/TheoWAF/class7/AWS/Terraform/module3-ecs-labs/seir_lab04_full/pro
 MSYS_NO_PATHCONV=1 docker run --rm -v "$(host_pwd):/src" -w /src \
   -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONPATH=/src \
   python:3.12-slim-bookworm \
-  sh -c "pip install -q --root-user-action=ignore --upgrade pip && pip install -q --root-user-action=ignore -r requirements.txt && mkdir -p evidence && python -m pytest -q tests --junitxml=evidence/b4-junit.xml && python -m b4.report --junit evidence/b4-junit.xml --output evidence/b4-local-evidence.json"
+  sh -c "pip install -q --root-user-action=ignore --upgrade pip && pip install -q --root-user-action=ignore -r requirements.txt && mkdir -p evidence && python -m pytest -q -p no:cacheprovider tests --junitxml=evidence/b4-junit.xml && python -m b4.report --junit evidence/b4-junit.xml --output evidence/b4-local-evidence.json"
 docker build -f Dockerfile.opa -t seir-b4-opa .
 MSYS_NO_PATHCONV=1 docker run --rm seir-b4-opa test /policies -v
 
@@ -654,7 +654,7 @@ bash scripts/b4_verify_aws_readonly.sh
 | `bash scripts/b4_verify_aws_readonly.sh`, security groups | Three JSON blocks: gateway, bank, client                                                     |
 | `bash scripts/b4_verify_aws_readonly.sh`, last lines      | `Manual security review required: ...` and `Also independently test TLS hostname/chain, ...` |
 
-The two service counts are separated by a tab. `<TAB>` marks that tab. The pytest warning on this Windows bind mount is `PytestCacheWarning` because the container cannot write `.pytest_cache`. That warning is not a test failure. In the security-group JSON, `Ingress` lists the inbound rules and `Egress` lists the outbound rules. Leave group IDs out of saved evidence. Read the inbound rules against this table:
+The two service counts are separated by a tab. `<TAB>` marks that tab. The command passes `-p no:cacheprovider` so pytest does not try to write `.pytest_cache` on the Windows bind mount. Without it, pytest prints a harmless `PytestCacheWarning` and leaves a folder that Windows cannot delete. In the security-group JSON, `Ingress` lists the inbound rules and `Egress` lists the outbound rules. Leave group IDs out of saved evidence. Read the inbound rules against this table:
 
 | **Group**   | Inbound rules that must exist        |
 | ----------- | ------------------------------------ |
