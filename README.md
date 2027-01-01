@@ -194,24 +194,24 @@ The screenshots are in each gate's `images/` folder and embedded in that gate's 
 - **D3 live** includes one operator-signed `aws` event. It records a `DescribeTasks` observation of two stopped ECS tasks and was not emitted by ECS. The checker still treats cloud origin and complete log delivery as unproven.
 - **2026-12-31 recaptures** replace the unit-test images for A3, B3, B4 and C4 with the current pass counts (20, 68, 91 and 44). They also add C4 console and live-start images, a B4 security group console image, and a D3 image of the expected `FAIL` from the automated runbook run. A D4 image shows the account empty after the Step 18 teardown.
 
-| **Gate** | Screenshots                                | What they show                                                                                                                  |
-| -------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
-| **A1**   | [**3 images**](project04_gate_a1/images/)  | Definition of done, live private database, load balancer as the only public entry                                               |
-| **A2**   | [**6 images**](project04_gate_a2/images/)  | Unit tests and local proof against the PostgreSQL ledger                                                                        |
-| **A3**   | [**4 images**](project04_gate_a3/images/)  | Unit tests and local proof: correlation, safe denials, audit schema                                                             |
-| **A4**   | [**7 images**](project04_gate_a4/images/)  | Unit tests, live deploy, reader provisioning, ECS services, CloudWatch evidence                                                 |
-| **B1**   | [**1 image**](project04_gate_b1/images/)   | Definition of done and review record                                                                                            |
-| **B2**   | [**3 images**](project04_gate_b2/images/)  | Unit tests, OPA policy tests, loopback proof                                                                                    |
-| **B3**   | [**9 images**](project04_gate_b3/images/)  | Live issuer, deploy, negative and positive smoke, console and CloudWatch                                                        |
-| **B4**   | [**5 images**](project04_gate_b4/images/)  | Local validation, OPA tests, legacy A4 retired, security group review and console                                               |
-| **C1**   | [**1 image**](project04_gate_c1/images/)   | Acceptance criteria                                                                                                             |
-| **C2**   | [**3 images**](project04_gate_c2/images/)  | Unit tests, deterministic specialist report, guardrails                                                                         |
-| **C3**   | [**4 images**](project04_gate_c3/images/)  | Unit tests, pause for human review, reject closes the case                                                                      |
-| **C4**   | [**10 images**](project04_gate_c4/images/) | Live deploy, checkpoint recovery across ECS tasks, rejection and closure, stack and stopped-task console, live CrewAI start     |
-| **D1**   | [**2 images**](project04_gate_d1/images/)  | Unit tests, manifest build and verify                                                                                           |
-| **D2**   | [**3 images**](project04_gate_d2/images/)  | Unit tests, signed collection, tampered event quarantined                                                                       |
-| **D3**   | [**6 images**](project04_gate_d3/images/)  | Unit tests, offline scenario, live signed trace, checker PASS with one manually signed event, checker FAIL in the automated run |
-| **D4**   | [**4 images**](project04_gate_d4/images/)  | Unit tests, synthetic assessment, external artifacts review required, teardown verified empty                                   |
+| **Gate** | Screenshots                                | What they show                                                                                                                                     |
+| -------- | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **A1**   | [**3 images**](project04_gate_a1/images/)  | Definition of done, live private database, load balancer as the only public entry                                                                  |
+| **A2**   | [**6 images**](project04_gate_a2/images/)  | Unit tests and local proof against the PostgreSQL ledger                                                                                           |
+| **A3**   | [**4 images**](project04_gate_a3/images/)  | Unit tests and local proof: correlation, safe denials, audit schema                                                                                |
+| **A4**   | [**7 images**](project04_gate_a4/images/)  | Unit tests, live deploy, reader provisioning, ECS services, CloudWatch evidence                                                                    |
+| **B1**   | [**1 image**](project04_gate_b1/images/)   | Definition of done and review record                                                                                                               |
+| **B2**   | [**3 images**](project04_gate_b2/images/)  | Unit tests, OPA policy tests, loopback proof                                                                                                       |
+| **B3**   | [**9 images**](project04_gate_b3/images/)  | Live issuer, deploy, negative and positive smoke, console and CloudWatch                                                                           |
+| **B4**   | [**5 images**](project04_gate_b4/images/)  | Local validation, OPA tests, legacy A4 retired, security group review and console                                                                  |
+| **C1**   | [**1 image**](project04_gate_c1/images/)   | Acceptance criteria                                                                                                                                |
+| **C2**   | [**3 images**](project04_gate_c2/images/)  | Unit tests, deterministic specialist report, guardrails                                                                                            |
+| **C3**   | [**4 images**](project04_gate_c3/images/)  | Unit tests, pause for human review, reject closes the case                                                                                         |
+| **C4**   | [**12 images**](project04_gate_c4/images/) | Live deploy, checkpoint recovery across ECS tasks, rejection and closure, stack and stopped-task console, live CrewAI start and the saved live log |
+| **D1**   | [**2 images**](project04_gate_d1/images/)  | Unit tests, manifest build and verify                                                                                                              |
+| **D2**   | [**3 images**](project04_gate_d2/images/)  | Unit tests, signed collection, tampered event quarantined                                                                                          |
+| **D3**   | [**6 images**](project04_gate_d3/images/)  | Unit tests, offline scenario, live signed trace, checker PASS with one manually signed event, checker FAIL in the automated run                    |
+| **D4**   | [**4 images**](project04_gate_d4/images/)  | Unit tests, synthetic assessment, external artifacts review required, teardown verified empty                                                      |
 
 ---
 

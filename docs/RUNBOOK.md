@@ -11,14 +11,14 @@ Each step has a **Clean output** table and a **Verify** block. The Clean output 
 
 Some messages look like failures and are not:
 
-| **Message you may see**                                   | Where                          | What it means                                                                                                            |
-| --------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
-| **`[notice] A new release of pip is available`**          | Every containerized step       | Harmless. The container installs its packages before it runs anything.                                                   |
-| **`WARNING: Running pip as the 'root' user`**             | Issuer script and image builds | Harmless. The pip runs inside a throwaway container.                                                                     |
-| **`PytestCacheWarning` with `Permission denied`**         | Step 9 (B4)                    | The container cannot write `.pytest_cache` on the Windows bind mount. The tests still pass.                              |
-| **Tracebacks ending in `UnexpectedToolError`**            | Step 2 (A2 proof)              | The proof sends invalid input on purpose. Each traceback is followed by a `PASS` line that confirms the tool refused it. |
-| **`What's next: Debug this container error with Gordon`** | Steps 15 and 16                | A Docker Desktop hint shown after a command exits non-zero. Both steps expect that exit.                                 |
-| **`service not ready`**                                   | Step 5 (A4 verify)             | The ECS tasks are still starting. Wait a minute and run `verify.sh` again.                                               |
+| **Message you may see**                                   | Where                        | What it means                                                                                                                                                               |
+| --------------------------------------------------------- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **`[notice] A new release of pip is available`**          | Only if you run pip yourself | Harmless. Each container upgrades pip first, so the runbook commands do not print it.                                                                                       |
+| **`WARNING: Running pip as the 'root' user`**             | Image builds only            | Harmless. The pip runs inside a throwaway container. The runbook commands and issuer scripts pass `--root-user-action=ignore` because the throwaway container runs as root. |
+| **`PytestCacheWarning` with `Permission denied`**         | Step 9 (B4)                  | The container cannot write `.pytest_cache` on the Windows bind mount. The tests still pass.                                                                                 |
+| **Tracebacks ending in `UnexpectedToolError`**            | Step 2 (A2 proof)            | The proof sends invalid input on purpose. Each traceback is followed by a `PASS` line that confirms the tool refused it.                                                    |
+| **`What's next: Debug this container error with Gordon`** | Steps 15 and 16              | A Docker Desktop hint shown after a command exits non-zero. Both steps expect that exit.                                                                                    |
+| **`service not ready`**                                   | Step 5 (A4 verify)           | The ECS tasks are still starting. Wait a minute and run `verify.sh` again.                                                                                                  |
 
 ---
 
@@ -106,7 +106,7 @@ gate_test() {
   MSYS_NO_PATHCONV=1 docker run --rm -v "$(host_pwd):/src" -w /src \
     -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONPATH=/src \
     python:3.12-slim-bookworm \
-    sh -c "pip install -q --root-user-action=ignore -r requirements.txt && python -m pytest -q -p no:cacheprovider"
+    sh -c "pip install -q --root-user-action=ignore --upgrade pip && pip install -q --root-user-action=ignore -r requirements.txt && python -m pytest -q -p no:cacheprovider"
 }
 
 stack_resource() {
@@ -122,7 +122,7 @@ check() {  # check "label" file "text that must appear in the file"
 }
 ```
 
-`show` prints a heading above a command's output. `check` prints one `PASS` or `FAIL` line for a text that must appear in a saved file. The Verify blocks use both.
+Each container command upgrades pip first, because a new container starts from the image's older pip. `show` prints a heading above a command's output. `check` prints one `PASS` or `FAIL` line for a text that must appear in a saved file. The Verify blocks use both.
 
 **Clean output:**
 
@@ -561,7 +561,7 @@ bash scripts/retire_legacy_a4.sh
 bash scripts/verify.sh
 ```
 
-**Clean output:** the public keys change every run. The issuer script first prints pip download lines and a root-user warning from its packaging container. Those lines are harmless. Leave the issuer URL, the ARNs, and the correlation ID out of saved evidence.
+**Clean output:** the public keys change every run. The issuer script packages its dependencies quietly, so no pip download lines or warnings appear. Leave the issuer URL, the ARNs, and the correlation ID out of saved evidence.
 
 | **Step**                                                   | Expected output                                                                                                                            |
 | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -633,7 +633,7 @@ cd ~/Documents/TheoWAF/class7/AWS/Terraform/module3-ecs-labs/seir_lab04_full/pro
 MSYS_NO_PATHCONV=1 docker run --rm -v "$(host_pwd):/src" -w /src \
   -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONPATH=/src \
   python:3.12-slim-bookworm \
-  sh -c "pip install -q --root-user-action=ignore -r requirements.txt && mkdir -p evidence && python -m pytest -q tests --junitxml=evidence/b4-junit.xml && python -m b4.report --junit evidence/b4-junit.xml --output evidence/b4-local-evidence.json"
+  sh -c "pip install -q --root-user-action=ignore --upgrade pip && pip install -q --root-user-action=ignore -r requirements.txt && mkdir -p evidence && python -m pytest -q tests --junitxml=evidence/b4-junit.xml && python -m b4.report --junit evidence/b4-junit.xml --output evidence/b4-local-evidence.json"
 docker build -f Dockerfile.opa -t seir-b4-opa .
 MSYS_NO_PATHCONV=1 docker run --rm seir-b4-opa test /policies -v
 
@@ -696,7 +696,7 @@ Read [**`project04_gate_c1/architecture.md`**](../project04_gate_c1/architecture
 cd ~/Documents/TheoWAF/class7/AWS/Terraform/module3-ecs-labs/seir_lab04_full/project04_gate_c2
 MSYS_NO_PATHCONV=1 docker run --rm -v "$(host_pwd):/src" -w /src -e PYTHONDONTWRITEBYTECODE=1 \
   python:3.12-slim-bookworm \
-  sh -c "pip install -q --root-user-action=ignore -r requirements.txt && python -m pytest -q -p no:cacheprovider && python demo.py --mode deterministic && python scripts/c2_local_proof.py"
+  sh -c "pip install -q --root-user-action=ignore --upgrade pip && pip install -q --root-user-action=ignore -r requirements.txt && python -m pytest -q -p no:cacheprovider && python demo.py --mode deterministic && python scripts/c2_local_proof.py"
 ```
 
 **Clean output:** the demo prints the full JSON report. The four report rows are the fields to check. The proof lines follow.
@@ -747,7 +747,7 @@ cd ~/Documents/TheoWAF/class7/AWS/Terraform/module3-ecs-labs/seir_lab04_full/pro
 MSYS_NO_PATHCONV=1 docker run --rm -v "$(host_pwd):/src" -w /src \
   -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONPATH=/src \
   python:3.12-slim-bookworm \
-  sh -c "pip install -q --root-user-action=ignore -r requirements.txt && python -m pytest -q -p no:cacheprovider -rs && python scripts/c3_local_proof.py"
+  sh -c "pip install -q --root-user-action=ignore --upgrade pip && pip install -q --root-user-action=ignore -r requirements.txt && python -m pytest -q -p no:cacheprovider -rs && python scripts/c3_local_proof.py"
 ```
 
 The proof refuses to restart if `.local/c3-proof.sqlite` already exists. Inspect that checkpoint. For a new manual run, copy the fixture and use a new incident UUID.
@@ -801,7 +801,7 @@ The invalid-rationale check prints the CLI traceback on the lines after `PASS in
 show "C3 checkpoint, read by a fresh process"
 MSYS_NO_PATHCONV=1 docker run --rm -v "$(host_pwd):/src" -w /src -e PYTHONPATH=/src \
   python:3.12-slim-bookworm \
-  sh -c "pip install -q --root-user-action=ignore -r requirements.txt && python -m workflows.cli --db .local/c3-proof.sqlite inspect --incident-id $FIXTURE_INCIDENT_ID"
+  sh -c "pip install -q --root-user-action=ignore --upgrade pip && pip install -q --root-user-action=ignore -r requirements.txt && python -m workflows.cli --db .local/c3-proof.sqlite inspect --incident-id $FIXTURE_INCIDENT_ID"
 ```
 
 The inspect JSON has `"status": "REJECTED"` and `"actions_executed": []`. A fresh process reading the same checkpoint is the durability check. Each container starts clean, so the command reinstalls the gate requirements first. Without that step it fails with `No module named 'langgraph'`.
@@ -979,6 +979,23 @@ The image must have been built with CrewAI enabled, which is the `build_push.sh`
 
 CloudWatch can lag by a few seconds. If the lookup prints nothing, wait and run it again. Both values are synthetic, so they can appear in saved evidence.
 
+**Save the live task log now.** Step 18 deletes the C4 log group, and the live CrewAI log exists nowhere else. The save needs `$C4_LOG_GROUP` and `$LIVE_TASK_ID` from this step, so run it in the same Git Bash window:
+
+```bash
+cd ~/Documents/TheoWAF/class7/AWS/Terraform/module3-ecs-labs/seir_lab04_full
+MSYS_NO_PATHCONV=1 aws logs get-log-events --region "$AWS_REGION" \
+  --log-group-name "$C4_LOG_GROUP" --log-stream-name "incident/incident/$LIVE_TASK_ID" \
+  --query 'events[].message' --output text | tr -d '\r' | tr '\t' '\n' \
+  > project04_gate_c4/evidence/c4-live-crewai-task.log
+show "Saved live task log"
+wc -l project04_gate_c4/evidence/c4-live-crewai-task.log
+check "Live engine is crewai" project04_gate_c4/evidence/c4-live-crewai-task.log '"engine": "crewai"'
+check "Waiting for human review" project04_gate_c4/evidence/c4-live-crewai-task.log '"status": "AWAITING_REVIEW"'
+check "No actions executed" project04_gate_c4/evidence/c4-live-crewai-task.log '"actions_executed": []'
+```
+
+The file holds about 148 lines of incident report JSON. Each check prints `PASS  <label>`. Search the file for an account ID, ARN, or token before you commit it. A clean file has none.
+
 ---
 
 ## **Step 14 — Gate D1, evidence contracts**
@@ -988,7 +1005,7 @@ cd ~/Documents/TheoWAF/class7/AWS/Terraform/module3-ecs-labs/seir_lab04_full/pro
 gate_test
 MSYS_NO_PATHCONV=1 docker run --rm -v "$(host_pwd):/src" -w /src -e PYTHONPATH=/src \
   python:3.12-slim-bookworm \
-  sh -c "pip install -q --root-user-action=ignore -r requirements.txt && python -m evidence.cli build --input fixtures/synthetic_trace.jsonl --output evidence_output/d1-manifest.json && python -m evidence.cli verify --manifest evidence_output/d1-manifest.json"
+  sh -c "pip install -q --root-user-action=ignore --upgrade pip && pip install -q --root-user-action=ignore -r requirements.txt && python -m evidence.cli build --input fixtures/synthetic_trace.jsonl --output evidence_output/d1-manifest.json && python -m evidence.cli verify --manifest evidence_output/d1-manifest.json"
 ```
 
 **Clean output:**
@@ -1008,7 +1025,7 @@ The fixture is unsigned synthetic input, so `Sources authenticated: False` is th
 show "D1 hash chain"
 MSYS_NO_PATHCONV=1 docker run --rm -v "$(host_pwd):/src" -w /src -e PYTHONPATH=/src \
   python:3.12-slim-bookworm \
-  sh -c "pip install -q --root-user-action=ignore -r requirements.txt && python -m evidence.cli verify --manifest evidence_output/d1-manifest.json"
+  sh -c "pip install -q --root-user-action=ignore --upgrade pip && pip install -q --root-user-action=ignore -r requirements.txt && python -m evidence.cli verify --manifest evidence_output/d1-manifest.json"
 ```
 
 The verifier prints `INTEGRITY OK`.
@@ -1022,7 +1039,7 @@ cd ~/Documents/TheoWAF/class7/AWS/Terraform/module3-ecs-labs/seir_lab04_full/pro
 gate_test
 MSYS_NO_PATHCONV=1 docker run --rm -v "$(host_pwd):/src" -w /src -e PYTHONPATH=/src \
   python:3.12-slim-bookworm \
-  sh -c "pip install -q --root-user-action=ignore -r requirements.txt && python scripts/build_synthetic_evidence.py && python scripts/make_demo.py demo_output && python -m collectors.cli --config demo_output/trust.demo.json --input-jsonl demo_output/jwt.jsonl --source jwt --output evidence_output/d2-demo-jwt.json"
+  sh -c "pip install -q --root-user-action=ignore --upgrade pip && pip install -q --root-user-action=ignore -r requirements.txt && python scripts/build_synthetic_evidence.py && python scripts/make_demo.py demo_output && python -m collectors.cli --config demo_output/trust.demo.json --input-jsonl demo_output/jwt.jsonl --source jwt --output evidence_output/d2-demo-jwt.json"
 ```
 
 Then change one signed field and rerun the collector. The collector exits 2 when it quarantines the event:
@@ -1040,7 +1057,7 @@ path.write_text("\n".join(json.dumps(row) for row in rows) + "\n", encoding="utf
 PY
 MSYS_NO_PATHCONV=1 docker run --rm -v "$(host_pwd):/src" -w /src -e PYTHONPATH=/src \
   python:3.12-slim-bookworm \
-  sh -c "pip install -q --root-user-action=ignore -r requirements.txt && python -m collectors.cli --config demo_output/trust.demo.json --input-jsonl demo_output/jwt-tampered.jsonl --source jwt --output evidence_output/d2-demo-tampered.json"
+  sh -c "pip install -q --root-user-action=ignore --upgrade pip && pip install -q --root-user-action=ignore -r requirements.txt && python -m collectors.cli --config demo_output/trust.demo.json --input-jsonl demo_output/jwt-tampered.jsonl --source jwt --output evidence_output/d2-demo-tampered.json"
 echo "tamper_exit=$?"
 ```
 
@@ -1077,7 +1094,7 @@ cd ~/Documents/TheoWAF/class7/AWS/Terraform/module3-ecs-labs/seir_lab04_full/pro
 gate_test
 MSYS_NO_PATHCONV=1 docker run --rm -v "$(host_pwd):/src" -w /src -e PYTHONPATH=/src \
   python:3.12-slim-bookworm \
-  sh -c "pip install -q --root-user-action=ignore -r requirements.txt && python -m adversarial.cli --input fixtures/d3-request.json --output evidence_output/my-d3-report.json"
+  sh -c "pip install -q --root-user-action=ignore --upgrade pip && pip install -q --root-user-action=ignore -r requirements.txt && python -m adversarial.cli --input fixtures/d3-request.json --output evidence_output/my-d3-report.json"
 ```
 
 The offline result prints `SYNTHETIC DENY 403`. That status is modeled. It is a local scenario result.
@@ -1117,11 +1134,11 @@ aws_dir="$(cygpath -w "$HOME/.aws")"
 MSYS_NO_PATHCONV=1 docker run --rm -v "$(host_pwd):/src" -v "$aws_dir:/root/.aws:ro" \
   -e AWS_REGION -e AWS_PROFILE -e PYTHONPATH=/src -w /src \
   python:3.12-slim-bookworm \
-  sh -c "pip install -q --root-user-action=ignore -r requirements.txt && python -m collectors.cli --config .local/live-trust.json --cloudwatch --start-ms $START_MS --end-ms $END_MS --output evidence_output/d3-cloudwatch.json"
+  sh -c "pip install -q --root-user-action=ignore --upgrade pip && pip install -q --root-user-action=ignore -r requirements.txt && python -m collectors.cli --config .local/live-trust.json --cloudwatch --start-ms $START_MS --end-ms $END_MS --output evidence_output/d3-cloudwatch.json"
 
 MSYS_NO_PATHCONV=1 docker run --rm -v "$(host_pwd):/src" -e PYTHONPATH=/src -w /src \
   python:3.12-slim-bookworm \
-  sh -c "pip install -q --root-user-action=ignore -r requirements.txt && python scripts/check_live_evidence.py --collection evidence_output/d3-cloudwatch.json --incident-id ${LIVE_INCIDENT_ID:?run the Step 13 live start first} --correlation-id ${LIVE_CORRELATION_ID:?run the Step 13 live start first} --output evidence_output/d3-live-assessment.json"
+  sh -c "pip install -q --root-user-action=ignore --upgrade pip && pip install -q --root-user-action=ignore -r requirements.txt && python scripts/check_live_evidence.py --collection evidence_output/d3-cloudwatch.json --incident-id ${LIVE_INCIDENT_ID:?run the Step 13 live start first} --correlation-id ${LIVE_CORRELATION_ID:?run the Step 13 live start first} --output evidence_output/d3-live-assessment.json"
 ```
 
 The checker refuses to overwrite an existing assessment, so choose a new `--output` name when you rerun it. It exits non-zero when it prints `FAIL`, which is why Docker adds its hint line. Read the reasons from the assessment file:
@@ -1180,7 +1197,7 @@ mkdir -p evidence_output
 cp ../project04_gate_d3/evidence_output/my-d3-report.json evidence_output/my-d3-report.json
 MSYS_NO_PATHCONV=1 docker run --rm -v "$(host_pwd):/src" -w /src -e PYTHONPATH=/src \
   python:3.12-slim-bookworm \
-  sh -c "pip install -q --root-user-action=ignore -r requirements.txt && python -m capstone --report evidence_output/my-d3-report.json --matrix frameworks/control_matrix.json --output evidence_output/d4-my-assessment.json"
+  sh -c "pip install -q --root-user-action=ignore --upgrade pip && pip install -q --root-user-action=ignore -r requirements.txt && python -m capstone --report evidence_output/my-d3-report.json --matrix frameworks/control_matrix.json --output evidence_output/d4-my-assessment.json"
 ```
 
 **Clean output:**
@@ -1207,7 +1224,16 @@ Leave [**`LIVE_ACCEPTANCE.md`**](../project04_gate_d4/LIVE_ACCEPTANCE.md) limite
 
 ## **Step 18 — Teardown**
 
-Export redacted evidence before deleting anything. Delete in this order.
+Export redacted evidence before deleting anything. Confirm these files exist first, because the log groups behind them are deleted below:
+
+```bash
+show "Evidence to keep before teardown"
+ls -l project04_gate_c4/evidence/c4-live-crewai-task.log \
+  project04_gate_d3/evidence_output/d3-cloudwatch.json \
+  project04_gate_d3/evidence_output/d3-live-assessment.json
+```
+
+`c4-live-crewai-task.log` comes from Step 13. The two D3 files come from Step 16. If any are missing, go back and create them now. Take the console screenshots you still want, such as the C4 stack resources, the stopped ECS tasks, and the BankSG inbound rule, while the stacks are up. Delete in this order.
 
 **C4.** Delete the C4 stack. Its workflow database keeps a final snapshot.
 

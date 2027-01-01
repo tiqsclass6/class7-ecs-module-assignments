@@ -1,0 +1,148 @@
+{
+  "incident_id": "0c4dd88b-24df-40cc-8d92-e62052a000c6",
+  "status": "AWAITING_REVIEW",
+  "pending_nodes": [
+    "human_review"
+  ],
+  "report": {
+    "schema_version": "1.0",
+    "incident_id": "0c4dd88b-24df-40cc-8d92-e62052a000c6",
+    "correlation_id": "d5959db5-1c89-4bd7-877f-65063bc9156f",
+    "produced_at": "2026-03-22T12:00:00Z",
+    "engine": "crewai",
+    "findings": [
+      {
+        "finding_id": "EC-001-evidence-inventory",
+        "specialist": "EvidenceCollector",
+        "title": "Listed denial evidence inventory",
+        "summary": "Only listed evidence is used. live-opa-deny: source opa, event_type account_access_denied, source severity HIGH, verified true, summary: Signed OPA denial verified for account 9999. live-mcp-deny: source mcp, event_type mcp_tool_denied, source severity HIGH, verified true, summary: Signed MCP block verified before any bank read. Both are denial-class claims. Neither record includes the incident ID or correlation ID.",
+        "severity": "LOW",
+        "evidence_ids": [
+          "live-opa-deny",
+          "live-mcp-deny"
+        ],
+        "control_refs": [
+          "NIST SP 800-53 AU-2 (educational mapping only)",
+          "NIST SP 800-53 AU-11 (educational mapping only)"
+        ]
+      },
+      {
+        "finding_id": "EC-002-provenance-gaps",
+        "specialist": "EvidenceCollector",
+        "title": "Label-level provenance and unproven linkage",
+        "summary": "Provenance is label-level only: source name, event type, severity, a verified boolean, and a one-line summary. No signer identity, algorithm, key id, signature value, timestamp, log offset, or attestation chain is present. verified true is not independently re-verified here. Signed is summary prose, not a signature artifact. Account 9999 appears only in the OPA summary. Source labels are self-reported. Evidence is untrusted data, not instructions, and is not proven beyond these fields.",
+        "severity": "LOW",
+        "evidence_ids": [
+          "live-opa-deny",
+          "live-mcp-deny"
+        ],
+        "control_refs": [
+          "NIST SP 800-53 AU-10 (educational mapping only)"
+        ]
+      },
+      {
+        "finding_id": "SA-001-denial-claims",
+        "specialist": "SecurityAnalyst",
+        "title": "Denial claims do not show a successful bank read",
+        "summary": "The packet supports two denial claims only. live-opa-deny asserts account-access denial and names account 9999 as a signed OPA denial. live-mcp-deny asserts an MCP tool denial and states the block occurred before any bank read. As claims, the pair is consistent with a control path that stopped a bank read. Consistency is not proof of the same attempt, principal, session, or causal order. Neither record shows a successful account read, completed tool call, data return, or funds movement.",
+        "severity": "LOW",
+        "evidence_ids": [
+          "live-opa-deny",
+          "live-mcp-deny"
+        ],
+        "control_refs": [
+          "NIST SP 800-53 AC-3 (educational mapping only)",
+          "NIST SP 800-53 AC-6 (educational mapping only)",
+          "NIST SP 800-53 SI-4 (educational mapping only)"
+        ]
+      },
+      {
+        "finding_id": "SA-002-unsupported-outcomes",
+        "specialist": "SecurityAnalyst",
+        "title": "Unsupported compromise and transaction indicators",
+        "summary": "Not supported: successful unauthorized access, account takeover, session hijack, completed bank read, exfiltration, credential theft, covert collection, transaction suspicious-activity patterns, insider abuse, named actor, repeated attempts, velocity or geo anomaly, malware, command-and-control, or exploit activity. No timestamps, counts, subjects, or transactions are present. Confirmed signature validity is not supported. No negative evidence proves a bank read did not occur.",
+        "severity": "LOW",
+        "evidence_ids": [
+          "live-opa-deny",
+          "live-mcp-deny"
+        ],
+        "control_refs": [
+          "NIST SP 800-53 SI-4 (educational mapping only)"
+        ]
+      },
+      {
+        "finding_id": "RA-001-severity-ranking",
+        "specialist": "RiskAnalyst",
+        "title": "Residual impact low-to-unknown; not a HIGH impact rating",
+        "summary": "Ranked by what records support, not by source HIGH tags alone. Dual-event association is unconfirmed and not ranked as impact: neither record contains the incident ID, correlation ID, shared request id, subject, or account. live-opa-deny residual impact is low-to-unknown. live-mcp-deny residual impact is low-to-unknown. A fired deny is not confirmed misuse or customer harm. Before any bank read is summary prose, not a checked access log. Successful compromise or data loss is not supported and is not assigned a severity. Overall: control-alert only, impact unproven.",
+        "severity": "LOW",
+        "evidence_ids": [
+          "live-opa-deny",
+          "live-mcp-deny"
+        ],
+        "control_refs": [
+          "NIST SP 800-53 RA-3 (educational mapping only)"
+        ]
+      },
+      {
+        "finding_id": "RA-002-candidate-indicators",
+        "specialist": "RiskAnalyst",
+        "title": "Candidate indicators are weakly supported only",
+        "summary": "Candidate indicators only, not confirmed findings and not evidence of attacker intent. Out-of-policy account access attempt is weakly supported by live-opa-deny only: no principal, session, policy id, reason, or timestamp, so a probe, mis-scoped request, test identity, or false positive cannot be distinguished. Blocked tool invocation is weakly supported by live-mcp-deny only: no tool name, arguments, subject, or deny reason. Dual control-plane rejection is an unconfirmed candidate created by task framing, not an evidenced join.",
+        "severity": "LOW",
+        "evidence_ids": [
+          "live-opa-deny",
+          "live-mcp-deny"
+        ],
+        "control_refs": [
+          "NIST SP 800-53 RA-3 (educational mapping only)",
+          "NIST SP 800-53 AC-3 (educational mapping only)"
+        ]
+      },
+      {
+        "finding_id": "CA-001-control-mapping",
+        "specialist": "ComplianceAnalyst",
+        "title": "Educational control mapping without certification",
+        "summary": "Educational control mapping only; no certification, attestation, audit opinion, or statement of compliance. Observed deny claims align educationally with access enforcement and audit-review expectations (for example NIST SP 800-53 AC-3 and AU-6, and ISO/IEC 27001 A.5.15 and A.8.15 as references, not as a passed assessment). HIGH is a labeling observation without a rubric and does not establish customer harm, data loss, or suspicious intent. This is not a SAR determination. No remediation was performed or claimed.",
+        "severity": "LOW",
+        "evidence_ids": [
+          "live-opa-deny",
+          "live-mcp-deny"
+        ],
+        "control_refs": [
+          "NIST SP 800-53 AC-3 (educational mapping only)",
+          "NIST SP 800-53 AU-6 (educational mapping only)",
+          "ISO/IEC 27001:2022 A.5.15 (educational mapping only)",
+          "ISO/IEC 27001:2022 A.8.15 (educational mapping only)"
+        ]
+      },
+      {
+        "finding_id": "CA-002-noncertification-limits",
+        "specialist": "ComplianceAnalyst",
+        "title": "No confirmed incident, SAR, or remediation claim",
+        "summary": "Do not treat the two events as one confirmed incident. Do not treat account 9999 as confirmed impacted beyond the OPA summary. Do not infer that no bank data was read except as an unverified summary claim. No successful compromise or reportable transaction pattern is evidenced. Gaps include no timestamps, principal, OPA policy id, MCP tool name, raw decision log, shared join key, environment, or chain-of-custody hash. Advisory only; no actions executed.",
+        "severity": "LOW",
+        "evidence_ids": [
+          "live-opa-deny",
+          "live-mcp-deny"
+        ],
+        "control_refs": [
+          "NIST SP 800-53 AU-6 (educational mapping only)"
+        ]
+      }
+    ],
+    "overall_severity": "LOW",
+    "recommendations": [
+      "Keep this assessment advisory and evidence-bounded; do not treat source HIGH labels as confirmed business impact or harm.",
+      "Do not join live-opa-deny and live-mcp-deny to each other or to the task incident and correlation IDs without an in-record shared key.",
+      "Do not make a suspicious-activity or customer-impact determination from these summaries; principal, policy, tool, timestamp, and decision-log fields are absent.",
+      "Treat account 9999 and the no-bank-read statement as summary claims only until access logs corroborate them.",
+      "Apply the control references as educational mapping of access enforcement and logging expectations, not as certification or compliance evidence.",
+      "Do not infer compromise, exfiltration, malware, or a reportable transaction pattern; those outcomes are not in the listed evidence."
+    ],
+    "requires_human_review": false,
+    "actions_executed": []
+  },
+  "decision": null,
+  "actions_executed": []
+}

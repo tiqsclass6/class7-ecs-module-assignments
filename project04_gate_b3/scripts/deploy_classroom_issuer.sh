@@ -44,7 +44,7 @@ trap 'rm -f "$BUILD/signing.pem" "$BUILD/client.secret" "$BUILD/gateway.secret" 
 MSYS_NO_PATHCONV=1 docker run --rm --entrypoint /bin/bash \
   -v "$(winpath "$BUILD/package"):/out" \
   public.ecr.aws/lambda/python:3.12 \
-  -lc 'pip install --no-cache-dir -t /out "PyJWT>=2.9,<3" "cryptography>=42,<46" && chmod -R a+rX /out'
+  -lc 'pip install -q --root-user-action=ignore --upgrade pip && pip install -q --no-cache-dir --root-user-action=ignore -t /out "PyJWT>=2.9,<3" "cryptography>=42,<46" && chmod -R a+rX /out'
 cp issuer/handler.py "$BUILD/package/handler.py"
 
 umask 077

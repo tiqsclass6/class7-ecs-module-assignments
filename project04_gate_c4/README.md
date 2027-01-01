@@ -195,7 +195,7 @@ Start task `082ddb904c984cfbaf2743c8aaa809cb` exited 0 at `AWAITING_REVIEW` with
 
 Signature verification against the saved public trust file printed `SIGNATURE_CHECK PASS`. `classroom-reviewer` is a classroom issuer subject, not an external human identity-provider login and not instructor signoff. The CrewAI report noted that the specialist packet carries the verified flag and does not contain the signature bytes. Instructor signoff remains pending. The D3 checker flags stay false. The D4 verdict stays `EXTERNAL_REVIEW_REQUIRED`.
 
-Evidence: [**`evidence/c4-live-proof.txt`**](evidence/c4-live-proof.txt), [**`evidence/c4-start.json`**](evidence/c4-start.json), [**`evidence/c4-inspect-awaiting.json`**](evidence/c4-inspect-awaiting.json), [**`evidence/c4-resume-rejected.json`**](evidence/c4-resume-rejected.json), [**`evidence/c4-inspect-rejected.json`**](evidence/c4-inspect-rejected.json), [**`evidence/c4-crewai-proof.txt`**](evidence/c4-crewai-proof.txt), [**`evidence/c4-crewai-report.json`**](evidence/c4-crewai-report.json), [**`evidence/c4-integration-proof.txt`**](evidence/c4-integration-proof.txt), [**`evidence/c4-integration-result.json`**](evidence/c4-integration-result.json), [**`evidence/c4-verified-proof.txt`**](evidence/c4-verified-proof.txt), and [**`evidence/c4-verified-result.json`**](evidence/c4-verified-result.json).
+Evidence: [**`evidence/c4-live-proof.txt`**](evidence/c4-live-proof.txt), [**`evidence/c4-start.json`**](evidence/c4-start.json), [**`evidence/c4-inspect-awaiting.json`**](evidence/c4-inspect-awaiting.json), [**`evidence/c4-resume-rejected.json`**](evidence/c4-resume-rejected.json), [**`evidence/c4-inspect-rejected.json`**](evidence/c4-inspect-rejected.json), [**`evidence/c4-crewai-proof.txt`**](evidence/c4-crewai-proof.txt), [**`evidence/c4-crewai-report.json`**](evidence/c4-crewai-report.json), [**`evidence/c4-live-crewai-task.log`**](evidence/c4-live-crewai-task.log), [**`evidence/c4-integration-proof.txt`**](evidence/c4-integration-proof.txt), [**`evidence/c4-integration-result.json`**](evidence/c4-integration-result.json), [**`evidence/c4-verified-proof.txt`**](evidence/c4-verified-proof.txt), and [**`evidence/c4-verified-result.json`**](evidence/c4-verified-result.json).
 
 ---
 
@@ -242,3 +242,13 @@ The unit-test and local-run images come from the workstation. The AWS console an
 ### **10. Live CrewAI start exits 0, and the incident and correlation IDs are read from the task's log stream (2026-12-31)**
 
 ![Live CrewAI start exits 0, and the incident and correlation IDs are read from the task's log stream (2026-12-31)](images/10-live-crewai-start.png)
+
+### **11. The live CrewAI task's CloudWatch log stream: the report opens with status AWAITING_REVIEW, engine crewai, and the incident and correlation IDs (AWS console, 2027-01-01)**
+
+![The live CrewAI task's CloudWatch log stream: the report opens with status AWAITING_REVIEW, engine crewai, and the incident and correlation IDs (AWS console, 2027-01-01)](images/11-cloudwatch-live-crewai-log.png)
+
+### **12. The saved live task log: 148 lines, eight findings from four specialists, severity LOW, and no actions executed (2027-01-01)**
+
+![The saved live task log: 148 lines, eight findings from four specialists, severity LOW, and no actions executed (2027-01-01)](images/12-live-crewai-log-saved.png)
+
+The live report lists `requires_human_review` as false, but the workflow status is `AWAITING_REVIEW` because the `human_review` node is still pending. The workflow gate, not the model's field, holds the case for a person. The log is saved as [**`evidence/c4-live-crewai-task.log`**](evidence/c4-live-crewai-task.log) because Step 18 of the runbook deletes the C4 log group.
