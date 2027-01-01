@@ -97,3 +97,7 @@ These images come from local runs on the workstation. Account IDs, the console i
 ### **3. External artifacts: review required**
 
 ![External artifacts: review required](images/03-external-artifacts-review-required.png)
+
+### **4. Teardown verified: all four stacks deleted, no NAT gateway, and no secrets, ECR repositories, issuer Lambda or snapshot left (2026-12-31)**
+
+![Teardown verified: all four stacks deleted, no NAT gateway, and no secrets, ECR repositories, issuer Lambda or snapshot left (2026-12-31)](images/04-teardown-verified-empty.png)

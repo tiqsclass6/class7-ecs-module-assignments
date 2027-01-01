@@ -124,6 +124,7 @@ seir_lab04_full/
 ├── diagrams/                   # animated SVG diagrams and a GIF copy of the network diagram
 ├── tools/diagrams/             # generator for every animated SVG diagram
 ├── RECRUITER.md                # plain-language project guide
+├── docs/RUNBOOK.md             # ordered path for a new run
 ├── .gitattributes
 ├── .gitignore
 └── README.md
@@ -135,7 +136,7 @@ Each gate folder keeps the course name, so the course `cd project04_gate_xx` com
 
 ## **Steps Used to Complete This Lab**
 
-Work stayed in gate order. A gate was recorded with evidence before the next gate started. Commands and expected output are in each gate README.
+Work stayed in gate order. A gate was recorded with evidence before the next gate started. Commands and expected output are in each gate README. For a new run, follow [`docs/RUNBOOK.md`](docs/RUNBOOK.md).
 
 1. **A1 — Architecture review.** Reviewed the Lab 03 trust boundaries against the live `seir-m3-lab03-gate02` stack and the Lab 03 application routes. The ledger routes had no application authentication, RDS was private, and the only public entry was the Lab 03 HTTP ALB.
 2. **A2 — Read-only MCP tools.** Built the two read-only MCP tools and the private bank read adapter locally. All 7 definition-of-done items passed. No AWS change was made.
@@ -191,25 +192,26 @@ The screenshots are in each gate's `images/` folder and embedded in that gate's 
 - **AWS console images** are raw browser screenshots. The account header, ARNs and security group IDs are blacked out.
 - **Design gates** (A1, B1, C1) show checklist views of each gate's document, not runtime output.
 - **D3 live** includes one operator-signed `aws` event. It records a `DescribeTasks` observation of two stopped ECS tasks and was not emitted by ECS. The checker still treats cloud origin and complete log delivery as unproven.
+- **2026-12-31 recaptures** replace the unit-test images for A3, B3, B4 and C4 with the current pass counts (20, 68, 91 and 44). They also add C4 console and live-start images, a B4 security group console image, and a D3 image of the expected `FAIL` from the automated runbook run. A D4 image shows the account empty after the Step 18 teardown.
 
-| **Gate** | Screenshots                               | What they show                                                                    |
-| -------- | ----------------------------------------- | --------------------------------------------------------------------------------- |
-| **A1**   | [**3 images**](project04_gate_a1/images/) | Definition of done, live private database, load balancer as the only public entry |
-| **A2**   | [**6 images**](project04_gate_a2/images/) | Unit tests and local proof against the PostgreSQL ledger                          |
-| **A3**   | [**4 images**](project04_gate_a3/images/) | Unit tests and local proof: correlation, safe denials, audit schema               |
-| **A4**   | [**7 images**](project04_gate_a4/images/) | Unit tests, live deploy, reader provisioning, ECS services, CloudWatch evidence   |
-| **B1**   | [**1 image**](project04_gate_b1/images/)  | Definition of done and review record                                              |
-| **B2**   | [**3 images**](project04_gate_b2/images/) | Unit tests, OPA policy tests, loopback proof                                      |
-| **B3**   | [**9 images**](project04_gate_b3/images/) | Live issuer, deploy, negative and positive smoke, console and CloudWatch          |
-| **B4**   | [**4 images**](project04_gate_b4/images/) | Local validation, OPA tests, legacy A4 retired, security group review             |
-| **C1**   | [**1 image**](project04_gate_c1/images/)  | Acceptance criteria                                                               |
-| **C2**   | [**3 images**](project04_gate_c2/images/) | Unit tests, deterministic specialist report, guardrails                           |
-| **C3**   | [**4 images**](project04_gate_c3/images/) | Unit tests, pause for human review, reject closes the case                        |
-| **C4**   | [**6 images**](project04_gate_c4/images/) | Live deploy, checkpoint recovery across ECS tasks, rejection and closure          |
-| **D1**   | [**2 images**](project04_gate_d1/images/) | Unit tests, manifest build and verify                                             |
-| **D2**   | [**3 images**](project04_gate_d2/images/) | Unit tests, signed collection, tampered event quarantined                         |
-| **D3**   | [**5 images**](project04_gate_d3/images/) | Unit tests, offline scenario, live signed trace and checker PASS                  |
-| **D4**   | [**3 images**](project04_gate_d4/images/) | Unit tests, synthetic assessment, external artifacts review required              |
+| **Gate** | Screenshots                                | What they show                                                                                                                  |
+| -------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| **A1**   | [**3 images**](project04_gate_a1/images/)  | Definition of done, live private database, load balancer as the only public entry                                               |
+| **A2**   | [**6 images**](project04_gate_a2/images/)  | Unit tests and local proof against the PostgreSQL ledger                                                                        |
+| **A3**   | [**4 images**](project04_gate_a3/images/)  | Unit tests and local proof: correlation, safe denials, audit schema                                                             |
+| **A4**   | [**7 images**](project04_gate_a4/images/)  | Unit tests, live deploy, reader provisioning, ECS services, CloudWatch evidence                                                 |
+| **B1**   | [**1 image**](project04_gate_b1/images/)   | Definition of done and review record                                                                                            |
+| **B2**   | [**3 images**](project04_gate_b2/images/)  | Unit tests, OPA policy tests, loopback proof                                                                                    |
+| **B3**   | [**9 images**](project04_gate_b3/images/)  | Live issuer, deploy, negative and positive smoke, console and CloudWatch                                                        |
+| **B4**   | [**5 images**](project04_gate_b4/images/)  | Local validation, OPA tests, legacy A4 retired, security group review and console                                               |
+| **C1**   | [**1 image**](project04_gate_c1/images/)   | Acceptance criteria                                                                                                             |
+| **C2**   | [**3 images**](project04_gate_c2/images/)  | Unit tests, deterministic specialist report, guardrails                                                                         |
+| **C3**   | [**4 images**](project04_gate_c3/images/)  | Unit tests, pause for human review, reject closes the case                                                                      |
+| **C4**   | [**10 images**](project04_gate_c4/images/) | Live deploy, checkpoint recovery across ECS tasks, rejection and closure, stack and stopped-task console, live CrewAI start     |
+| **D1**   | [**2 images**](project04_gate_d1/images/)  | Unit tests, manifest build and verify                                                                                           |
+| **D2**   | [**3 images**](project04_gate_d2/images/)  | Unit tests, signed collection, tampered event quarantined                                                                       |
+| **D3**   | [**6 images**](project04_gate_d3/images/)  | Unit tests, offline scenario, live signed trace, checker PASS with one manually signed event, checker FAIL in the automated run |
+| **D4**   | [**4 images**](project04_gate_d4/images/)  | Unit tests, synthetic assessment, external artifacts review required, teardown verified empty                                   |
 
 ---
 
@@ -241,6 +243,8 @@ The stacks were rebuilt on 2026-12-21 to capture the screenshots and deleted aga
    aws cloudformation delete-stack --region us-east-1 --stack-name seir-m3-lab03-gate02
    aws cloudformation wait stack-delete-complete --region us-east-1 --stack-name seir-m3-lab03-gate02
    ```
+
+The stacks were built and deleted once more on 2026-12-31 to test [**`docs/RUNBOOK.md`**](docs/RUNBOOK.md). Deleting the stacks left 12 secrets, 6 ECR repositories, the issuer Lambda with its log group and IAM role, and the C4 snapshot in the account. None of these bills by the hour, but all of them block the next run. Step 18 of the runbook now lists them with a leftovers check and removes them. The Windows AWS CLI adds a carriage return to text output, so the delete loops strip it with `tr -d '\r'`. Without that, one secret failed with `Invalid name`. A final read-only check found the account empty apart from one unrelated ECR repository.
 
 ---
 

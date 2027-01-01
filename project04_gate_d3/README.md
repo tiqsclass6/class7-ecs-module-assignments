@@ -148,3 +148,9 @@ The unit-test and local-run images come from the workstation. The AWS console an
 ### **5. The six signed-evidence log groups (AWS console)**
 
 ![The six signed-evidence log groups (AWS console)](images/05-live-signed-evidence-log-groups.png)
+
+### **6. Live checker in the automated run: FAIL, as expected, because no `aws` `ecs_task_observed` event was published (2026-12-31)**
+
+The PASS in image 3 used one operator-signed `aws` event. The 2026-12-31 runbook run did not add that event, so the checker reported the missing source and the missing `ecs_task_observed` phase. Both outcomes are correct for their inputs.
+
+![Live checker in the automated run: FAIL, as expected, because no aws ecs_task_observed event was published (2026-12-31)](images/06-live-checker-fail-expected.png)

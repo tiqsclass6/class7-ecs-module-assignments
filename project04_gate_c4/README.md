@@ -147,7 +147,7 @@ Source follow-up: the incident task now verifies an externally supplied `REVIEWE
 
 ## **Gate C4 completion record (T.I.Q.S., 2026-12-20)**
 
-**Result: AWS checkpoint recovery checks passed.** Local tests: 35 passed, 0 skipped. The workflow database is a separate private encrypted RDS instance. A HIGH incident paused at `AWAITING_REVIEW`, a later task read the same thread, and reject closed it as `REJECTED` with `actions_executed=[]`. Duplicate start and terminal resume were rejected. The incident task could not open TCP 5432 to the ledger database. No model was called.
+**Result: AWS checkpoint recovery checks passed.** Local tests: 44 passed, 0 skipped. The workflow database is a separate private encrypted RDS instance. A HIGH incident paused at `AWAITING_REVIEW`, a later task read the same thread, and reject closed it as `REJECTED` with `actions_executed=[]`. Duplicate start and terminal resume were rejected. The incident task could not open TCP 5432 to the ledger database. No model was called.
 
 The course template does not pin `EngineVersion`. The new workflow database came up as PostgreSQL 18.3. Lab 03 remains the ledger database and was not used for checkpoints.
 
@@ -203,9 +203,9 @@ Evidence: [**`evidence/c4-live-proof.txt`**](evidence/c4-live-proof.txt), [**`ev
 
 The unit-test and local-run images come from the workstation. The AWS console and live-run images come from a second, disposable deployment on 2026-12-21. Account IDs, the console identity, account-bearing ARNs, security group IDs and local paths are removed. See the [**Artifacts section of the Lab 04 README**](../README.md#artifacts) for how the images were made.
 
-### **1. Unit tests: 43 passed**
+### **1. Unit tests: 44 passed**
 
-![Unit tests: 43 passed](images/01-unit-tests.png)
+![Unit tests: 44 passed](images/01-unit-tests.png)
 
 ### **2. Deploy, provision and migrate, each task exiting 0**
 
@@ -226,3 +226,19 @@ The unit-test and local-run images come from the workstation. The AWS console an
 ### **6. CloudWatch log of the rejection task, ending with the closure checks (AWS console)**
 
 ![CloudWatch log of the rejection task, ending with the closure checks (AWS console)](images/06-cloudwatch-reject-closure-log.png)
+
+### **7. C4 stack overview, CREATE_COMPLETE (AWS console, 2026-12-31)**
+
+![C4 stack overview, CREATE_COMPLETE (AWS console, 2026-12-31)](images/07-c4-stack-info.png)
+
+### **8. C4 stack resources, 18 in total (AWS console, 2026-12-31)**
+
+![C4 stack resources, 18 in total (AWS console, 2026-12-31)](images/08-c4-stack-resources.png)
+
+### **9. Seven stopped C4 tasks, one for each provision, migrate, start, inspect, resume, inspect and live start step (AWS console, 2026-12-31)**
+
+![Seven stopped C4 tasks, one for each provision, migrate, start, inspect, resume, inspect and live start step (AWS console, 2026-12-31)](images/09-ecs-stopped-tasks.png)
+
+### **10. Live CrewAI start exits 0, and the incident and correlation IDs are read from the task's log stream (2026-12-31)**
+
+![Live CrewAI start exits 0, and the incident and correlation IDs are read from the task's log stream (2026-12-31)](images/10-live-crewai-start.png)
